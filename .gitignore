@@ -4,4 +4,4 @@ bin/
 apresentacao
 
 # Matrizes grandes geradas para os experimentos (regeneraveis via bin/gerar).
-results/grande_*.txt
+grande_*.txt
