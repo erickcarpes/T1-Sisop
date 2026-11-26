@@ -1,0 +1,753 @@
+ Sistemas Operacionais
+ Gerência do Processador,
+ Sincronização, Deadlock e IPC
+ CPU Scheduling como eixo central da aula
+
+                                                          ready queue
+
+
+                                                     P1    P2     P3    P4
+                                                                             CPU
+ Aula de 1h30 • revisão + aprofundamento + prática
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026
+Índice
+Roteiro da aula e distribuição aproximada do tempo
+
+    1        Revisão: concorrência, sincronização e IPC       15 min
+
+
+
+    2        Gerência do processador e métricas               10 min
+
+
+
+    3        Algoritmos de escalonamento                      35 min
+
+
+
+    4        Deadlock                                         10 min
+
+
+
+    5        Atividade prática: competição de escalonadores   17 min
+
+
+
+    6        Síntese                                           3 min
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                           1
+Revisão rápida: concorrência e sincronização
+
+ • Interleaving: diferentes ordens de execução podem
+ produzir diferentes estados intermediários.                  Revisão em 30 segundos
+                                                              contador++ não precisa ser atômico:
+ • Race condition: o resultado depende da ordem/timing de     LOAD → ADD → STORE
+ acessos concorrentes.
+ • Região crítica: trecho que acessa estado compartilhado e
+ exige coordenação.
+ • Mutex, semáforos e operações atômicas: mecanismos
+ para impor propriedades de sincronização.
+                                                              Conexão com hoje
+                                                              O scheduler decide quando cada fluxo
+                                                              executa — portanto influencia os
+                                                              interleavings.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                     Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   2
+Revisão rápida: IPC
+Interprocess Communication — como processos trocam dados
+
+
+     Pipes / FIFOs                                          Memória compartilhada
+     Fluxo de bytes; simples para comunicação local.        Baixo overhead de cópia; exige sincronização.
+
+
+
+
+     Filas de mensagens                                     Sockets
+     Mensagens discretas e comunicação estruturada.         Local ou rede; stream ou datagramas.
+
+
+
+
+                    Ideia-chave: IPC resolve comunicação; sincronização resolve coordenação.
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                     Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   3
+Gerência do processador
+Da ready queue à CPU
+
+ • Scheduler de curto prazo seleciona o próximo
+ processo/thread pronto.
+ • Dispatcher transfere efetivamente a CPU para o         ready queue
+
+ escolhido.
+                                                     P1    P2     P3            P4
+ • Preempção permite retirar a CPU de um fluxo                                                                  CPU
+ antes de ele terminar seu burst.
+ • Context switch salva/restaura contexto e possui
+ custo — não produz trabalho útil da aplicação.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                           Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   4
+CPU burst × I/O burst
+O comportamento do workload importa para a política de escalonamento
+
+  Processo CPU-bound                                                        Processo interativo / I/O-bound
+
+
+
+                              longos bursts de CPU                                 bursts curtos + espera frequente por I/O
+
+
+
+
+                Consequência
+                Uma política adequada para um workload pode ser inadequada para outro. O scheduler está otimizando objetivos
+                sob uma carga específica.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                     Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   5
+Como comparar escalonadores?
+Métricas de desempenho e qualidade de serviço
+
+
+     Utilização da CPU                          Throughput                                    Turnaround
+     tempo ocupado / tempo total                processos concluídos por unidade de           conclusão − chegada
+                                                tempo
+
+
+
+
+     Waiting time                               Response time                                 Fairness
+     tempo total na ready queue                 1ª execução − chegada                         distribuição razoável do acesso à
+                                                                                              CPU
+
+
+
+
+                     Não existe “melhor algoritmo” sem definir workload + objetivo.
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                          Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   6
+Taxonomia: preemptivo × não preemptivo
+
+
+      Não preemptivo                                               Preemptivo
+      Uma vez escolhida, a tarefa permanece na CPU até             O SO pode interromper a tarefa em execução e entregar a
+      terminar o burst ou bloquear.                                CPU a outra.
+
+      + menor overhead                                             + maior responsividade
+      − pior resposta a tarefas urgentes/curtas                    − mais context switches e maior complexidade
+
+
+
+
+                          FCFS/SJF → tipicamente não preemptivos      |    SRTF/RR → preemptivos
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                         Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   7
+FCFS / FIFO — First-Come, First-Served
+O baseline para comparação
+
+ • Fila simples: executa na ordem de
+ chegada.
+                                                      P1                                   P2                       P3
+ • Não preemptivo.
+ • Baixo overhead e implementação simples.     0                              8                               12              14
+
+ • Pode sofrer convoy effect: um job longo
+                                                   P1 longo “puxa o comboio”
+ atrasa muitos jobs curtos.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                 Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   8
+SJF — Shortest Job First
+Escolher o menor próximo CPU burst
+
+ • Seleciona o processo pronto com menor burst
+ estimado.
+ • Não preemptivo na forma clássica.                 P2             P3                                        P1
+
+
+ • Minimiza o waiting time médio sob as          0           3                        8                                                    16
+ premissas do modelo.
+ • Problema prático: o próximo CPU burst não é
+ conhecido exatamente.
+
+                                                                 τₙ₊₁ = α·tₙ + (1−α)·τₙ
+
+                                                     Predição exponencial: histórico recente × estimativa
+                                                                          anterior
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                          Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   9
+SRTF — Shortest Remaining Time First
+A versão preemptiva do SJF
+
+ • A cada chegada/evento, compara o tempo
+ restante das tarefas prontas.
+                                                   P1       P2        P3                                   P1
+ • Uma nova tarefa curta pode preemptar a atual.
+ • Tende a favorecer jobs curtos e melhorar        0    1         4              6                                                        13
+ resposta média.
+                                                            A chegada de P2 em t=1 altera
+ • Pode causar starvation de jobs longos em                   imediatamente a decisão.
+ cargas desfavoráveis.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                          Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   1
+                                                                                                                                                0
+Priority Scheduling
+Quando algumas tarefas têm precedência
+
+ • Cada tarefa possui uma prioridade; o scheduler
+ escolhe a de maior prioridade lógica.               Problema
+
+ • Pode ser preemptivo ou não preemptivo.            Pbaixa permanece pronta, mas novas tarefas de
+                                                     alta prioridade continuam chegando.
+ • Prioridades podem ser estáticas ou dinâmicas.
+ • Risco clássico: starvation das tarefas de baixa
+ prioridade.
+                                                     Mitigação: aging
+                                                     Aumentar gradualmente a prioridade de quem
+                                                     espera por muito tempo.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                         Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   1
+                                                                                                                                               1
+Round Robin (RR)
+Time-sharing com quantum
+
+ • Ready queue circular (FIFO).
+ • Cada processo recebe no máximo q unidades de               P1
+ CPU por vez.                                                                                          P2
+ • Se não terminar, volta ao fim da fila.
+ • Preemptivo por expiração do quantum.
+                                                      CPU
+ • Adequado para sistemas interativos por limitar o
+ tempo até uma nova oportunidade de CPU.
+
+                                                                                                       P3
+
+                                                              P4
+
+
+
+                                                            quantum q → rotação da CPU
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                       Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   1
+                                                                                                                                             2
+Round Robin: o quantum muda o comportamento
+
+      q muito pequeno                                    q equilibrado                          q muito grande
+      + resposta rápida                                  Compromisso entre responsividade e     Poucas preempções.
+      − muitos context switches                          overhead.
+      − maior overhead                                                                          Quando q → ∞:
+                                                         O valor adequado depende da carga
+      A CPU gasta mais tempo                             e do custo de troca de contexto.       RR ≈ FCFS
+      administrando a execução.
+
+
+
+
+                                               responsividade   ↔ overhead de context switch
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                  Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   1
+                                                                                                                                                                        3
+Multilevel Queue
+Filas separadas por classe de workload
+
+  Exemplo de organização
+                                                                          • Cada fila pode usar
+         Interativo                                                       política própria.
+         RR q=4                                                           • Também é preciso
+                                                                          definir como as filas
+                                                                          competem entre si.
+         Batch                                 CPU                        • Em geral, tarefas não
+         FCFS
+                                                                          migram entre filas.
+
+
+
+         Background
+         FCFS
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026         Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   1
+                                                                                                                               4
+MLFQ — Multilevel Feedback Queue
+Prioridades dinâmicas baseadas no comportamento observado
+
+
+      Q0 — prioridade alta                                   Intuição
+      q=2                                                    • Jobs novos começam com alta prioridade.
+                                                             • Se consomem todo o quantum, podem ser
+                                                             rebaixados.
+      Q1                                                     • Jobs que bloqueiam cedo tendem a
+      q=4                                                    permanecer responsivos.
+                                                             • Boost periódico pode evitar starvation.
+
+
+      Q2 — prioridade baixa
+      FCFS
+
+
+
+
+                           MLFQ tenta inferir “interativo” × “CPU-bound” sem conhecer o futuro.
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                     Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   1
+                                                                                                                                                           5
+Comparando as políticas
+O trade-off é parte do problema
+
+           Algoritmo                       Preemptivo?      Ponto forte            Risco / limitação
+
+
+                FCFS                            Não          simplicidade            convoy effect
+
+
+
+                 SJF                            Não         waiting médio         precisa estimar burst
+
+
+
+                SRTF                            Sim      favorece jobs curtos          starvation
+
+
+
+            Prioridade                         Ambos     importância explícita         starvation
+
+
+
+                 RR                             Sim        responsividade        overhead depende de q
+
+
+
+               MLFQ                             Sim           adaptação           complexidade/tuning
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                              1
+                                                                                                          6
+Do algoritmo didático ao sistema real
+Escalonadores modernos combinam múltiplas ideias
+
+ • Sistemas reais precisam lidar com multicore,
+ afinidade, prioridades, latência e balanceamento de
+ carga.
+ • Políticas didáticas isolam princípios;              CPU                                        CPU
+ implementações reais combinam heurísticas e
+ estruturas mais sofisticadas.                         core 0                                        core 1
+
+ • No Linux moderno, classes/políticas diferentes
+ coexistem; o comportamento depende da classe e
+ configuração.
+
+                                                       CPU                                        CPU
+                                                       core 2                                        core 3
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                    Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   1
+                                                                                                                                          7
+Deadlock
+Quando a coordenação impede qualquer progresso
+
+
+      Thread A                                                           Thread B
+      lock(R1)                                                           lock(R2)
+      ...                                                                ...
+      lock(R2) ← espera                                                  lock(R1) ← espera
+
+
+
+
+                                          A segura R1 e espera R2; B segura R2 e espera R1.
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                             Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   1
+                                                                                                                                                                   8
+As quatro condições de Coffman
+Todas devem ocorrer simultaneamente para haver deadlock
+
+
+      1. Exclusão mútua                                     2. Hold and wait
+      recurso não compartilhável                            segura recursos enquanto espera outros
+
+
+
+
+      3. Sem preempção                                      4. Espera circular
+      recurso não é retirado à força                        ciclo de dependências
+
+
+
+
+                       Prevenção: quebrar deliberadamente pelo menos uma dessas condições.
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                    Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   1
+                                                                                                                                                          9
+Como lidar com deadlocks?
+
+      Prevenção                                                    Avoidance
+      Projetar o sistema para impedir uma condição necessária.     Decidir alocações preservando um estado seguro.
+
+
+
+
+      Detecção                                                     Recuperação
+      Permitir ocorrência e procurar ciclos/impasses.              Abortar, preemptar ou reverter trabalho após detectar.
+
+
+
+
+                                               Deadlock ≠ starvation ≠ livelock
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                           Ref.: Silberschatz, Galvin & Gagne, Operating System Concepts, 10th ed.   2
+                                                                                                                                                                 0
+Atividade prática — Competição de escalonadores
+Trabalho em duplas • Linux, macOS ou Windows + WSL2
+
+
+      Objetivo                                 Entrada                                   Saída
+      Implementar/simular uma política         pid, arrival_time, burst_time, priority   Gantt/timeline
+      de escalonamento e avaliar seu                                                     waiting time
+      comportamento com métricas               Todos usarão o mesmo workload             turnaround time
+      objetivas.                               para permitir comparação.                 response time
+                                                                                         médias
+                                                                                         preempções/context switches
+
+
+
+
+             A pergunta final não é “quem venceu?”, mas “quem venceu em qual métrica e por
+                                                 quê?”.
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                           2
+                                                                                                                       1
+Workload comum da atividade
+Todos os algoritmos recebem exatamente a mesma carga
+
+
+                                Processo               Chegada             CPU burst         Prioridade
+
+
+                                     P1                   0                    8                 3
+
+
+                                     P2                   1                    4                 1
+
+
+                                     P3                   2                    9                 4
+
+
+                                     P4                   3                    5                 2
+
+
+                                     P5                   6                    2                 1
+
+                                               Convenção: menor número = maior prioridade.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                              2
+                                                                                                          2
+Enunciado da atividade prática
+Entrega ao final da atividade: resultados + interpretação
+
+  • Implementar ou completar um simulador para a política atribuída à dupla: FCFS, SJF, SRTF, Priority ou
+  RR.
+  • Executar o workload comum e produzir a timeline/diagrama de Gantt.
+  • Calcular, para cada processo: waiting time, turnaround time e response time.
+  • Calcular as médias das três métricas.
+  • Contabilizar despachos e context switches/preempções segundo a política.
+  • Responder: qual característica do workload favorece ou prejudica o algoritmo?
+
+
+
+
+                                               Round Robin
+                                                                                      Para RR, utilizar quantum q = 3.
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                       2
+                                                                                                                   3
+Estrutura sugerida do simulador
+A atividade avalia a política — não boilerplate
+
+  Estrutura mínima de processo                    Loop conceitual
+
+      Process                                      1. adicionar chegadas à ready queue
+      pid
+      arrival_time                                 2. selecionar próximo processo
+      burst_time
+      remaining_time
+      priority                                     3. executar conforme a política
+      first_run
+      finish_time
+                                                   4. registrar timeline e eventos
+
+
+                                                   5. atualizar remaining/finish
+
+
+                                                   6. calcular métricas
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                             2
+                                                                                         4
+Exemplo resolvido — Round Robin
+Mesmo workload da atividade • quantum q = 3
+
+  Regra: cada processo executa por min(q, remaining_time); se restar CPU, retorna ao fim da fila.
+
+
+      t=0                                          t=3                 t=6                    t=9
+      [P1]                                         [P2,P3,P4,P1]       [P3,P4,P1,P5,P2]       [P4,P1,P5,P2,P3]
+
+
+
+
+         As chegadas ocorridas durante um quantum entram na fila antes da reentrada do processo preemptado.
+
+
+
+
+                           P1                                P2                P3                   P4
+
+
+     0                                         3                   6                      9                      12
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                          2
+                                                                                                                      5
+Exemplo resolvido — timeline completa do RR
+q=3
+
+
+
+
+         P1                    P2                  P3       P4         P1         P5    P2        P3             P4        P1        P3
+
+
+
+ 0                     3                       6        9         12         15        17    18             21        23        25        28
+
+
+
+     Ordem de despacho:
+
+                                           P1 → P2 → P3 → P4 → P1 → P5 → P2 → P3 → P4 → P1 → P3
+
+
+
+         Despachos                                           Trocas entre processos                    Término total
+         11                                                  10                                        t = 28
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                              2
+                                                                                                                                          6
+Exemplo resolvido — cálculo das métricas
+Três fórmulas bastam para derivar os resultados
+
+
+
+                   Turnaround = finish − arrival                                          Waiting = turnaround − burst
+
+
+
+
+                                                       Response = first_run − arrival
+
+
+
+
+                           Exemplo: P2
+                           finish=18, arrival=1, burst=4, first_run=3 → turnaround=17, waiting=13, response=2
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                             2
+                                                                                                                         7
+Exemplo resolvido — resultados por processo
+Round Robin, q = 3
+
+
+Proc.            Arrival              Burst    1ª CPU   Finish   Waiting     Turnaround   Response
+
+
+
+  P1                0                   8        0       25        17           25              0
+
+
+
+  P2                1                   4        3       18        13           17              2
+
+
+
+  P3                2                   9        6       28        17           26              4
+
+
+
+  P4                3                   5        9       23        15           20              6
+
+
+
+  P5                6                   2       15       17        9            11              9
+
+
+
+                Waiting médio                             Turnaround médio                Response médio
+                14,2                                      19,8                            4,2
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                               2
+                                                                                                           8
+Exemplo resolvido — interpretação
+O número só faz sentido quando ligado ao comportamento do algoritmo
+
+  • P1 começa imediatamente, portanto response(P1)=0, mas
+  termina apenas em t=25 devido à rotação.                            Pergunta para a turma
+  • P5 tem burst curto (=2), porém chega em t=6 e só recebe           Se q fosse 1, o response time médio
+  CPU em t=15: response=9.                                            necessariamente melhoraria?
+
+  • RR oferece oportunidades periódicas, mas não privilegia           E o custo de context switch?
+  explicitamente jobs curtos que chegam depois.
+                                                                      Se q fosse 100, a qual algoritmo RR se
+  • Com q=3 há 11 despachos e 10 trocas entre processos nesta         aproximaria?
+  timeline.
+  • Alterar q mudaria responsividade, waiting time e overhead
+  — mesmo mantendo o workload.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                   2
+                                                                                                               9
+Extensão opcional: segundo workload
+Teste se a conclusão permanece válida quando a carga muda
+
+
+      Workload A — misto                                         Workload B — interativo
+      O workload principal contém bursts curtos e longos, além   Crie vários jobs curtos chegando ao longo do tempo.
+      de chegadas distribuídas no tempo.                         Compare novamente response time, waiting e context
+                                                                 switches.
+
+
+
+
+                       Hipótese a testar: o “vencedor” muda quando o workload muda?
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                           3
+                                                                                                                       0
+Discussão final da atividade
+Compare resultados entre as duplas
+
+      1                                                            2
+      Qual algoritmo obteve menor waiting time médio?              Qual apresentou menor response time médio?
+
+
+
+
+      3                                                            4
+      Qual realizou mais preempções/context switches?              Algum processo sofreu espera desproporcional?
+
+
+
+
+      5                                                            6
+      Que política você escolheria para um sistema interativo? E   Que resultado mudaria se o workload fosse
+      para batch?                                                  predominantemente CPU-bound?
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                       3
+                                                                                                                   1
+Síntese
+O que deve ficar desta aula
+
+      Scheduler                                              Métrica
+      decide quem recebe a CPU e quando.                     define o que significa “melhor”.
+
+
+
+
+      Política                                               Sincronização
+      incorpora trade-offs: latência, fairness e overhead.   coordena concorrência; uso incorreto pode levar a
+                                                             deadlock.
+
+
+
+
+      IPC                                                    Workload
+      permite comunicação entre espaços de endereçamento     muda completamente a avaliação de uma política.
+      distintos.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                     3
+                                                                                                                 2
+Referências e leituras recomendadas
+
+    • SILBERSCHATZ, A.; GALVIN, P. B.; GAGNE, G. Operating System Concepts. 10th ed. Wiley.
+    • TANENBAUM, A. S.; BOS, H. Modern Operating Systems. 4th ed. Pearson.
+    • LOVE, R. Linux Kernel Development. 3rd ed. Addison-Wesley.
+
+
+
+
+     Diagramas e ilustrações desta apresentação foram produzidos especificamente para esta aula com formas vetoriais; não
+                                             foram utilizadas imagens de terceiros.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                3
+                                                                                                                            3
+

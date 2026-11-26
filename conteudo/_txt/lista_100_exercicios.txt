@@ -1,0 +1,1252 @@
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+
+
+                                        Lista de Exercícios
+         Processos e Threads • Comunicação entre Processos • Sincronização de Threads
+                                          Disciplina: Sistemas Operacionais
+
+  Orientações
+  A lista contém 100 questões de múltipla escolha, com cinco alternativas (A–E) e apenas uma resposta
+  correta.
+  As questões foram elaboradas com dificuldade progressiva, desde conceitos fundamentais até análise de
+  cenários e trechos de código.
+  O gabarito comentado encontra-se após todas as questões.
+
+Escopo: conteúdos trabalhados em aula sobre processos, estados e estruturas de controle, fork()/wait(),
+threads POSIX, IPC, memória compartilhada, pipes, sockets, filas de mensagens, sinais, race conditions, regiões
+críticas, mutexes, semáforos, variáveis de condição, operações atômicas e deadlock.
+
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                        Página 1
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+
+Parte I — Questões
+1. Processos e Threads
+1. Em Sistemas Operacionais, qual definição caracteriza melhor um processo?
+   A) Um programa em execução, com estado corrente e recursos associados.
+   B) Uma estrutura usada exclusivamente para armazenar arquivos abertos.
+   C) Um mecanismo de sincronização entre threads.
+   D) Uma função que sempre executa em modo kernel.
+   E) Um arquivo executável armazenado em disco.
+
+
+2. Qual afirmação distingue corretamente programa de processo?
+   A) Programa e processo são sinônimos em qualquer contexto.
+   B) O programa é dinâmico e o processo é estático.
+   C) Um processo não possui código, apenas dados.
+   D) Um programa só existe enquanto ocupa a CPU.
+   E) O programa é o código armazenado; o processo é a execução ativa desse código.
+
+
+3. Em uma organização típica da memória de um processo, qual região é usada principalmente para
+alocação dinâmica de memória?
+   A) Stack.
+   B) Text.
+   C) PCB.
+   D) Program Counter.
+   E) Heap.
+
+
+4. Qual é a principal finalidade do PCB (Process Control Block)?
+   A) Executar diretamente as instruções do processo.
+   B) Servir como canal de comunicação entre dois processos.
+   C) Armazenar somente o PID do processo.
+   D) Manter as informações necessárias para o SO controlar e retomar a execução do processo.
+   E) Substituir a memória principal quando ela se esgota.
+
+
+5. Qual item é uma informação tipicamente armazenada no PCB?
+   A) Somente o conteúdo do heap.
+   B) Apenas a senha do usuário.
+   C) Estado do processo e conteúdo de registradores.
+   D) Somente o código-fonte do programa.
+   E) Apenas mensagens recebidas por sockets.
+
+
+6. No modelo clássico de estados, o estado Ready indica que o processo:
+   A) Terminou sua execução.
+   B) Está executando instruções na CPU naquele instante.
+   C) Foi removido definitivamente do sistema.
+   D) Está pronto para executar e aguarda a CPU.
+   E) Está aguardando obrigatoriamente uma operação de disco.
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                   Página 2
+                                Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+7. Qual evento é um exemplo típico de transição Running → Blocked?
+   A) O evento aguardado pelo processo ocorre.
+   B) O processo termina normalmente.
+   C) O processo é criado.
+   D) O processo é selecionado pelo scheduler.
+   E) O processo solicita uma operação pela qual precisa esperar.
+
+
+8. A transição Blocked → Ready ocorre tipicamente quando:
+   A) O quantum do processo termina.
+   B) O processo é movido para Exit.
+   C) O evento que o processo aguardava acontece.
+   D) O processo chama pthread_join().
+   E) O processo executa fork().
+
+
+9. O que é uma troca de contexto (context switch)?
+   A) A cópia do executável para outro diretório.
+   B) A conversão de um processo em thread.
+   C) O salvamento do contexto do fluxo atual e a restauração do contexto de outro fluxo que passará a executar.
+   D) A substituição de um pipe por um socket.
+   E) A exclusão do PCB após um fork().
+
+
+10. Por que o tempo gasto em uma troca de contexto é considerado overhead?
+   A) Porque executa exclusivamente operações de rede.
+   B) Porque sempre duplica a memória do processo.
+   C) Porque encerra o processo atual.
+   D) Porque é tempo de administração do sistema e não produz trabalho útil da aplicação.
+   E) Porque sempre causa deadlock.
+
+
+11. Em uma chamada fork() bem-sucedida, qual valor é retornado ao processo filho?
+   A) O PID do pai.
+   B) O número de threads do processo.
+   C) -1.
+   D) 0.
+   E) 1.
+
+
+12. Em uma chamada fork() bem-sucedida, o processo pai recebe como retorno:
+   A) O descritor de leitura de um pipe.
+   B) O PID do processo filho.
+   C) -1.
+   D) Sempre 0.
+   E) O endereço do PCB do filho.
+
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                              Página 3
+                                Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+13. Qual retorno de fork() indica falha na criação do novo processo?
+   A) -1.
+   B) 0.
+   C) O PID do pai.
+   D) O PID do filho.
+   E) 1.
+
+
+14. Imediatamente após um fork() bem-sucedido, qual afirmação descreve melhor a execução?
+   A) Pai e filho obrigatoriamente executam na mesma CPU ao mesmo tempo.
+   B) Pai e filho continuam a partir do ponto seguinte ao fork(), cada um com seu próprio fluxo de execução.
+   C) Somente o pai continua; o filho começa do início do programa.
+   D) O filho substitui o pai.
+   E) O processo pai é automaticamente bloqueado até o filho terminar.
+
+
+15. Qual é a finalidade de wait(NULL) no exemplo clássico de criação de processos?
+   A) Bloquear permanentemente o processo filho.
+   B) Fechar todos os descritores de arquivo do processo.
+   C) Criar uma thread no processo pai.
+   D) Fazer o pai aguardar a finalização de um processo filho.
+   E) Criar memória compartilhada.
+
+
+16. Em um programa que cria processos filhos para realizar trabalho paralelo, o uso de wait() pelo pai ajuda
+diretamente a:
+   A) Transformar memória privada em memória compartilhada.
+   B) Criar automaticamente um mutex.
+   C) Tornar fork() atômico.
+   D) Impedir qualquer troca de contexto.
+   E) Evitar processos zumbis após o término dos filhos.
+
+
+17. Qual definição caracteriza melhor uma thread?
+   A) Um fluxo de execução dentro de um processo.
+   B) Uma região exclusiva do heap.
+   C) Um processo com espaço de endereçamento obrigatoriamente isolado.
+   D) Um descritor de arquivo usado por pipe().
+   E) Uma fila de mensagens do kernel.
+
+
+18. Entre threads do mesmo processo, qual recurso é normalmente compartilhado?
+   A) Os registradores de cada thread.
+   B) O Program Counter individual.
+   C) Código, dados globais e heap do processo.
+   D) O estado dos registradores individuais.
+   E) A pilha de cada thread.
+
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                               Página 4
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+19. Qual recurso é tipicamente privado de cada thread?
+   A) Tabela de arquivos abertos do processo.
+   B) Stack e registradores.
+   C) Heap do processo.
+   D) Segmento de código.
+   E) Variáveis globais.
+
+
+20. Qual afirmação sobre o heap em um processo multithread está correta?
+   A) O heap existe apenas no processo pai.
+   B) Cada thread possui obrigatoriamente um heap completamente isolado.
+   C) O heap é um mecanismo de IPC do kernel.
+   D) O heap é substituído por um mutex quando há concorrência.
+   E) O heap é compartilhado pelas threads do mesmo processo.
+
+
+21. No padrão POSIX Threads, qual função é usada para criar uma nova thread?
+   A) fork().
+   B) pipe().
+   C) pthread_create().
+   D) wait().
+   E) pthread_join().
+
+
+22. Qual é a função de pthread_join()?
+   A) Enviar um sinal entre processos.
+   B) Criar um processo filho.
+   C) Bloquear uma região de memória no kernel.
+   D) Fazer uma thread aguardar a conclusão de outra thread.
+   E) Criar um pipe anônimo.
+
+
+23. Se a função main() termina enquanto outras threads do processo ainda estão executando, qual
+consequência foi destacada no material?
+   A) O kernel converte cada thread em processo.
+   B) O processo termina e as demais threads são encerradas.
+   C) As threads passam para o estado Ready-Suspend.
+   D) As threads continuam em um novo processo automaticamente.
+   E) Apenas a stack do main é liberada; as outras threads continuam indefinidamente.
+
+
+24. Comparando a criação de processos e threads, qual afirmação está alinhada ao conteúdo das aulas?
+   A) Criar processo e thread possui sempre exatamente o mesmo custo.
+   B) pthread_create() sempre cria uma nova tabela de páginas independente.
+   C) Threads exigem obrigatoriamente IPC via kernel para trocar dados.
+   D) fork() não envolve estruturas de memória.
+   E) Criar uma thread tende a ser mais barato do que criar um novo processo.
+
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                   Página 5
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+25. Qual alternativa representa uma vantagem de processos em relação a threads?
+   A) Menor isolamento entre falhas.
+   B) Ausência de troca de contexto.
+   C) Compartilhamento automático de todas as variáveis.
+   D) Eliminação da necessidade de IPC.
+   E) Maior isolamento: a falha de um processo tende a não corromper diretamente a memória de outro.
+
+
+26. Qual alternativa descreve corretamente a comunicação típica de processos e threads?
+   A) Processos independentes acessam automaticamente as mesmas variáveis globais.
+   B) Processos e threads só podem comunicar-se por sinais.
+   C) Processos usam IPC explícito; threads podem comunicar-se diretamente por memória compartilhada do
+    processo.
+   D) Threads do mesmo processo precisam sempre de sockets para trocar dados.
+   E) Threads nunca compartilham memória.
+
+
+27. Uma aplicação precisa executar um componente pouco confiável e deseja que uma falha nesse
+componente não corrompa diretamente a memória do restante da aplicação. Qual abordagem é mais
+coerente com o conteúdo estudado?
+   A) Executar tudo na mesma região crítica.
+   B) Remover todos os waits.
+   C) Executar o componente em uma thread no mesmo processo.
+   D) Usar apenas variáveis globais.
+   E) Executar o componente em um processo separado.
+
+
+28. Uma aplicação divide um cálculo em workers que precisam acessar frequentemente uma grande
+estrutura de dados comum e aceita o menor isolamento entre falhas. Qual abordagem tende a ser mais
+natural?
+   A) Threads no mesmo processo.
+   B) Processos totalmente isolados sem IPC.
+   C) Um processo diferente para cada variável.
+   D) Somente sinais POSIX.
+   E) Suspender todos os processos durante o cálculo.
+
+
+29. Considere uma variável global int x = 10. Após fork(), o filho executa x = 20 e termina; o pai não utiliza
+memória compartilhada nem outro IPC. Qual valor o pai deve observar em sua própria variável x?
+   A) 10, porque pai e filho possuem espaços de memória logicamente separados após o fork().
+   B) 20, porque o filho altera a mesma memória física de forma permanente.
+   C) O valor é obrigatoriamente indefinido.
+   D) 0, porque fork() reinicializa as variáveis globais.
+   E) 30, porque os valores são somados automaticamente.
+
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                           Página 6
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+30. Considere o trecho: fork(); fork(); printf("X\n");. Supondo que ambas as chamadas fork() tenham
+sucesso e que todos os processos executem as duas chamadas, quantas vezes a linha X será impressa?
+   A) 8.
+   B) 2.
+   C) 4.
+   D) 1.
+   E) 3.
+
+
+31. Considere: pid_t p = fork(); printf("A\n");. Supondo sucesso de fork() e nenhuma outra saída, quantas
+linhas contendo A são produzidas?
+   A) Duas, uma pelo pai e uma pelo filho.
+   B) Uma, apenas pelo filho.
+   C) Nenhuma, porque printf após fork() é inválido.
+   D) Uma, apenas pelo pai.
+   E) Três, porque fork() cria dois filhos.
+
+
+32. Um processo está Running, solicita uma leitura que ainda não pode ser atendida, e depois volta a
+disputar a CPU quando a leitura termina. Qual sequência de estados representa melhor esse
+comportamento?
+   A) Running → Blocked → Ready.
+   B) Blocked → Running → New.
+   C) Running → Exit → Ready.
+   D) Running → Ready → Exit.
+   E) Ready → New → Running.
+
+
+33. Durante uma troca de contexto, por que é importante salvar o Program Counter (PC) do processo
+interrompido?
+   A) Para converter o processo em uma thread.
+   B) Para criar um novo pipe.
+   C) Para saber em qual instrução a execução deverá ser retomada posteriormente.
+   D) Para impedir que o processo seja bloqueado.
+   E) Para apagar a pilha do processo.
+
+
+34. Quatro threads escrevem, respectivamente, em results[0], results[1], results[2] e results[3], e
+nenhuma thread escreve na posição de outra. Qual conclusão é mais adequada?
+   A) É necessário usar um pipe por thread.
+   B) pthread_join() deve ser substituído por wait().
+   C) É obrigatório proteger cada escrita com o mesmo mutex.
+   D) As escritas podem ocorrer sem mutex entre si, pois cada thread usa um slot distinto.
+   E) Há necessariamente uma race condition porque o array é global.
+
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                       Página 7
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+35. Qual risco é mais característico de um erro grave em uma thread quando comparado a um erro em um
+processo separado?
+   A) A thread pode comprometer o processo inteiro por compartilhar seu espaço de memória.
+   B) A thread não pode acessar o heap.
+   C) A thread sempre cria um processo zumbi.
+   D) A thread possui um PCB completamente independente do processo.
+   E) A thread obriga o uso de sockets de rede.
+
+
+2. Comunicação entre Processos (IPC)
+36. O que significa IPC no contexto de Sistemas Operacionais?
+   A) Interrupt Priority Class.
+   B) Inter-Process Communication.
+   C) Integrated Program Counter.
+   D) Internal Processor Control.
+   E) Inter-Thread Context.
+
+
+37. Por que processos independentes precisam de mecanismos de IPC para trocar dados?
+   A) Porque seus espaços de endereçamento são isolados e não há compartilhamento automático das variáveis
+    comuns.
+   B) Porque o kernel não permite abrir arquivos.
+   C) Porque cada processo só pode executar uma instrução.
+   D) Porque processos não possuem registradores.
+   E) Porque fork() proíbe qualquer comunicação.
+
+
+38. Qual característica descreve melhor um pipe, conforme trabalhado em aula?
+   A) Mecanismo que sempre transmite objetos estruturados com tipos.
+   B) Substituto do PCB.
+   C) Fluxo de bytes usado para comunicação, tipicamente local.
+   D) Banco de dados mantido pelo scheduler.
+   E) Memória privada de cada thread.
+
+
+39. Qual alternativa diferencia corretamente um pipe anônimo de uma FIFO?
+   A) FIFO não transporta bytes.
+   B) FIFO é uma thread, enquanto pipe anônimo é um processo.
+   C) Pipe anônimo funciona apenas em rede e FIFO apenas localmente.
+   D) Pipe anônimo exige mmap().
+   E) FIFO é um pipe nomeado; o pipe anônimo não possui um nome persistente no sistema de arquivos.
+
+
+40. Qual vantagem foi associada à memória compartilhada como mecanismo de IPC?
+   A) Não permite escrita concorrente.
+   B) Funciona apenas entre máquinas diferentes.
+   C) Transforma processos em threads.
+   D) Elimina completamente a necessidade de sincronização.
+   E) Baixo overhead de cópia para troca de grande volume de dados.
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                        Página 8
+                                 Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+41. Ao usar memória compartilhada entre processos, qual preocupação adicional é explicitamente
+destacada no material?
+   A) É proibido usar mutex ou semáforo.
+   B) É preciso sincronizar os acessos concorrentes.
+   C) Não é possível escrever na região compartilhada.
+   D) Cada processo perde seu PID.
+   E) O processo pai deixa de existir.
+
+
+42. Qual mecanismo de IPC é mais associado à troca de mensagens discretas e estruturadas?
+   A) pthread_join().
+   B) Context switch.
+   C) Program Counter.
+   D) Fila de mensagens.
+   E) Stack.
+
+
+43. Qual mecanismo de IPC pode ser usado tanto localmente quanto por rede?
+   A) pthread_mutex_t.
+   B) Apenas pipes anônimos.
+   C) Sockets.
+   D) Stack da thread.
+   E) PCB.
+
+
+44. Qual é a principal limitação dos sinais quando comparados a mecanismos de transferência de dados?
+   A) Sinais são adequados para notificações simples, mas não para transferir grandes blocos de dados.
+   B) Sinais substituem todos os mecanismos de sincronização.
+   C) Sinais sempre exigem memória compartilhada.
+   D) Sinais criam processos filhos automaticamente.
+   E) Sinais só funcionam com threads.
+
+
+45. Após int fd[2]; pipe(fd);, qual associação está correta em POSIX?
+   A) fd[0] é escrita e fd[1] é leitura.
+   B) fd[0] é leitura e fd[1] é escrita.
+   C) fd[0] é um mutex e fd[1] uma condição.
+   D) fd[0] contém o PID do filho e fd[1] o PID do pai.
+   E) fd[0] e fd[1] são ambos somente leitura.
+
+
+46. No exemplo em que o filho envia um resultado ao pai por pipe, qual uso é coerente?
+   A) Filho lê de fd[1] e pai escreve em fd[0].
+   B) Filho escreve em fd[1] e pai lê de fd[0].
+   C) O pipe é usado apenas para esperar o término do filho.
+   D) Ambos usam apenas fd[0] para escrever.
+   E) Ambos usam apenas fd[1] para ler.
+
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                         Página 9
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+47. Por que, no exemplo prático com fork() + pipe, o pipe é criado antes de fork()?
+   A) Porque fork() só funciona se houver um pipe aberto.
+   B) Porque wait() exige um pipe criado previamente.
+   C) Porque o filho não pode possuir descritores de arquivo.
+   D) Porque pipe() encerra o processo pai.
+   E) Porque os descritores do pipe existentes no momento do fork() são herdados pelo processo filho.
+
+
+48. Em um pipe usado de forma unidirecional do filho para o pai, por que é boa prática fechar as
+extremidades não utilizadas em cada processo?
+   A) Para tornar a memória compartilhada.
+   B) Para reduzir ambiguidades no canal e permitir que o kernel reconheça corretamente quando não há mais
+    escritores ou leitores relevantes.
+   C) Para impedir a criação do processo filho.
+   D) Para converter o pipe em socket.
+   E) Para eliminar a necessidade de read() e write().
+
+
+49. No padrão usado em aula, depois de coletar os resultados enviados pelos filhos, o pai também executa
+wait() em cada filho principalmente para:
+   A) Copiar o heap dos filhos para o pai.
+   B) Criar novos pipes.
+   C) Garantir a coleta do término dos processos filhos.
+   D) Sincronizar threads do mesmo processo.
+   E) Transformar os resultados em mensagens estruturadas.
+
+
+50. Qual afirmação sobre um pipe anônimo simples está correta no contexto da aula?
+   A) É uma área de memória mapeada simultaneamente em vários processos.
+   B) É uma tabela do PCB.
+   C) É sempre um mecanismo bidirecional de mensagens tipadas.
+   D) É um objeto usado somente para sincronização de threads.
+   E) É um fluxo de bytes que pode ser usado como canal unidirecional de comunicação.
+
+
+51. No exemplo de Monte Carlo com quatro processos filhos, qual estratégia foi usada para facilitar a
+coleta dos resultados pelo pai?
+   A) Um socket de rede por ponto aleatório.
+   B) Uma variável global comum sem IPC.
+   C) Uma FIFO para cada variável local.
+   D) Um mutex compartilhado por todas as threads.
+   E) Um pipe associado a cada processo filho.
+
+
+52. Se um processo filho modifica uma variável global privada após fork(), sem usar IPC, o pai:
+   A) Não vê automaticamente a alteração, pois os espaços de memória são logicamente separados.
+   B) Recebe a alteração por pthread_join().
+   C) Só vê a alteração se ambos tiverem o mesmo PID.
+   D) Recebe a alteração pelo PCB.
+   E) Vê automaticamente a alteração do filho.
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                             Página 10
+                                Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+53. Para dois processos locais que precisam trocar um volume grande de dados com baixo overhead de
+cópia, qual mecanismo citado em aula é uma escolha natural?
+   A) Memória compartilhada.
+   B) Troca de contexto.
+   C) pthread_join().
+   D) Program Counter.
+   E) Somente sinais.
+
+
+54. Dois programas executando em máquinas diferentes precisam se comunicar. Entre os mecanismos
+discutidos, qual é o mais diretamente aplicável?
+   A) Variável global C.
+   B) Stack compartilhada.
+   C) Pipe anônimo herdado por fork().
+   D) Socket de rede.
+   E) pthread_mutex_t local.
+
+
+55. Uma aplicação deseja preservar fronteiras de mensagem, enviando unidades discretas de informação
+entre processos. Qual mecanismo estudado melhor representa esse modelo?
+   A) Fila de mensagens.
+   B) Troca de contexto.
+   C) Stack da thread.
+   D) Quantum de CPU.
+   E) PC do processo.
+
+
+56. Qual situação é menos adequada para usar sinais como principal mecanismo de IPC?
+   A) Notificar que um evento simples ocorreu.
+   B) Solicitar que um processo reaja a uma condição.
+   C) Notificar um processo sobre uma ação de controle.
+   D) Transferir continuamente megabytes de dados estruturados entre processos.
+   E) Indicar uma ocorrência assíncrona simples.
+
+
+57. Qual chamada foi citada como uma forma de criar/montar memória compartilhada em sistemas
+POSIX?
+   A) pthread_create().
+   B) wait().
+   C) pthread_join().
+   D) mmap() com MAP_SHARED.
+   E) printf().
+
+
+58. Qual chamada também foi mencionada no material como relacionada à memória compartilhada?
+   A) fork() exclusivamente.
+   B) clock_gettime().
+   C) exit() exclusivamente.
+   D) pthread_mutex_unlock().
+   E) shmget().
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                    Página 11
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+59. O que caracteriza um socket AF_UNIX, conforme a discussão em aula?
+   A) É uma região do heap.
+   B) É um socket usado apenas para comunicação local no mesmo sistema.
+   C) É um sinal que carrega grandes mensagens.
+   D) É uma fila de processos Ready.
+   E) É um tipo de thread POSIX.
+
+
+60. Quatro processos filhos calculam resultados parciais independentes e o pai precisa formar um
+resultado final. Qual elemento é indispensável se os parciais estão apenas em variáveis privadas dos
+filhos?
+   A) A conversão dos processos em estado Blocked-Suspend.
+   B) A eliminação de wait().
+   C) Um único Program Counter compartilhado por todos.
+   D) Um pthread_mutex_t no processo pai.
+   E) Um mecanismo de IPC para devolver os parciais ao pai.
+
+
+61. Qual frase resume corretamente a distinção apresentada entre IPC e sincronização?
+   A) IPC elimina automaticamente race conditions.
+   B) IPC permite comunicação; sincronização coordena acessos e ordem de execução.
+   C) IPC e sincronização são exatamente a mesma coisa.
+   D) Sincronização serve apenas para processos e IPC apenas para threads.
+   E) IPC resolve coordenação e sincronização resolve endereçamento de memória.
+
+
+62. Qual combinação está correta?
+   A) Memória compartilhada — baixo overhead de cópia; fila de mensagens — mensagens discretas.
+   B) Pipe — mensagens tipadas obrigatórias; memória compartilhada — não exige sincronização.
+   C) Sinal — heap compartilhado; pipe — mutex.
+   D) Socket — apenas local; sinal — transferência de arquivos grandes.
+   E) FIFO — stack privada; socket — registradores compartilhados.
+
+
+63. Em um programa fork()+pipe, o pai cria o pipe antes do fork(), o filho escreve seu resultado e encerra. O
+pai lê o pipe, mas nunca executa wait(). Qual problema de gerenciamento pode permanecer mesmo que o
+dado tenha sido recebido corretamente?
+   A) O pai passa a ter o mesmo PID do filho.
+   B) O filho pode permanecer como processo zumbi até que seu término seja coletado.
+   C) O filho transforma-se em thread.
+   D) O pipe converte-se em memória compartilhada.
+   E) O resultado do pipe é automaticamente apagado antes da leitura.
+
+
+64. Em uma aplicação local, os processos precisam compartilhar uma grande tabela e ambos farão
+atualizações concorrentes. Qual combinação de necessidades está correta?
+  A) Somente fork(), porque as memórias permanecem compartilhadas para escrita.
+  B) Apenas wait(), que transforma a tabela em região crítica.
+  C) Somente sinais, pois eles carregam a tabela inteira.
+  D) Apenas pthread_join(), embora não existam threads.
+  E) Memória compartilhada para comunicação e algum mecanismo de sincronização para coordenar atualizações.
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                      Página 12
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+
+
+65. Um pai cria quatro filhos para um cálculo embaraçosamente paralelo. Cada filho produz apenas um
+valor final, que deve ser enviado ao pai. Qual projeto corresponde mais diretamente ao exercício prático
+trabalhado?
+   A) O pai compartilha automaticamente a stack com todos os filhos.
+   B) Os filhos usam apenas sinais para transmitir o valor numérico completo.
+   C) Cada filho altera uma variável global do pai e nenhuma comunicação adicional é necessária.
+   D) Cada filho usa pthread_join() para devolver seu resultado.
+   E) Cada filho escreve seu parcial em um pipe; o pai lê, soma e depois coleta os filhos com wait().
+
+
+3. Sincronização de Threads
+66. O que caracteriza uma race condition?
+   A) O resultado depende da ordem ou do timing dos acessos concorrentes a um estado compartilhado.
+   B) Um pipe é criado antes de fork().
+   C) O sistema usa somente um core.
+   D) Uma thread executa sem concorrência.
+   E) O processo não possui heap.
+
+
+67. O termo interleaving refere-se a:
+   A) Um tipo de processo zumbi.
+   B) Diferentes ordens de intercalação das operações de fluxos concorrentes.
+   C) Uma função POSIX para criar threads.
+   D) Uma forma de memória compartilhada.
+   E) Um algoritmo exclusivo de IPC.
+
+
+68. O que é uma região crítica?
+   A) A região do executável que contém instruções.
+   B) Um trecho que acessa estado compartilhado e precisa de coordenação para evitar interferência indevida.
+   C) Uma área obrigatoriamente localizada no kernel.
+   D) Uma fila de mensagens.
+   E) O bloco de código executado apenas pelo processo pai.
+
+
+69. Por que a operação total_inside++ pode causar race condition quando executada por várias threads?
+   A) Porque variáveis inteiras não podem ser compartilhadas.
+   B) Porque ++ sempre chama fork().
+   C) Porque pode ser implementada como ler → somar → escrever, e essa sequência não é necessariamente atômica.
+   D) Porque pthread_join() reinicia o contador.
+   E) Porque o heap é privado de cada thread.
+
+
+70. Duas threads leem x = 10, ambas calculam 11 e ambas escrevem 11. Qual fenômeno ocorreu?
+   A) Processo zumbi.
+   B) Deadlock por espera circular.
+   C) Falha de fork().
+   D) Swapping.
+   E) Atualização perdida causada por race condition.
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                           Página 13
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+
+
+71. Qual é a finalidade principal de um mutex?
+   A) Criar processos filhos.
+   B) Transmitir dados entre máquinas.
+   C) Substituir o heap.
+   D) Eliminar a necessidade de qualquer thread.
+   E) Permitir que apenas uma thread por vez execute uma região crítica protegida.
+
+
+72. Qual sequência representa corretamente o uso básico de um mutex em torno de uma atualização
+compartilhada?
+   A) pthread_mutex_lock(); atualizar; pthread_mutex_unlock().
+   B) pthread_join(); atualizar; fork().
+   C) pthread_mutex_unlock(); atualizar; pthread_mutex_lock().
+   D) pipe(); atualizar; read().
+   E) wait(); atualizar; write().
+
+
+73. Quatro threads calculam resultados independentes e cada uma grava somente em results[i], com i
+exclusivo para a thread. Qual estratégia foi usada para evitar disputa na escrita dos parciais?
+   A) Slots privados por thread dentro de um array compartilhado.
+   B) Um mutex adquirido a cada operação aritmética.
+   C) Um processo por variável.
+   D) Um pipe por thread.
+   E) Sinais entre as threads.
+
+
+74. Após calcular um valor parcial local, várias threads precisam somá-lo em uma única variável global
+total. Qual solução apresentada em aula é adequada?
+   A) Atualizar total sem proteção.
+   B) Remover a variável local e travar o processo inteiro.
+   C) Criar um novo processo para cada soma.
+   D) Proteger apenas a soma final com pthread_mutex_lock()/unlock().
+   E) Usar wait() entre threads.
+
+
+75. Por que adquirir e liberar o mutex a cada incremento dentro de um laço muito grande pode ser uma má
+escolha de desempenho?
+   A) Porque pthread_mutex_lock() cria um processo.
+   B) Porque a contenção e o custo de sincronização podem anular grande parte do ganho do paralelismo.
+   C) Porque o mutex não funciona com variáveis inteiras.
+   D) Porque locks só podem ser usados uma vez em todo o programa.
+   E) Porque mutex torna o programa sempre incorreto.
+
+
+76. Qual mecanismo de sincronização foi apresentado como controle de acesso baseado em um contador?
+   A) Pipe.
+   B) Program Counter.
+   C) fork().
+   D) PCB.
+   E) Semáforo.
+Prof. Filipo Novo Mór — 2026
+                                                                                                         Página 14
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+
+
+77. Qual mecanismo POSIX foi citado para permitir que uma thread espere por uma condição específica?
+   A) fork().
+   B) wait() de processos.
+   C) pthread_cond_t.
+   D) shmget().
+   E) pipe().
+
+
+78. Qual é a propriedade central de uma operação atômica?
+   A) Ser executada como uma unidade indivisível do ponto de vista concorrente.
+   B) Criar um processo filho automaticamente.
+   C) Usar obrigatoriamente um socket.
+   D) Bloquear todas as CPUs do sistema.
+   E) Executar apenas em memória secundária.
+
+
+79. Qual frase descreve melhor a diferença entre comunicação e sincronização entre threads?
+   A) Comunicação e sincronização são sinônimos exatos.
+   B) Comunicação pode ocorrer pela memória compartilhada; sincronização coordena quando e como o estado
+    compartilhado é acessado.
+   C) Sincronização serve para criar threads.
+   D) Comunicação elimina automaticamente deadlocks.
+   E) Threads comunicam-se apenas por IPC via kernel.
+
+
+80. O que é deadlock?
+   A) Uma situação em que fluxos ficam presos esperando recursos ou condições uns dos outros, impedindo
+    progresso.
+   B) Uma thread que termina antes do main.
+   C) Um pipe sem dados momentaneamente.
+   D) Um processo no estado Ready.
+   E) Qualquer troca de contexto.
+
+
+81. Thread A adquire R1 e espera R2; Thread B adquire R2 e espera R1. Se nenhuma puder liberar o recurso
+enquanto espera, qual problema está configurado?
+  A) Deadlock por dependência circular.
+  B) Falha de pipe.
+  C) Race condition sem compartilhamento.
+  D) Swapping.
+  E) Processo zumbi.
+
+
+82. Qual das alternativas é uma das quatro condições de Coffman necessárias para deadlock?
+   A) Finalização automática de threads.
+   B) Execução serial obrigatória.
+   C) Compartilhamento irrestrito de todos os recursos.
+   D) Ausência de recursos.
+   E) Exclusão mútua.
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                          Página 15
+                                Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+83. Na terminologia das condições de Coffman, hold and wait significa que uma thread ou processo:
+   A) Mantém um ou mais recursos enquanto espera por outros.
+   B) Sempre executa em um único core.
+   C) Libera todos os recursos antes de solicitar outro.
+   D) É preemptado a cada instrução.
+   E) Nunca espera por recursos.
+
+
+84. A condição de Coffman chamada ausência de preempção (no preemption) indica que:
+   A) O scheduler nunca pode preemptar a CPU.
+   B) O processo não possui mutex.
+   C) Nenhuma thread pode ser interrompida pelo hardware.
+   D) Todos os recursos são compartilháveis.
+   E) O recurso não é retirado à força do fluxo que o possui; precisa ser liberado segundo a regra do sistema.
+
+
+85. A condição de Coffman chamada espera circular ocorre quando:
+   A) Todos os recursos estão livres.
+   B) Um pipe é fechado.
+   C) Um processo termina e vira zumbi.
+   D) Existe um ciclo em que cada participante espera por um recurso mantido pelo próximo.
+   E) Uma thread executa sozinha.
+
+
+86. Segundo a abordagem de prevenção de deadlock apresentada, uma estratégia conceitual é:
+   A) Substituir mutexes por pipes em qualquer situação.
+   B) Aumentar o número de threads até o impasse desaparecer.
+   C) Remover todos os context switches.
+   D) Quebrar deliberadamente pelo menos uma condição necessária de Coffman.
+   E) Garantir que as quatro condições de Coffman ocorram simultaneamente.
+
+
+87. Qual afirmação está correta sobre deadlock, starvation e livelock?
+   A) Livelock é um tipo de pipe.
+   B) Deadlock só ocorre entre processos e starvation só entre threads.
+   C) Starvation exige espera circular de Coffman.
+   D) São fenômenos distintos; um sistema pode sofrer starvation sem estar em deadlock.
+   E) São três nomes para exatamente o mesmo fenômeno.
+
+
+88. Uma região crítica foi ampliada para incluir um grande cálculo que não acessa dados compartilhados.
+O programa continua correto, mas qual efeito é provável?
+   A) Criação de memória compartilhada entre processos.
+   B) Maior isolamento entre processos.
+   C) Menor concorrência útil, porque outras threads ficam esperando o mutex por mais tempo.
+   D) Eliminação do overhead de sincronização.
+   E) Transformação automática do mutex em semáforo.
+
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                                 Página 16
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+89. Uma thread adquire um mutex e, por erro de programação, nunca o libera. Outras threads precisam do
+mesmo mutex para avançar. Qual consequência pode ocorrer?
+   A) Todas as variáveis tornam-se privadas.
+   B) pthread_join() cria um novo lock.
+   C) O kernel duplica a memória do processo.
+   D) O mutex é automaticamente convertido em pipe.
+   E) As demais threads podem permanecer bloqueadas indefinidamente aguardando o mutex.
+
+
+90. Duas threads precisam adquirir os mutexes M1 e M2. Qual política ajuda a evitar espera circular?
+   A) Todas as threads adquirem os mutexes sempre na mesma ordem global.
+   B) Nenhuma thread libera mutexes.
+   C) Cada thread escolhe uma ordem aleatória a cada execução.
+   D) Cada thread cria um processo antes de adquirir o segundo mutex.
+   E) Uma thread usa M1→M2 e a outra M2→M1.
+
+
+91. Considere duas threads que executam apenas: T1 escreve results[0] e T2 escreve results[1]. Nenhuma
+lê o slot da outra durante o cálculo. Qual afirmação é correta?
+   A) Há race condition obrigatoriamente porque o array é compartilhado.
+   B) As escritas em slots distintos não disputam o mesmo objeto lógico e não exigem mutex entre si nesse padrão.
+   C) É obrigatório usar um pipe para cada posição.
+   D) Os slots não podem estar no mesmo array.
+   E) É necessário usar wait() para sincronizar as threads.
+
+
+92. Duas threads executam total++ repetidamente sobre a mesma variável global, sem mutex ou operação
+atômica. Qual resultado deve ser esperado?
+   A) pthread_create() impede acessos simultâneos.
+   B) O kernel transforma total em variável privada.
+   C) O programa é automaticamente serializado pelo compilador.
+   D) O resultado é garantidamente correto porque ++ é uma única expressão em C.
+   E) Pode ocorrer perda de incrementos, e o resultado final pode variar entre execuções.
+
+
+93. Por que um programa com race condition pode, ocasionalmente, produzir o resultado correto mesmo
+sem sincronização?
+   A) Porque toda execução multithread é serial.
+   B) Porque a race condition deixa de existir quando o resultado é correto.
+   C) Porque o mutex é criado implicitamente.
+   D) Porque o interleaving daquela execução pode não provocar uma colisão observável, embora o programa
+    continue incorreto.
+   E) Porque pthreads detecta e corrige automaticamente todas as races.
+
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                            Página 17
+                                 Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+94. Por que uma race condition em total++ tende a aparecer com frequência em um sistema multicore
+quando várias threads atualizam a mesma variável?
+   A) Porque cada core cria automaticamente um novo processo.
+   B) Porque multicore impede o uso de mutex.
+   C) Porque read() e write() de pipes são obrigatórios em multicore.
+   D) Porque várias threads podem realmente executar simultaneamente e aumentar as sobreposições nas operações
+    de leitura-modificação-escrita.
+   E) Porque o heap deixa de ser compartilhado.
+
+
+95. Qual é a melhor forma, entre as discutidas em aula, de reduzir a duração da região crítica em um
+contador de Monte Carlo?
+   A) Cada thread acumula localmente e, ao final, adquire o mutex apenas para somar seu parcial ao total global.
+   B) Cada thread adquire o mutex antes de iniciar todo o laço e só libera ao terminar.
+   C) Remover o mutex e escrever diretamente no total em cada iteração.
+   D) Criar um novo processo para cada incremento.
+   E) Executar pthread_join() a cada ponto aleatório.
+
+
+96. Considere duas threads: A executa lock(M1), depois lock(M2); B executa lock(M2), depois lock(M1).
+Ambas mantêm o primeiro mutex enquanto esperam o segundo. Qual mudança é mais diretamente
+relacionada à prevenção do deadlock?
+   A) Criar um pipe entre as threads.
+   B) Adicionar mais chamadas a printf().
+   C) Remover todos os pthread_join().
+   D) Aumentar o tamanho do heap.
+   E) Fazer A e B adquirirem M1 e M2 na mesma ordem.
+
+
+97. Qual sequência implementa corretamente a estratégia de seção crítica mínima ensinada para agregar
+parciais?
+   A) calcular parcial local; lock; somar parcial ao total global; unlock.
+   B) fork; lock; pipe; unlock.
+   C) calcular parcial local; somar ao total sem lock; join.
+   D) lock; calcular milhões de iterações; somar parcial; unlock.
+   E) join; lock; criar thread; unlock.
+
+
+98. Em um programa multithread correto, pthread_join() e mutex resolvem problemas diferentes. Qual
+associação é correta?
+   A) join cria memória compartilhada; mutex cria processo filho.
+   B) join espera o término de uma thread; mutex protege acesso concorrente a uma região crítica.
+   C) join envia mensagens; mutex mede tempo.
+   D) join substitui operações atômicas em qualquer situação; mutex substitui pipes.
+   E) join e mutex são equivalentes.
+
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                             Página 18
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+99. Uma aplicação possui duas estratégias para somar resultados de quatro threads: (I) todas
+incrementam o mesmo contador global em cada iteração; (II) cada thread acumula em variável local e faz
+uma única soma final protegida por mutex. Qual avaliação é mais adequada?
+  A) I e II são igualmente seguras sem sincronização.
+  B) II não pode ser implementada com pthreads.
+  C) I é mais propensa a race e contenção; II reduz a região crítica e foi a estratégia preferida em aula.
+  D) II exige um processo separado para cada thread.
+  E) I elimina qualquer necessidade de lock porque usa uma variável global.
+
+
+100. Quatro threads calculam em paralelo. Cada uma mantém local_inside e, no fim, executa lock(m);
+total_inside += local_inside; unlock(m). O main faz join em todas antes de usar total_inside. Qual avaliação
+é correta?
+   A) pthread_join() substitui completamente o mutex, então o lock é sempre inútil.
+   B) O total global não é compartilhado entre threads.
+   C) O desenho protege a única atualização compartilhada crítica e permite que o cálculo pesado permaneça
+    paralelo.
+   D) O uso de mutex transforma as threads em processos.
+   E) O desenho é incorreto porque variáveis locais não podem ser usadas em threads.
+
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                             Página 19
+                                Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+
+Parte II — Gabarito Comentado
+Cada item apresenta a alternativa correta e uma justificativa conceitual baseada no conteúdo trabalhado em
+aula.
+
+1. Processos e Threads
+1. A — Um processo é uma entidade dinâmica: uma instância de um programa em execução. Ele possui estado
+corrente, contexto de execução e recursos associados, sendo representado pelo sistema operacional por estruturas
+de controle.
+2. E — O programa é uma entidade estática, como um executável em disco. O processo é a entidade ativa criada
+quando esse programa está em execução.
+3. E — O heap é a região utilizada para memória alocada dinamicamente. A pilha está associada a chamadas de
+funções e variáveis locais, enquanto o segmento text contém as instruções do programa.
+4. D — O PCB representa o processo dentro do sistema operacional. Ele reúne informações de identificação, estado
+do processador e controle, permitindo ao SO gerenciar e restaurar a execução.
+5. C — Entre as informações típicas do PCB estão o estado do processo, contexto de execução, prioridade, arquivos
+abertos, dados de accounting e ponteiros usados nas filas do sistema.
+6. D — Ready significa que o processo possui condições de executar, mas ainda não recebeu o processador. O
+escalonador de curto prazo poderá selecioná-lo para a transição Ready → Running.
+7. E — Um processo em execução passa a Blocked quando solicita algo que não pode ser atendido imediatamente,
+como uma operação de E/S. Ele deixa de disputar a CPU até que o evento esperado ocorra.
+8. C — Quando o evento que causou o bloqueio é concluído, o processo volta a ficar apto a executar. Por isso, ele
+retorna para Ready e passa novamente a disputar a CPU.
+9. C — A troca de contexto permite que a CPU deixe um processo ou thread e passe a outro. Para isso, o SO salva
+informações como PC e registradores e restaura o contexto do fluxo selecionado.
+10. D — Context switch é necessário para a multiprogramação, mas seu tempo é gasto salvando e restaurando
+contexto. Esse trabalho não avança diretamente a computação útil da aplicação.
+11. D — No filho, fork() retorna 0. No pai, retorna o PID do filho; em caso de falha, retorna -1. Essa diferença permite
+separar os fluxos de execução.
+12. B — O retorno positivo recebido pelo pai é o PID do filho recém-criado. Esse valor permite ao pai identificar o
+processo criado.
+13. A — fork() retorna -1 quando a criação falha. O código deve tratar essa situação antes de prosseguir como pai ou
+filho.
+14. B — Após fork(), existem dois fluxos que continuam a partir da instrução seguinte à chamada. A ordem relativa de
+execução entre pai e filho não é garantida apenas por fork().
+15. D — wait() permite ao pai aguardar a conclusão de um filho e coletar seu término. No material prático, também é
+enfatizado que essa espera evita a permanência de processos zumbis.
+16. E — Quando o pai coleta o estado de término dos filhos com wait(), ele evita que filhos já terminados permaneçam
+como zumbis aguardando coleta.
+17. A — Thread é um fluxo de execução pertencente a um processo. Várias threads do mesmo processo compartilham
+grande parte do espaço de endereçamento.
+18. C — Threads do mesmo processo compartilham código, dados e heap. Cada thread mantém seu próprio stack e
+seu próprio conjunto de registradores, incluindo seu fluxo de execução.
+19. B — Cada thread precisa de um contexto de execução próprio. Por isso, possui pilha e registradores próprios,
+embora compartilhe o espaço de endereçamento do processo.
+Prof. Filipo Novo Mór — 2026
+                                                                                                                   Página 20
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+20. E — O heap pertence ao espaço de endereçamento do processo e, portanto, é acessível pelas threads desse
+processo. Esse compartilhamento é útil, mas pode exigir sincronização quando os mesmos dados são modificados
+concorrentemente.
+21. C — pthread_create() inicia uma nova thread que executará uma função no mesmo processo. Diferentemente de
+fork(), não cria um novo espaço de endereçamento isolado.
+22. D — pthread_join() é usado para sincronizar o término entre threads, permitindo que uma thread aguarde outra
+finalizar. Nos exemplos de aula, o main usa join antes de encerrar o processo.
+23. B — As threads existem dentro do processo. Se o processo termina, suas threads também são encerradas; por
+isso pthread_join() é importante quando o main precisa esperar os workers.
+24. E — Threads são mais leves porque compartilham o espaço de endereçamento do processo. A criação de um
+processo envolve mais estruturas e maior isolamento, mesmo quando há otimizações como copy-on-write.
+25. E — Processos possuem espaços de endereçamento separados, oferecendo melhor isolamento. Em threads, um
+erro grave pode comprometer o processo inteiro porque elas compartilham memória.
+26. C — Processos têm memória isolada e precisam de mecanismos de IPC. Threads do mesmo processo já
+compartilham dados e heap, o que torna a comunicação mais direta, embora possa criar problemas de sincronização.
+27. E — Quando isolamento e robustez frente a falhas são prioritários, processos separados são mais adequados. O
+custo é maior, e a comunicação passa a exigir IPC.
+28. A — Threads compartilham o espaço de endereçamento do processo e facilitam o acesso a uma estrutura
+comum. O programador deve, entretanto, sincronizar acessos concorrentes quando necessário.
+29. A — O filho recebe uma cópia lógica do espaço de memória do pai, tipicamente com copy-on-write. Alterações do
+filho em sua cópia não aparecem automaticamente na memória privada do pai.
+30. C — O primeiro fork() duplica um processo em dois; cada um deles executa o segundo fork(), totalizando quatro
+processos. Cada processo executa o printf uma vez.
+31. A — Pai e filho continuam a partir do ponto seguinte ao fork(). Como ambos alcançam o printf, a mensagem é
+emitida duas vezes; a ordem entre as duas emissões não é garantida.
+32. A — A solicitação que exige espera leva o processo de Running para Blocked. Quando o evento de E/S ocorre, ele
+retorna a Ready e poderá ser selecionado novamente.
+33. C — O PC identifica a posição corrente do fluxo de instruções. Sem preservá-lo, o SO não conseguiria retomar a
+execução no ponto correto após o processo voltar a receber a CPU.
+34. D — No exemplo de aula, slots privados por índice evitam disputa sobre o mesmo dado. O array é compartilhado,
+mas cada thread modifica uma posição diferente; o main faz join antes de agregar os resultados.
+35. A — O compartilhamento de memória torna threads leves, mas reduz isolamento. Uma escrita inválida ou outro
+erro pode afetar dados usados pelas demais threads e comprometer o processo inteiro.
+
+2. Comunicação entre Processos (IPC)
+36. B — IPC significa Inter-Process Communication, isto é, o conjunto de mecanismos usados para permitir que
+processos com espaços de endereçamento distintos troquem dados ou notificações.
+37. A — O isolamento de memória é uma propriedade central dos processos. Como uma alteração em uma variável
+privada de um processo não aparece automaticamente em outro, é necessário um mecanismo explícito de
+comunicação.
+38. C — Pipes fornecem um fluxo de bytes entre processos. No exemplo prático, o filho escreve seu resultado e o pai
+lê o valor pelo descritor correspondente.
+39. E — O conteúdo das aulas cita pipes anônimos e pipes nomeados (FIFO). Ambos permitem comunicação por fluxo
+de bytes, mas a FIFO é a forma nomeada do pipe; o material distingue pipes anônimos de pipes nomeados (FIFO).
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                             Página 21
+                                Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+40. E — Memória compartilhada permite que processos mapeiem uma região comum, reduzindo cópias de dados.
+Entretanto, a coordenação dos acessos continua necessária quando há concorrência.
+41. B — Compartilhar memória resolve o transporte de dados, mas não a coordenação. Se vários fluxos acessarem o
+mesmo estado mutável, mecanismos de sincronização podem ser necessários para preservar a consistência.
+42. D — Filas de mensagens operam com unidades discretas de mensagem, ao contrário do fluxo contínuo de bytes
+de um pipe. Elas são adequadas quando a comunicação é naturalmente estruturada em mensagens.
+43. C — Sockets podem ser usados para comunicação local ou em rede. O material também cita sockets locais, como
+AF_UNIX, além de comunicação entre máquinas.
+44. A — Nas aulas, sinais aparecem como mecanismo de notificação simples. Eles não são apresentados como canal
+geral para transportar dados volumosos ou estruturados.
+45. B — Em um pipe POSIX, fd[0] representa a extremidade de leitura e fd[1] a extremidade de escrita. Essa convenção
+aparece no exemplo em que o filho escreve e o pai lê.
+46. B — A extremidade fd[1] é usada para escrita e fd[0] para leitura. Assim, no fluxo estudado, o filho produz o
+resultado e o envia ao pai pelo pipe.
+47. E — O filho herda os descritores abertos pelo pai no momento do fork(). Criar o pipe antes permite que ambos
+possuam referências às extremidades necessárias para a comunicação.
+48. B — Fechar descritores que não serão usados deixa explícita a direção da comunicação e evita manter
+extremidades abertas desnecessariamente. Isso também é importante para a semântica de término do fluxo do pipe.
+49. C — A leitura do resultado e a coleta do término são responsabilidades diferentes. wait() garante que o pai trate o
+término dos filhos e evita zumbis.
+50. E — O pipe é apresentado como fluxo de bytes e, no exemplo, usado em uma direção: filho → pai. Comunicação
+bidirecional normalmente exige organização adicional, como dois pipes ou outro mecanismo.
+51. E — O roteiro de aula cria um pipe por processo filho. Cada filho envia seu parcial ao pai, que lê os resultados,
+soma e aguarda o término dos workers.
+52. A — Depois do fork(), pai e filho não compartilham automaticamente as escritas em memória comum do
+programa. Para devolver um resultado ao pai, o filho precisa de um mecanismo de IPC.
+53. A — A memória compartilhada é apropriada quando se deseja evitar cópias repetidas entre processos. O custo de
+sincronização precisa ser considerado separadamente.
+54. D — Sockets foram apresentados como mecanismo que pode operar localmente ou em rede. Pipes anônimos e
+variáveis globais não fornecem, por si só, comunicação entre máquinas distintas.
+55. A — Filas de mensagens fornecem uma abstração orientada a mensagens discretas e estruturadas. Isso contrasta
+com pipes, que são apresentados como fluxos de bytes.
+56. D — Sinais são adequados a notificações simples, não a transporte volumoso de dados. Para grandes dados,
+mecanismos como memória compartilhada, pipes ou sockets são mais apropriados.
+57. D — O material cita mmap() com MAP_SHARED como uma das formas de memória compartilhada. Também
+aparece shmget() como alternativa.
+58. E — shmget() aparece, junto com mmap(MAP_SHARED), como mecanismo para estabelecer memória
+compartilhada entre processos.
+59. B — AF_UNIX é citado como exemplo de socket local. A ideia central é que a API de sockets também pode ser
+usada sem atravessar uma rede externa.
+60. E — As variáveis privadas dos filhos não são visíveis automaticamente ao pai. É preciso enviar os parciais por pipe,
+memória compartilhada, fila de mensagens, socket ou outro IPC adequado.
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                                    Página 22
+                                Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+61. B — IPC trata de como dados ou notificações atravessam fronteiras entre processos. Sincronização trata de
+coordenação entre fluxos concorrentes, por exemplo para proteger uma região crítica.
+62. A — O material associa memória compartilhada a baixo overhead de cópia e filas a mensagens
+discretas/estruturadas. As demais combinações confundem mecanismos de IPC com estruturas de execução.
+63. B — Receber o dado não substitui a coleta do término do processo. O pai ainda deve tratar a finalização do filho
+com wait() para evitar zumbis.
+64. E — Memória compartilhada resolve o acesso à mesma região de dados entre processos. Como os dois podem
+escrever concorrentemente, a consistência requer coordenação separada.
+65. E — Esse é o desenho usado no exemplo de Monte Carlo: fork() cria os workers, pipes transportam os resultados
+parciais e wait() trata o término dos filhos.
+
+3. Sincronização de Threads
+66. A — Uma race condition surge quando diferentes interleavings possíveis dos acessos concorrentes podem
+produzir resultados diferentes. O problema é de coordenação sobre estado compartilhado.
+67. B — Interleaving descreve como instruções de threads ou processos concorrentes podem ser intercaladas ao
+longo do tempo. Ordens diferentes podem produzir estados intermediários diferentes.
+68. B — Região crítica é o trecho em que o programa acessa recursos ou dados compartilhados sensíveis à
+concorrência. É ali que mecanismos como mutex podem ser necessários.
+69. C — Um incremento aparentemente simples pode decompor-se em várias operações. Se duas threads lerem o
+mesmo valor antes das escritas, uma atualização pode sobrescrever a outra.
+70. E — As duas atualizações deveriam produzir 12, mas uma delas foi perdida porque as operações de leitura-
+modificação-escrita se sobrepuseram. Esse é o exemplo clássico trabalhado em aula.
+71. E — Mutex implementa exclusão mútua. Uma thread adquire o lock antes da região crítica e o libera depois,
+impedindo entrada simultânea de outras threads protegidas pelo mesmo mutex.
+72. A — A thread deve adquirir o mutex antes de entrar na região crítica e liberá-lo ao sair. Inverter a ordem não oferece
+exclusão mútua.
+73. A — Cada thread possui uma posição exclusiva no array compartilhado. Como não há duas threads escrevendo no
+mesmo slot, não existe disputa sobre essa escrita específica.
+74. D — A solução V3b acumula localmente e entra na região crítica somente para atualizar a variável global. Isso
+reduz a extensão da região crítica e mantém a atualização correta.
+75. B — No exemplo de aula, travar a cada incremento seria correto, mas criaria contenção constante. A solução
+preferida calcula localmente e faz apenas uma atualização protegida por thread.
+76. E — Semáforos foram apresentados como mecanismos de sincronização com contador, úteis para controlar
+quantos fluxos podem acessar determinado recurso ou prosseguir.
+77. C — Variáveis de condição, representadas por pthread_cond_t, permitem que threads aguardem mudanças em
+uma condição lógica, normalmente em conjunto com proteção adequada do estado compartilhado.
+78. A — Operações atômicas são apresentadas como incrementos ou leituras garantidamente indivisíveis. Isso
+impede que outros fluxos observem uma execução parcial da operação.
+79. B — Threads enxergam diretamente a mesma memória, então trocar dados pode ser simples. O problema
+adicional é coordenar acessos concorrentes, que é o papel de mutexes, semáforos, condvars e operações atômicas.
+80. A — Deadlock é um impasse: os participantes aguardam eventos que não ocorrerão porque dependem uns dos
+outros. No exemplo de aula, duas threads seguram recursos diferentes e esperam pelo recurso da outra.
+81. A — Há um ciclo de espera: A depende de B e B depende de A. Como ambas mantêm um recurso e aguardam o
+outro, nenhuma consegue progredir.
+Prof. Filipo Novo Mór — 2026
+                                                                                                                  Página 23
+                               Sistemas Operacionais — Processos, IPC e Sincronização de Threads
+
+
+82. E — Exclusão mútua é uma condição de Coffman: pelo menos um recurso envolvido não pode ser compartilhado
+simultaneamente. As outras são hold and wait, ausência de preempção e espera circular.
+83. A — Hold and wait ocorre quando um fluxo conserva recursos já obtidos enquanto solicita recursos adicionais.
+Essa retenção é parte da configuração que pode permitir deadlock.
+84. E — Aqui, preempção refere-se à possibilidade de retirar o recurso alocado, não à preempção de CPU em
+escalonamento. A condição diz que o recurso não é simplesmente tomado à força do detentor.
+85. D — Espera circular significa que existe um ciclo de dependências de recursos. No exemplo de dois locks, A
+espera R2 mantido por B, e B espera R1 mantido por A.
+86. D — Como as quatro condições são necessárias simultaneamente, impedir pelo menos uma delas evita a
+configuração de deadlock. Essa é a ideia fundamental da prevenção.
+87. D — O material destaca explicitamente que deadlock, starvation e livelock não são sinônimos. Deadlock é um
+impasse de dependências; starvation é espera indefinida por falta de oportunidade, sem exigir necessariamente um
+ciclo de recursos.
+88. C — Mesmo quando a exclusão mútua está correta, manter o lock por tempo desnecessário reduz o paralelismo. A
+aula enfatiza seções críticas mínimas para preservar desempenho.
+89. E — Se o lock não é liberado, outras threads que dependem dele podem ficar bloqueadas. Dependendo das
+demais dependências, isso pode contribuir para um deadlock ou para uma paralisação permanente do progresso.
+90. A — Uma ordem global consistente de aquisição impede que se forme o ciclo clássico em que cada thread segura
+um lock e espera pelo outro. Assim, quebra-se a possibilidade de espera circular naquele conjunto de locks.
+91. B — Compartilhar o array não implica automaticamente race condition. No padrão estudado, a propriedade
+importante é que cada thread possui um slot exclusivo de escrita.
+92. E — A expressão ++ não implica atomicidade. Diferentes interleavings podem provocar atualizações perdidas, e a
+manifestação do erro pode variar de uma execução para outra.
+93. D — Bugs de concorrência são frequentemente não determinísticos. Uma execução específica pode, por acaso,
+intercalar operações de maneira segura, mas isso não oferece garantia para as próximas execuções.
+94. D — Com múltiplos cores, várias threads podem executar ao mesmo tempo, aumentando a chance de
+sobreposição em operações não atômicas sobre o mesmo dado. O problema, porém, também pode existir por
+interleaving em um único core.
+95. A — A solução V3b mantém o trabalho pesado fora da região crítica. Apenas a agregação final do parcial local é
+protegida, reduzindo contenção e mantendo a correção.
+96. E — A ordem oposta de aquisição permite espera circular. Padronizar uma ordem global de locks remove esse
+ciclo de dependência e é uma técnica de prevenção coerente com as condições de Coffman.
+97. A — A maior parte do cálculo deve ocorrer fora do lock. O mutex protege apenas a operação compartilhada de
+agregação, mantendo a região crítica curta.
+98. B — join sincroniza o ciclo de vida, esperando uma thread concluir. Mutex sincroniza o acesso a estado
+compartilhado durante a execução.
+99. C — A estratégia I concentra milhares ou milhões de atualizações concorrentes no mesmo estado. A estratégia II
+mantém os cálculos independentes e sincroniza somente a agregação final.
+100. C — Esse é o padrão de seção crítica mínima trabalhado na versão corrigida. Cada worker calcula localmente e
+serializa apenas a soma final; os joins garantem que o main só prossiga depois de todos os workers.
+
+                                                 Fim da lista de exercícios.
+
+
+
+
+Prof. Filipo Novo Mór — 2026
+                                                                                                              Página 24
+

@@ -1,0 +1,240 @@
+Sistemas Operacionais
+  PROCESSOS E THREADS NO LINUX E MACOS
+
+
+
+
+         Bacharelado em Ciência da Computação
+                 Prof. Filipo Novo Mór
+AGENDA DA AULA
+
+
+
+
+Bloco 1: Processos                 Bloco 2: Threads
+ • Conceito e Memória               • Modelo Lightweight Process
+ • O PCB (Process Control Block)    • O padrão POSIX (pthreads)
+ • Criação via syscall fork()       • Comunicação e Mutex
+01. Processos
+ A unidade fundamental de isolamento
+  DEFINIÇÃO DE PROCESSO
+
+
+Um processo é um programa em execução.
+Diferente do código estático em disco, ele é uma
+entidade dinâmica.
+
+
+Composição:
+
+  • Código (Text): Instruções binárias.
+  • Dados: Variáveis globais e estáticas.
+  • Pilha (Stack): Funções e variáveis locais.
+  • Heap: Memória alocada dinamicamente.
+CRIAÇÃO: SYSCALL FORK()
+
+
+
+
+O Mecanismo                              O Retorno
+
+No Linux/macOS, processos são criados     • Para o Pai: Retorna o PID do ﬁlho.
+                                          • Para o Filho: Retorna 0.
+clonando um processo pai. O ﬁlho herda
+                                          • Erro: Retorna -1.
+uma cópia do espaço de memória.
+EXEMPLO C: FORK()
+
+
+#include
+#include
+
+int main
+  pid_t       fork
+
+  if         0
+    printf "Filho executando\n"
+    else
+    printf "Pai criou o processo %d\n"
+
+  return 0
+  TRAÇADO DE EXECUÇÃO: FORK()
+
+
+Fluxo de Memória
+
+
+No momento do fork(), o SO duplica o processo.
+Agora existem dois Program Counters apontando
+para a próxima linha.
+02. Threads
+Concorrência dentro do mesmo espaço
+CONCEITO DE THREAD
+
+
+
+
+"Lightweight Process"                     O que é compartilhado?
+
+Uma thread é um ﬂuxo de execução dentro    • Segmento de Código e Dados (Globais).
+de um processo. Enquanto processos são     • Arquivos abertos e Sinais.
+                                           • Privado: Cada thread tem seu Stack e
+isolados, threads compartilham a mesma
+                                             Registradores.
+memória.
+  CRIAÇÃO: PTHREADS
+
+
+
+
+No Linux e macOS, usamos a biblioteca POSIX Threads. A criação não duplica o processo, apenas inicia uma
+nova função paralelamente.
+
+
+   pthread_create                        NULL               NULL
+
+
+Diferente de processos, threads exigem que o processo principal espere por elas (pthread_join).
+EXEMPLO C: PTHREADS
+
+
+
+void print_msg void
+  printf "Executando na Thread!\n"
+  return NULL
+
+
+
+int main
+  pthread_t
+  pthread_create           NULL               NULL
+  pthread_join          NULL    // Espera a thread
+  printf "Main finalizado\n"
+  return 0
+  TRAÇADO DE EXECUÇÃO: THREAD
+
+
+Observação Crucial
+
+
+Se o main terminar sem o pthread_join, o processo   Custo: Criar uma thread é até 100x mais
+morre e todas as threads são encerradas             rápido que um processo, pois não há
+abruptamente.                                       alocação de nova tabela de páginas de
+                                                    memória.
+  PROCESSO VS. THREAD
+
+
+
+Característica      Processo                        Thread
+
+Memória             Isolada (Privada)               Compartilhada (Mesmo Processo)
+
+
+Troca de Contexto   Alta (Custo do SO)              Baixa (Leve)
+
+
+Falhas              Isoladas (Um não afeta outro)   Críticas (Um erro derruba todas)
+
+
+Comunicação         Difícil (IPC via Kernel)        Fácil (Variáveis Globais)
+  IPC: INTER-PROCESS COMMUNICATION
+
+
+Como processos não acessam a memória uns dos outros, o Kernel atua como mediador através de IPC.
+
+
+
+
+             Pipes                           Shared Mem                          Messages
+
+
+  Fluxo unidirecional de bytes.       Área de memória mapeada          Fila de mensagens via Kernel.
+                                             em ambos.
+EXEMPLO IPC: PIPES
+
+ int fd[2]; pipe(fd);
+ if (fork() == 0) {
+   write(fd[1], "OLA", 3);
+ } else {
+   read(fd[0], buf, 3);
+   printf("Recebido: %s\n", buf);
+ }
+  ITC: INTER-THREAD COMMUNICATION
+
+
+
+Threads conversam via variáveis globais. Problema: Condições de Corrida (Race Conditions).
+
+
+
+
+   O Perigo
+
+   Se duas threads somarem 1 em x = 0 simultaneamente, o resultado pode ser 1 em vez de 2, devido à
+   intercalação das instruções da CPU.
+  A SOLUÇÃO: MUTEX
+
+
+O Mutex (Mutual Exclusion) garante que apenas
+uma thread entre na "Região Crítica" por vez.
+
+
+   pthread_mutex_lock
+
+   pthread_mutex_unlock
+RASTREIO: SINCRONIZAÇÃO
+
+
+
+Sem Mutex                 Com Mutex
+
+Thread 1 lê x=10          Thread 1 tranca Mutex
+Thread 2 lê x=10          Thread 1 lê/escreve x=11
+Thread 1 escreve x=11     Thread 1 destranca Mutex
+Thread 2 escreve x=11     Thread 2 tranca... escreve x=12
+Resultado Errado: 11      Resultado Correto: 12
+RESUMO FINAL
+
+
+
+Processos                                               Threads
+
+Segurança máxima, isolamento, custo alto,               Velocidade, compartilhamento, risco de
+comunicação via Kernel.                                 corrupção de dados, comunicação via
+                                                        memória.
+
+
+
+
+                     "Use processos para segurança e threads para performance."
+           Dúvidas?
+Sistemas Operacionais | Ciência da Computação
+
+
+
+
+        Bacharelado em Ciência da Computação
+                Prof. Filipo Novo Mór
+IMAGE SOURCES
+
+
+
+   https://www.baeldung.com/wp-content/uploads/sites/2/2023/10/Process-Control-Block-Structure.png
+
+   Source: www.baeldung.com
+
+
+   https://media.geeksforgeeks.org/wp-content/uploads/20251224114920150586/Process_look.png
+
+   Source: www.geeksforgeeks.org
+
+
+   https://assets.bytebytego.com/diagrams/0234-inter-process-communication.png
+
+   Source: bytebytego.com
+
+
+   https://media.geeksforgeeks.org/wp-content/uploads/Mutex_lock_for_linux.jpg
+
+   Source: www.geeksforgeeks.org
+

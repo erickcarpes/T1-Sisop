@@ -1,0 +1,1435 @@
+                                                                            Sistemas
+                                                                           Operacionais
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                      Fernando Dotti - PUCRS – Escola Politécnica
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                        Memória Virtual
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                         Motivação
+                                                             – aumentar o nível de multiprogramação
+                                                               para diminuir a ociosidade da CPU (recurso caro)
+                                                             – aumentar o nível de multiprogramação – implica em
+                                                               hospedar um número maior de processos
+
+                                                             – modelos de execução e gerência de memória vistos:
+                                                               para executar, um processo está em memória
+                                                               (... todo ele)
+                                                             – aumentar o número de processos significa hospedar muitos
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                               processos, inteiros, em memória
+                                                             – memória principal muitas vezes insuficiente para
+                                                               aumentar significativamente o nível de multi-programação
+                                                               e diminuir ociosidade da CPU
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                 E agora, quem poderá nos ajudar ?
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                             E agora, quem poderá nos ajudar ?
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                  X
+                                                             E agora, quem poderá nos ajudar ?
+
+
+
+                                                                              A
+                                                                          Memória
+                                                                          Virtual !!
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                               Memória Virtual
+                                                    • Um esquema de armazenamento no qual a memória
+                                                      secundária pode ser endereçada como se fosse parte
+                                                      da memória principal.
+                                                    • O endereço que um programa pode usar para fazer
+                                                      referência à memória são distintos dos endereços que
+                                                      o sistema de memória usa para identificar o
+                                                      armazenamento físico.
+                                                    • Os endereços gerados pelo programa são traduzidos
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                      automaticamente para os endereços de máquina
+                                                      correspondentes.
+                                                    • O tamanho do armazenamento virtual é limitado pelo
+                                                      esquema de endereçamento e pela quantidade de
+                                                      memória secundária disponível - e não pela memória
+                                                      principal.
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                             Memória Virtual                                                                                 memória
+                                                                                                                                                            secundária
+
+
+                                                                    visão   páginas
+                                                                  lógica do   do
+                                                                  programa programa
+                                                                                                                               memória
+                                                                                                                               principal
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                   Memória Virtual                                                         memória                           memória
+                                                                                                                                                            secundária
+                                                                                                                            virtual
+                                                                    visão   páginas
+                                                                  lógica do   do
+                                                                  programa programa
+                                                                                                                               memória
+                                                                                                                               principal
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                            Memória real e virtual
+
+                                                                                         Real                                            Virtual
+
+                                                                                          memória
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                         principal, a                                       Memória em disco
+                                                                                            RAM
+
+                                                                                                                                                permite a
+                                                                                                                                           multiprogramação
+                                                                                                                                             eficaz e alivia o
+                                                                                                                                          usuário de restrições
+                                                                                                                                          da memória principal
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                 Implicações
+                                                               • Mais processos podem ser mantidos na memória
+                                                                 principal
+                                                                       – carregar apenas em algumas partes de cada
+                                                                         processo
+                                                                       – com tantos processos na memória principal, é
+                                                                         muito provável que um processo esteja no estado
+                                                                         Pronto em um determinado momento
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                         à aumenta nível de multiprogramação
+                                                                         à aumenta utilização da CPU
+                                                               • Um processo pode ser maior que toda da
+                                                                 memória principal
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                               Hardware e Estruturas de Controle
+                                                     • Duas características fundamentais para o
+                                                       gerenciamento de memória:
+                                                             – todas as referências de memória são endereços lógicos
+                                                               que são traduzidos dinamicamente em endereços
+                                                               físicos em tempo de execução
+                                                             – um processo pode ser dividido em várias partes que
+                                                               não precisam estar contiguamente localizadas na
+                                                               memória principal durante a execução
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                     • Se essas duas características estiverem presentes, não
+                                                       é necessário que todas as páginas ou segmentos de
+                                                       um processo estejam na memória principal durante a
+                                                       execução.
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                        Execução de um Processo
+
+                                                      • Sistema operacional traz para memória principal
+                                                        algumas partes do programa
+                                                         – Conjunto residente: parte do processo que está
+                                                           na memória principal
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                                                                                           Continued . . .
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                        Execução de um Processo
+                                                      • Processo do usuário executa ...
+                                                      • quando é necessário um endereço do programa que
+                                                        não está em memória principal
+                                                              – gera uma interrupção (page fault – no caso de paginação)
+                                                              – rotina de tratamento
+                                                                      • aloca um frame de memória para o processo
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                      • emite uma solicitação de leitura de E / S - de memória
+                                                                        secundaria - (para ler a página necessária)
+                                                                      • despacha outro processo para ser executado
+                                                                        enquanto a E / S do disco ocorre
+
+                                                                                                                                                                           Continued . . .
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                       Execução de um Processo
+
+                                                       • Quando solicitação de E / S fica pronta
+                                                               – uma interrupção pelo dispositivo é emitida, avisando a
+                                                                 conclusão
+                                                               – desvia para rotina de tratamento desta interrupção
+                                                                       • coloca o processo no estado pronto para executar
+                                                                         (em seu retorno a pagina já estará em um frame, e a tabela
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                         de páginas do processo estará corrigida)
+                                                                       • conforme criterio do SO, continua processo interrompido ou
+                                                                         escalona outro
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                           Atenção – veremos em gerência
+                                                                    de processos
+
+                                                                                                                Dispatch
+                                                                           Admit                                                                       Release
+                                                           New                                  Ready                                Running                                 Exit
+                                                                                                                    Timeout
+
+
+
+                                                                                                     Event
+                                                                                                     Occurs            Event
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                                       Wait
+
+
+
+                                                                                               Blocked
+
+
+
+
+                                                                                       Figure 3.6 Five-State Process Model
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                          Simple Paging              Virtual Memory            Simple Segmentation             Virtual Memory
+                                                                                         Paging                                                 Segmentation
+                                                     Main memory partitioned into small fixed-size            Main memory not partitioned
+                                                     chunks called frames
+                                                     Program broken into pages by the compiler or             Program segments specified by the programmer to
+                                                     memory management system                                 the compiler (i.e., the decision is made by the
+
+                                                     Internal fragmentation within frames
+                                                                                                              programmer)
+                                                                                                              No internal fragmentation
+                                                                                                                                                                           Table 8.2
+                                                     No external fragmentation                                External fragmentation                                        Characteristics
+                                                     Operating system must maintain a page table for          Operating system must maintain a segment table                of Paging and
+                                                     each process showing which frame each page               for each process showing the load address and                 Segmentation
+                                                     occupies                                                 length of each segment
+                                                     Operating system must maintain a free frame list         Operating system must maintain a list of free holes
+                                                                                                              in main memory
+                                                     Processor uses page number, offset to calculate          Processor uses segment number, offset to calculate
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                     absolute address                                         absolute address
+                                                     All the pages of a           Not all pages of a          All the segments of a        Not all segments of a
+                                                     process must be in main      process need be in main     process must be in main      process need be in main
+                                                     memory for process to        memory frames for the       memory for process to        memory for the process
+                                                     run, unless overlays are     process to run. Pages       run, unless overlays are     to run. Segments may
+                                                     used                         may be read in as           used                         be read in as needed
+                                                                                  needed
+                                                                                  Reading a page into                                      Reading a segment into
+                                                                                  main memory may                                          main memory may
+                                                                                  require writing a page                                   require writing one or
+                                                                                  out to disk                                              more segments out to
+                                                                                                                                           disk
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                     Thrashing
+
+
+
+                                                               Um estado no qual                                                         Para evitar isso, o
+                                                                o sistema passa a                                                      sistema operacional
+                                                                                                                                      tenta adivinhar, com
+                                                                 maior parte do                                                          base no histórico
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                tempo trocando                                                        recente, quais partes
+                                                               partes do processo                                                     são menos prováveis
+                                                               em vez de executar                                                     de serem usadas em
+                                                                    instruções                                                         um futuro próximo.
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                           Princípio da Localidade
+
+                                                       • Referências de programas e dados dentro de um processo
+                                                         tendem a agrupar
+                                                       • Apenas algumas partes de um processo serão necessárias
+                                                         durante um curto período de tempo
+                                                       • Portanto, é possível fazer suposições “inteligentes” sobre quais
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                         peças serão necessárias no futuro
+                                                       • Evita o thrashing
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                      Localidade
+                                                                                                                                                      de acessos
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                     Paginação
+                                                      • O termo memória virtual é geralmente associado a
+                                                        sistemas que empregam paginação
+                                                      • Uso de paginação para obter memória virtual foi
+                                                        relatado pela primeira vez para o computador Atlas
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                      • Cada processo tem sua própria tabela de páginas
+                                                              – cada entrada da tabela de páginas contém o número do
+                                                                quadro da página correspondente na memória principal
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                       Paginação - endereçamento
+
+
+                                                                                    Virtual Address
+                                                                                                   Page Number                             Offset
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                    Page Table Entry
+                                                                                     P M Other Control Bits               Frame Number
+
+
+                                                                                                                                  (a) Paging only
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                  Paginação - endereçamento
+
+                                                        Virtual Address                                                Physical Address
+                                                         Page #       Offset                                                 Frame # Offset
+
+
+
+                                                                                             Register
+                                                             n bits                        Page Table Ptr
+
+
+
+                                                                                                                 Page Table
+                                                                                                                                     m bits
+                                                                                                                                                              Offset
+                                                                                                                                                                                     Page
+
+
+                                                                                                        Page#
+                                                                                                                                                                                    Frame
+                                                                                                +
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                                      Frame #
+
+
+
+
+                                                                                                                página não em mem:
+                                                                                                                  gera page fault (int)
+
+                                                          Program                                      Paging Mechanism                                         Main Memory
+
+
+
+                                                                               Figure 8.2 Address Translation in a Paging System
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                            Paginação - endereçamento
+                                                                                                                                                             Dois níveis
+                                                    4-kbyte root                                                                                             Endereços de 32 bits
+                                                    page table
+
+
+
+
+                                                    4-Mbyte user
+                                                    page table
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                    4-Gbyte user
+                                                    address space
+
+
+
+
+                                                                          Figure 8.3 A Two-Level Hierarchical Page Table
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                            Paginação - endereçamento
+
+                                                            Virtual Address
+                                                     10 bits   10 bits 12 bits                                                    Frame # Offset
+
+
+
+
+                                                                                         Root page
+                                                                                         table ptr
+
+
+
+
+                                                                                                                                                                                        Page
+                                                                                                                                                                                       Frame
+                                                                                           +                                  +
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                                                       4-kbyte page
+                                                                                                    Root page table                   table (contains
+                                                                                                 (contains 1024 PTEs)                   1024 PTEs)
+
+
+
+                                                               Program                                   Paging Mechanism                                          Main Memory
+
+
+
+                                                                        Figure 8.4 Address Translation in a Two-Level Paging System
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                  Translation Lookaside
+                                                                                       Buffer (TLB)
+
+                                                      • Cada referência de                                                      • Para superar o efeito de
+                                                        memória virtual pode                                                      dobrar o tempo de acesso
+                                                        causar dois acessos à                                                     à memória, a maioria dos
+                                                        memória física:                                                           esquemas de memória
+                                                                                                                                  virtual utiliza um cache
+                                                      • um para buscar a entrada
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                                                  especial de alta velocidade
+                                                        da tabela de páginas
+                                                                                                                                  chamado buffer de
+                                                      • um para buscar os dados                                                   tradução lookaside.
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                          Secondary
+                                                                                                                                            Main Memory                    Memory
+                                                           Virtual Address
+                                                           Page #     Offset
+
+
+                                                                                   Translation
+                                                                                 Lookaside Buffer
+
+                                                                                                       TLB hit
+                                                                                                                                      Offset
+
+
+
+
+                                                                                                                                                                 Load
+                                                                                                                                                                 page
+                                                                               Page Table
+
+
+                                                                TLB miss
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                           Frame # Offset
+                                                                                                              Real Address
+
+                                                             Page fault
+
+
+
+                                                                                  Figure 8.6 Use of a Translation Lookaside Buffer
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                 Start
+                                                                                     Return to
+                                                                                 Faulted Instruction
+                                                                                                                          CPU checks the TLB
+
+
+
+                                                                                                                               Page Table        Yes
+                                                                                                                                Entry in
+                                                                                                                                 TLB?
+                                                                                                                                 No
+
+                                                                                                                           Access Page Table
+                                                                                      Page Fault
+                                                                                    Handling Routine
+
+                                                                                    OS Instructs CPU                             Page
+                                                                                                                   No          in Main
+                                                                                    to Read the Page
+                                                                                        from Disk                              Memory?
+
+                                                                                                                               Yes
+                                                                                     CPU Activates
+                                                                                     I/O Hardware                             Update TLB
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                    Page Transferred
+                                                                                      from Disk to                                       CPU Generates
+                                                                                     Main Memory                                         Physical Address
+
+
+
+                                                                                        Memory          Yes
+                                                                                         Full?
+
+                                                                                        No                        Perform Page
+                                                                                                                  Replacement
+
+                                                                                       Page Tables
+                                                                                        Updated
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                      Mapeamento Associativo
+
+                                                             • O TLB contém apenas algumas das entradas da tabela de páginas,
+                                                               portanto, não podemos simplesmente indexar no TLB com base no
+                                                               número da página
+                                                                     – cada entrada de TLB deve incluir o número da
+                                                                       página, bem como a entrada completa da tabela
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                       de páginas
+                                                             • O processador é equipado com hardware que permite interrogar
+                                                               simultaneamente um número de entradas de TLB para determinar
+                                                               se há uma correspondência no número da página
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                        Virtual Address                                                      Virtual Address
+                                                         Page # Offset                                                        Page # Offset
+                                                            5     502                                                            5     502
+
+
+
+                                                                                                                                           Page #    PT Entries
+                                                                                                                                             19
+                                                                                                                                            511
+                                                                                                                                             37
+                                                                                                                                             27
+                                                                                                                                             14
+                                                                                37                                                           1
+                                                                                                                                            211
+                                                                                                                                             5              37
+                                                                                                                                             90
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                   37    502                                                                    37    502
+                                                                                                Frame # Offset                           Translation Lookaside Buffer        Frame # Offset
+                                                                                                 Real Address                                                                 Real Address
+
+                                                                          Page Table
+
+
+
+                                                                      (a) Direct mapping                                                 (b) Associative mapping
+
+
+
+
+                                                                       Figure 8.8 Direct Versus Associative Lookup for Page Table Entries
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                  Tamanho de Página
+                                                 • Quanto menor o tamanho da página, menor a
+                                                   quantidade de fragmentação interna
+                                                         – no entanto, mais páginas são necessárias por processo
+                                                         – mais páginas por processo significa tabelas de páginas
+                                                           maiores
+                                                         – para grandes programas em um ambiente altamente
+                                                           multiprogramado, parte das tabelas de páginas dos
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                           processos ativos devem estar na memória virtual, ao invés
+                                                           da memória principal.
+                                                         – as características físicas da maioria dos dispositivos de
+                                                           memória secundária favorecem um tamanho de página
+                                                           maior para uma transferência de dados de bloco mais
+                                                           eficiente
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                  Page Fault Rate
+
+
+
+
+                                                                                                                             Page Fault Rate
+                                                                                                           P                                        W                                N
+                                                                                      (a) Page Size                                            (b) Number of Page Frames Allocated
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                    P = size of entire process
+                                                                    W = working set size
+                                                                    N = total number of pages in process
+                                                                                                                                Interpretar considerando o
+                                                                                                                                principio da localidade
+                                                                                            Figure 8.10 Typical Paging Behavior of a Program
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                  Tamanho de Página
+                                                 • Se o tamanho da página é muito pequeno, então normalmente um
+                                                   grande número de páginas estará disponível na memória principal
+                                                   para um processo. Depois de um tempo, as páginas na memória
+                                                   conterão partes do processo próximas a referências recentes.
+                                                         Assim, a taxa de falha da página deve ser baixa.
+                                                 • À medida que o tamanho da página é aumentado, cada página
+                                                   individual conterá locais mais e mais longe de qualquer recente
+                                                   referência.
+                                                         Assim, o efeito do princípio da localidade é enfraquecido e a
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                         taxa de falha de página começa a subir.
+                                                 • Eventualmente, no entanto, a taxa de falhas da página começará a
+                                                   cair pois o tamanho de uma página se aproxima do tamanho de todo
+                                                   o processo (ponto P no diagrama).
+                                                         Quando uma única página abrange todo o processo, não haverá
+                                                         falhas de página.
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                     Computer                                            Page Size
+
+                                                     Atlas                                              512 48-bit words
+                                                     Honeywell-Multics                                  1024 36-bit words
+                                                                                                                                                                   Table 8.3
+                                                     IBM 370/XA and 370/ESA                             4 Kbytes
+                                                     VAX family                                         512 bytes                                                  Example
+                                                     IBM AS/400                                         512 bytes                                                    Page
+                                                     DEC Alpha                                          8 Kbytes                                                     Sizes
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                     MIPS                                               4 Kbytes to 16 Mbytes
+
+                                                     UltraSPARC                                         8 Kbytes to 4 Mbytes
+
+                                                     Pentium                                            4 Kbytes or 4 Mbytes
+                                                     IBM POWER                                          4 Kbytes
+
+                                                     Itanium                                            4 Kbytes to 256 Mbytes
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                        Software do sistema operacional
+
+                                                              O design da parte de gerenciamento de
+                                                                memória de um sistema operacional
+                                                              depende de três escolhas fundamentais:
+                                                        • se deve ou não usar técnicas de memória virtual
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                        • o uso de paginação ou segmentação ou ambos
+                                                        • os algoritmos empregados para vários aspectos
+                                                          do gerenciamento de memória
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                     Fetch Policy                                                         Resident Set Management
+                                                        Demand paging                                                        Resident set size
+                                                        Prepaging                                                               Fixed
+                                                                                                                                Variable
+                                                     Placement Policy                                                        Replacement Scope
+                                                                                                                                Global
+                                                     Replacement Policy                                                         Local
+                                                        Basic Algorithms
+                                                           Optimal                                                        Cleaning Policy
+                                                           Least recently used (LRU)                                         Demand
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                           First-in-first-out (FIFO)                                         Precleaning
+                                                           Clock
+                                                          Page Buffering                                                  Load Control
+                                                                                                                                     Degree of multiprogramming
+
+
+
+
+                                                                           Table 8.4 Operating System Policies for Virtual Memory
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                         Política de Fetch (Busca)
+
+
+                 • Determina quando
+                   uma página deve ser                                                                                                        Dois
+                   trazida para a                                                                                                            tipos:
+                   memória
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                                    Sob-                                      Pré-
+                                                                                                                  demanda                                   paginação
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                         Paginação por demanda
+                                                           • Paginação por demanda
+                                                              – só traz páginas na memória principal quando é
+                                                                feita uma referência a um local na página
+                                                              – muitas falhas de página quando o processo é
+                                                                iniciado pela primeira vez
+                                                              – O princípio da localidade sugere que, à medida
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                que mais e mais páginas forem trazidas, a maioria
+                                                                das referências futuras será feita para páginas que
+                                                                foram recentemente trazidas, e as falhas de página
+                                                                devem cair para um nível muito baixo.
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                    Prepaging
+                                                         • Prepaging
+                                                                 – são trazidas também páginas diferentes das
+                                                                   exigidas por falha de página
+                                                                 – explora as características da maioria dos
+                                                                   dispositivos de memória secundária - se as
+                                                                   páginas de um processo são armazenadas
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                   contiguamente na memória secundária, é mais
+                                                                   eficiente trazer um número de páginas de uma só
+                                                                   vez
+                                                                 – mas ineficaz se as páginas extras não forem
+                                                                   referenciadas
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                             Política de Localização
+
+                                                         • Determina onde na memória real uma parte do
+                                                           processo deve residir
+                                                         • Problema de design importante em um sistema
+                                                           de segmentação (best-fit, first-fit, etc.)
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                         • Para sistemas NUMA, uma estratégia de
+                                                           posicionamento automático é desejável
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                           Política de Substituição
+                                                      • Lida com a seleção de uma página na memória
+                                                        principal a ser substituída quando uma nova página
+                                                        deve ser trazida
+                                                              – O objetivo é que a página removida seja a página
+                                                                menos provável de ser referenciada no futuro próximo
+                                                      • Quanto mais elaborada a política de substituição,
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                        maior a sobrecarga de hardware e software para
+                                                        implementar
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                 Bloqueio de quadro
+                                                     § Quando um quadro é bloqueado, a página
+                                                           atualmente armazenada nesse quadro não pode ser
+                                                           substituída
+                                                            § kernel do sistema operacional, bem como
+                                                              estruturas de controle de chave são mantidos em
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                              quadros bloqueados
+                                                            § Buffers de E / S e áreas de tempo crítico podem
+                                                              ser bloqueadas nos quadros de memória principal
+                                                     § o bloqueio é conseguido associando um bit de bloqueio a
+                                                           cada quadro
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                     Algoritmos Básicos
+
+                                                      • Algoritmos usados para a seleção de uma página
+                                                        para substituir:
+                                                              - Ótimo
+                                                              - Menos recentemente usado (LRU)
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                              - First-in-first-out (FIFO)
+                                                              - Relógio
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                     Least Recently Used (LRU)
+
+                                                         • Substitui a página que não foi referenciada por
+                                                           mais tempo
+                                                         • Pelo princípio da localidade, esta deve ser a página
+                                                           com menor probabilidade de ser referenciada no
+                                                           futuro próximo
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                         • Difícil de implementar
+                                                                 – uma abordagem é marcar cada página com o
+                                                                   horário da última referência
+                                                                 – isso requer uma grande sobrecarga
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                            First-in-First-out (FIFO)
+
+                                                       • Trata os quadros de página alocados em um
+                                                         processo como um buffer circular
+                                                       • As páginas são removidas no estilo round-
+                                                         robin
+                                                       • política de substituição simples para
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                         implementar
+                                                       • Página que está na memória há mais tempo é
+                                                         substituída
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                 Clock Policy
+                                                    • Requer a associação de um bit adicional com cada
+                                                      quadro
+                                                       – referido como o bit de uso
+                                                    • Quando uma página é carregada pela primeira vez na
+                                                      memória ou referenciada, o bit de uso é setado em 1
+                                                    • O conjunto de quadros é considerado um buffer circular
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                    • Qualquer quadro com um bit de uso de 1 é pulado pelo
+                                                      algoritmo de escolha, resetando o bit
+                                                    • O primeiro quadro com bit 0 é tomado
+                                                    • Ponteiro pára nesta posição para próxima busca
+                                                    • Se deu a volta, encontra quadro com bit 0
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                            First frame in
+                                                                                                                                                            circular buffer of
+                                                                                                                         n–1           0                    frames that are
+                                                                                                                                                            candidates for replacement
+                                                                                                                         page 9 page 19                 1
+                                                                                                                         use = 1 use = 1
+                                                                                                                                              page 1
+                                                                                                                                             use = 1
+                                                                                                                 
+                                                                                                                               next frame         page 45 2
+                                                                                                                              pointer            use = 1
+
+
+                                                                                                     page 222                                    page 191
+                                                                                                8     use = 0                                     use = 1 3
+
+
+                                                                                                             page 33                       page 556
+                                                                                                             use = 1                        use = 0
+                                                                                                         7               page 67   page 13          4
+                                                                                                                         use = 1   use = 0
+
+                                                                                                                          6            5
+                                                                                                    (a) State of buffer just prior to a page replacement
+
+
+                                                                                                                         n–1           0
+
+                                                                                                                         page 9 page 19                 1
+                                                                                                                         use = 1 use = 1
+                                                                                                                                              page 1
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                                                             use = 1
+                                                                                                                 
+                                                                                                                                                  page 45 2
+                                                                                                                                                  use = 0
+
+
+                                                                                                     page 222                                    page 191
+                                                                                                8     use = 0                                    use = 0 3
+
+
+                                                                                                             page 33                         page 727
+                                                                                                             use = 1                          use = 1
+                                                                                                         7               page 67   page 13              4
+                                                                                                                         use = 1   use = 0
+
+                                                                                                                          6            5
+                                                                                               (b) State of buffer just after the next page replacement
+
+
+
+                                                                                          Figure 8.15 Example of Clock Policy Operation
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                        Clock Policy – v2
+                                                     •     Uso de bit de página modificada
+                                                             – Categorias:
+                                                                     • não acessada recentemente, não modificada (u=0; m=0)
+                                                                     • acessada recentemente, não modificada (u=1; m=0)
+                                                                     • não acessada recentemente, modificada (u=0; m=1)
+                                                                     • acessada recentemente, modificada (u=1; m=1)
+                                                     • Algoritmo
+                                                          1. Iniciando na posição corrente, procure por quadro (u=0; m=0),
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                             selecione (fim)
+                                                          2. Se passo um falhar: procure novamente por quadro (u=0; m=1),
+                                                             selecione, durante a procura, setar bit u=0 em cada frame passado
+                                                             (como na versão anterior)
+                                                          3. Se passo 2 falhar: ponteiro deve estar na posicao original e todos
+                                                             frames tem u=0. Repetir passo 1 e se necessario passo 2. Um frame
+                                                             será encontrado.
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                              First frame in
+                                                                                                              circular buffer of
+                                                                           n–1           0                    frames that are
+                                                                                                              candidates for replacement
+                                                                           page 9 page 19                 1
+                                                                           use = 1 use = 1
+                                                                                                page 1
+                                                                                               use = 1
+                                                                   
+                                                                                 next frame         page 45 2
+                                                                                pointer            use = 1
+
+
+                                                       page 222                                    page 191
+                                                  8     use = 0                                     use = 1 3
+
+
+                                                               page 33                       page 556
+                                                               use = 1                        use = 0
+                                                           7               page 67   page 13          4
+                                                                           use = 1   use = 0
+
+                                                                            6            5
+                                                      (a) State of buffer just prior to a page replacement
+
+
+                                                                           n–1           0
+
+                                                                           page 9 page 19                 1
+                                                                           use = 1 use = 1
+                                                                                                page 1
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                               use = 1
+                                                                   
+                                                                                                    page 45 2
+                                                                                                    use = 0
+
+
+                                                       page 222                                    page 191
+                                                  8     use = 0                                    use = 0 3
+
+
+                                                               page 33                         page 727
+                                                               use = 1                          use = 1
+                                                           7               page 67   page 13              4
+                                                                           use = 1   use = 0
+
+                                                                            6            5
+                                                 (b) State of buffer just after the next page replacement
+
+
+
+                                          Figure 8.15 Example of Clock Policy Operation
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                        Page address
+                                                              stream             2          3        2        1        5       2        4        5        3     2        5        2
+
+
+                                                                                 2          2        2        2       2        2        4        4        4     2        2        2
+                                                                 OPT                        3        3        3       3        3        3        3        3     3        3        3
+                                                                                                              1       5        5        5        5        5     5        5        5
+                                                                                                                      F                 F                       F
+
+
+
+                                                                                 2          2        2        2       2        2        2        2        3     3        3        3
+                                                                 LRU                        3        3        3       5        5        5        5        5     5        5        5
+                                                                                                              1       1        1        4        4        4     2        2        2
+                                                                                                                      F                 F                 F     F
+
+
+
+                                                                                 2          2        2        2       5        5        5        5        3     3        3        3
+                                                                FIFO                        3        3        3       3        2        2        2        2     2        5        5
+                                                                                                              1       1        1        4        4        4     4        4        2
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                                      F        F        F                 F              F        F
+
+
+                                                                                2*         2*       2*       2*       5*       5*       5*       5*      3*     3*      3*       3*
+                                                           CLOCK                           3*       3*       3*        3       2*       2*       2*      2      2*      2        2*
+                                                                                                             1*        1       1        4*       4*      4       4      5*       5*
+                                                                                                                      F         F       F                F               F
+
+
+
+                                                                                     F = page fault occurring after the frame allocation is initially filled
+
+
+                                                                                 Figure 8.14 Behavior of Four Page-Replacement Algorithms
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                  40
+                                                                Page Faults per 1000 References
+
+                                                                                                        FIFO
+                                                                                                  35
+                                                                                                  30   CLOCK
+
+                                                                                                  25     LRU
+                                                                                                  20
+                                                                                                         OPT
+                                                                                                  15
+                                                                                                  10
+                                                                                                   5
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                  0
+                                                                                                               6       8           10           12     14
+
+                                                                                                                   Number of Frames Allocated
+
+
+
+                                                   Figure 8.16 Comparison of Fixed-Allocation, Local Page Replacement Algorithms
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                            Page Buffering
+
+                 •                                Melhora o                                                               Uma página substituída
+                                                  desempenho de                                                            não está perdida, mas
+                                                                                                                          sim atribuída a uma das
+                                                  paginação                                                                      duas listas
+                 •                                Permite o uso de
+                                                  uma política de
+                                                  substituição de
+                                                  página mais
+                                                                                                             Lista de                         Lista de
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                  simples                                                    páginas                          páginas
+                                                                                                              livres                         modificadas
+                 •                                Não susbstitui
+                                                  política de escolha
+                 •                                “Cache” de páginas                                                                           Páginas são
+                 •                                Escritas em cojunto                                          Frames
+                                                                                                                                               escritas em
+                                                                                                             disponíveis
+                                                                                                                                               clusters, se
+                                                                                                              para uso
+                                                                                                                                               necessário
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                    Gerenciamento do conjunto residente
+                                                  • O sistema operacional deve decidir
+                                                    quantas páginas para trazer na memória
+                                                    principal
+                                                          – quanto menor a quantidade de memória alocada
+                                                            para cada processo, mais processos podem residir
+                                                            na memória
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                          – pequeno número de páginas carregadas aumenta
+                                                            as falhas de página
+                                                          – além de um determinado tamanho,
+                                                            outras alocações de páginas não
+                                                            afetarão a taxa de falhas da página
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                         Tamanho do conjunto residente
+                                                          Fixo                                                                Variável
+
+                                                       • dá a um processo um                                                   • permite que o número de
+                                                         número fixo de quadros na                                               quadros de página
+                                                         memória principal dentro                                                alocados para um processo
+                                                         do qual executar                                                        seja variado durante a vida
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                       • quando ocorre uma falha                                                 útil do processo
+                                                         de página, uma das páginas
+                                                         desse processo deve ser
+                                                         substituída
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                    Escopo de substituição
+                                                    • global ou local
+                                                           – Ativados quando não há frame livre
+
+
+
+                                                       Local
+                                                        • escolhe apenas entre as páginas residentes do processo
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                          que gerou a falha de página
+                                                       Global
+                                                       • considera todas as páginas desbloqueadas na memória
+                                                         principal
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                        Local Replacement                               Global Replacement
+
+                                                      Fixed Allocation                           •Number of frames allocated                •Not possible.
+                                                                                                  to a process is fixed.
+
+                                                                                                 •Page to be replaced is chosen
+                                                                                                  from among the frames
+                                                                                                  allocated to that process.
+
+                                                      Variable Allocation                        •The number of frames          •Page to be replaced is chosen from
+                                                                                                  allocated to a process may be all available frames in main
+                                                                                                  changed from time to time to memory; this causes the size of the
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                  maintain the working set of    resident set of processes to vary.
+                                                                                                  the process.
+
+                                                                                                 •Page to be replaced is chosen
+                                                                                                  from among the frames
+                                                                                                  allocated to that process.
+
+
+
+                                                                                           Table 8.5 Resident Set Management
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                   Alocação fixa, escopo local
+                                                     • Necessário decidir antecipadamente a quantidade de
+                                                       alocação para dar a um processo
+                                                     • Se a alocação for muito pequena, haverá uma taxa de
+                                                       falha de página alta
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                               Se a alocação for
+                                                                muito grande,                           • aumento do tempo ocioso do
+                                                                haverá poucos                             processador
+                                                                programas na                            • maior tempo gasto em swapping
+                                                               memória principal
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                        Escopo global e alocação variável
+                                                               • Mais fácil de implementar
+                                                                 – adotado em vários sistemas operacionais
+                                                               • OS mantém uma lista de quadros livres
+                                                               • Quadro livre é adicionado ao conjunto residente do
+                                                                 processo quando ocorre uma falha de página
+                                                               • Se nenhum quadro estiver disponível, o sistema
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                 operacional deve escolher uma página atualmente na
+                                                                 memória
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                               Sequence of
+                                                                  Page
+                                                               References
+                                                                                                                  Window Size, Δ                                   Working
+                                                                                                                                                                       Set
+                                                                                              2                  3                  4                  5
+                                                                     24                       24                 24                 24                24
+                                                                     15                     24 15              24 15              24 15              24 15
+                                                                     18                     15 18             24 15 18           24 15 18          24 15 18
+                                                                     23                     18 23             15 18 23         24 15 18 23       24 15 18 23
+                                                                     24                     23 24             18 23 24               •                 •
+                                                                     17                     24 17             23 24 17         18 23 24 17      15 18 23 24 17
+                                                                     18                     17 18             24 17 18               •           18 23 24 17
+                                                                     24                     18 24                 •              24 17 18              •
+                                                                     18                        •               18 24                 •             24 17 18
+                                                                     17                     18 17             24 18 17               •                 •
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                     17                       17               18 17                 •                 •
+                                                                     15                     17 15              17 15             18 17 15        24 18 17 15
+                                                                     24                     15 24             17 15 24           17 15 24              •
+                                                                     17                     24 17                 •                  •             17 15 24
+                                                                     24                        •               24 17                 •                 •
+                                                                     18                     24 18             17 24 18           17 24 18        15 17 24 18
+
+
+
+
+                                                                          Figure 8.17 Working Set of Process as Defined by Window Size
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                   Working
+                                                                                                                                                                       Set
+                                                        Working Set Size
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                     Transient            Transient            Transient              Transient                    Time
+
+                                                                                 Stable               Stable               Stable                     Stable
+
+
+
+                                                                           Figure 8.18 Typical Graph of Working Set Size [MAEK87]
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                 Working set
+
+                                                              • Custoso implementar estratégia
+
+                                                              • Idéias válidas
+                                                                      – Page fault frequency
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                     Page Fault Frequency
+                                                                                            (PFF)
+                                                     • Requer um bit de uso para ser associado a cada página na memória
+                                                     • Bit é definido como 1 quando essa página é acessada
+                                                     • Quando ocorre uma falha de página, o sistema operacional observa o
+                                                       tempo virtual (um contador de referencias) desde a última falha de
+                                                       página para esse processo
+                                                     • Escolhe-se um limite F.
+                                                             – Se o tempo virtual desde o último page fault do processo é menor que F,
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                               entao uma pagina é associada ao conjunto residente do processo.
+                                                             – Senão, descartar páginas com bit u=0 e diminuir o conjunto residente.
+                                                               Resetar o bit das outras páginas do processo.
+                                                     • Não funciona bem durante os períodos transitórios quando há
+                                                       uma mudança para uma nova localidade
+                                                             – Conjunto residente “incha” muito antes de reduzir.
+
+
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                          Variable-Interval Sampled Working
+                                                                      Set (VSWS)
+                                                 • Avalia o conjunto de trabalho de um processo em
+                                                   instâncias de amostragem com base em intervalos de
+                                                   tempo virtual decorrido
+                                                 • No início de um intervalo, use bits de todas paginas
+                                                   residentes sao reset
+                                                 • Ao final, somente paginas referenciadas no intervalo
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                   tem bit setado
+                                                 • Estas paginas sao mantidas no conjunto residente
+                                                   durante o proximo intervalo – outras sao descartadas
+                                                 • Durante cada intervalo, qualquer page faut é adicionada
+                                                   ao conjunto residente.
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                             Processor Utilization
+Fernando Dotti – PUCRS – Escola Politécnica
+
+
+
+
+                                                                                                             Multiprogramming Level
+
+
+
+
+                                                                                                     Figure 8.19 Multiprogramming Effects
+                                              Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+

@@ -1,0 +1,140 @@
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+
+                               Atividade Prática
+Principais Conceitos Tratados
+         Definição de Processo: Abstração para um programa em execução,
+          thread de execução e conjunto de recursos.
+         Estruturas de Controle: Uso de tabelas (Memória, I/O, Arquivos) e do
+          Bloco de Controle de Processo (BCP/PCB).
+         Gerenciamento de Estados: Modelos de 5 estados (New, Ready,
+          Running, Blocked, Exit) e estados de suspensão.
+         Escalonamento: Tipos de escalonadores (curto, médio e longo prazo)
+          e suas funções.
+         Troca de Contexto: Processo de salvar e restaurar o estado da CPU
+          para alternar processos (overhead).
+         Comportamento de Processos: Processos CPU-bound vs. I/O-bound e
+          o conceito de trace (sequência de instruções).
+
+
+Resumo: Processos
+Um processo é a entidade ativa que representa uma instância de um
+programa em execução. Enquanto o programa é um conceito estático, o
+processo é dinâmico e caracteriza-se por uma sequência de instruções
+executadas (trace). Para permitir a multiprogramação, o Sistema
+Operacional (S.O.) gerencia diversos processos disputando o processador.
+Cada processo transita por diversos estados: New (criado), Ready
+(aguardando CPU), Running (em execução), Blocked (aguardando
+evento/I/O) e Exit (terminado). O S.O. também pode suspender processos
+para o disco (swapping) para liberar memória principal.
+Resumo: Estruturas de Controle
+O S.O. utiliza tabelas de controle para gerenciar a memória, dispositivos,
+arquivos e os próprios processos. A estrutura central é o Bloco de Controle
+de Processo (BCP), um registro que contém todos os atributos necessários
+para controlar a execução. O BCP inclui:
+
+Página 1 de 4
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+         Identificação: PID do processo, do pai e do usuário.
+         Estado do Processador: Conteúdo dos registradores (PC, SP, Flags).
+         Informações de Controle: Estado atual, prioridade, ponteiros de
+          memória e recursos alocados.
+
+
+Dinâmica: "O Elo do Processamento"
+Instruções: A turma será dividida em pares de duplas (Dupla A e Dupla B).
+         Dupla A: Recebe a "Visão de Controle" (BCP e Tabelas).
+         Dupla B: Recebe a "Visão de Execução" (Estados e Escalonamento).
+Eles devem colaborar para resolver os desafios abaixo, pois a resposta de
+um depende da informação do outro.
+
+
+Tarefas
+     1. O Nascimento: O S.O. executa uma chamada fork(). A Dupla B define
+        qual é o estado inicial do processo. A Dupla A deve listar quais
+        identificadores precisam ser criados no BCP agora.
+     2. O Bloqueio: Um processo realiza um read(). A Dupla B deve dizer
+        para qual estado o processo vai. A Dupla A deve identificar em qual
+        tabela de controle o S.O. registrará essa espera.
+     3. A Troca: Ocorre um Time-out. A Dupla B explica o que aconteceu
+        com a fatia de tempo. A Dupla A descreve o que deve ser salvo no
+        "Contexto de Execução" do BCP para não perder o progresso.
+     4. Memória Cheia: O S.O. decide fazer swapping. A Dupla B define o
+        novo estado (suspenso). A Dupla A deve dizer qual informação no
+        BCP aponta para a localização do processo agora.
+     5. Prioridade: Um processo de alta prioridade chega. A Dupla B deve
+        dizer quem (qual escalonador) decide tirá-lo da fila de Prontos. A
+        Dupla A deve localizar onde essa prioridade fica armazenada.
+
+
+Página 2 de 4
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+     6. O Retorno: Um evento de I/O termina. A Dupla A verifica na tabela
+        de I/O o processo liberado. A Dupla B deve decidir para qual estado
+        ele transita (Ready ou Running?).
+     7. CPU vs I/O Bound: Um processo raramente usa o disco. A Dupla A
+        observa o histórico de accounting no BCP. A Dupla B classifica o
+        processo e decide se ele deve ter fatias de tempo maiores ou
+        menores.
+     8. Terminação: Um processo executa exit(). A Dupla B move o processo
+        para Exit. A Dupla A deve listar o que acontece com os arquivos
+        abertos registrados no BCP.
+     9. O Dispatcher: A Dupla B identifica o processo de menor tempo na
+        fila. A Dupla A deve atualizar o PC (Program Counter) no hardware
+        com a informação vinda de onde?
+     10. Overhead: O S.O. troca de processos 1000 vezes por segundo.
+        Ambas as duplas devem explicar por que isso pode ser ruim para o
+        usuário final baseando-se no tempo de execução do escalonador.
+
+
+
+
+Página 3 de 4
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+Gabarito Comentado
+     1. Resposta: Estado New (B). No BCP, criam-se o PID, PID do pai e ID do
+        usuário (A).
+     2. Resposta: Estado Blocked (B). Registro na "I/O Table" e "File Table"
+        (A).
+     3. Resposta: A fatia de tempo expirou (preempção) (B). Salva-se PC,
+        registradores e flags no BCP (A).
+     4. Resposta: Estado Ready/Suspend ou Blocked/Suspend (B). Ponteiros
+        para tabelas de páginas/segmentos na memória virtual (A).
+     5. Resposta: Escalonador de Curto Prazo (B). A prioridade fica nas
+        Informações de Controle do BCP (A).
+     6. Resposta: Transita de Blocked para Ready (B). Nunca vai direto para
+        Running, pois precisa ser re-escalonado.
+     7. Resposta: CPU-bound (B). O histórico está nas informações de
+        accounting do BCP (A).
+     8. Resposta: Estado Exit (B). O S.O. deve fechar todos os identificadores
+        de arquivos e liberar recursos descritos no BCP (A).
+     9. Resposta: O Dispatcher (B) restaura o PC a partir do valor salvo no
+        BCP do processo selecionado (A).
+     10.Resposta: Gera alto overhead. O tempo gasto salvando/restaurando
+        BCPs e executando o escalonador subtrai tempo da execução de
+        instruções úteis dos usuários.
+
+
+
+
+Página 4 de 4
+

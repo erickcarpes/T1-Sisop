@@ -1,0 +1,262 @@
+                                 PUCRS | Escola Politécnica | Sistemas Operacionais | 2026/II
+
+Revisão Pré-Prova — Processos e Concorrência
+Instruções: 10 questões de múltipla escolha, cinco alternativas por questão e apenas uma correta. Assinale uma resposta por questão.
+Os trechos em pseudocódigo são equivalentes aos códigos em C apresentados e podem ser usados para interpretar o comportamento.
+Considere que as chamadas de sistema são bem-sucedidas, salvo indicação em contrário. Quando indicado, desconsidere o overhead de
+escalonamento.
+Escopo: processos, threads, estados, criação e coordenação, IPC, sincronização, deadlock e escalonamento da CPU. Não há questões
+de gerenciamento de memória.
+
+Questão 1 — Processos e threads
+Uma aplicação precisa executar tarefas concorrentemente. Qual alternativa caracteriza corretamente uma diferença entre processos e
+threads?
+A) Threads de um mesmo processo possuem espaços de endereçamento inteiramente isolados.
+B) Processos diferentes compartilham automaticamente variáveis globais, mas threads precisam utilizar pipes.
+C) Threads de um mesmo processo compartilham código e dados globais, mas possuem registradores e pilhas próprios.
+D) Uma thread sempre existe sem pertencer a qualquer processo.
+E) Processos necessariamente apresentam menor custo de criação e menor isolamento de falhas que threads.
+
+Questão 2 — Estados de processos
+Um processo em execução solicita uma operação de E/S que não pode ser concluída imediatamente. Considerando o modelo clássico
+de cinco estados, qual sequência representa seu comportamento até voltar a disputar a CPU?
+A) Running → Ready → Terminated, independentemente da E/S.
+B) Running → Blocked → Running, obrigatoriamente sem escalonamento.
+C) Running → Terminated → Ready, após a E/S.
+D) Running → Ready → Blocked, liberando a CPU apenas no último estado.
+E) Running → Blocked → Ready, podendo retornar a Running quando selecionado.
+
+Questão 3 — Criação de processos com fork()
+Considere o programa abaixo. Suponha que fork() seja bem-sucedido e que as saídas sejam produzidas integralmente. Qual é a saída?
+Versão em C/POSIX:
+#include <stdio.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+int main(void) {
+    int x = 5;
+    pid_t pid = fork();
+    if (pid == 0) { x += 10; printf("F:%d\n", x); }
+    else if (pid > 0) { wait(NULL); x *= 2; printf("P:%d\n", x); }
+    return 0;
+}
+Pseudocódigo equivalente (mesmo comportamento):
+x ← 5
+resultado ← CRIAR_PROCESSO_FILHO()
+SE estou no filho ENTÃO
+    x ← x + 10; ESCREVER("F:", x)
+SENÃO SE estou no pai ENTÃO
+    AGUARDAR_TERMINO_DO_FILHO()
+    x ← x × 2; ESCREVER("P:", x)
+FIM SE
+
+  Nota: pai e filho possuem cópias independentes de x.
+
+                                     Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 1
+                                   PUCRS | Escola Politécnica | Sistemas Operacionais | 2026/II
+A) F:15 e depois P:30.                                                      D) F:5 e depois P:10.
+B) F:15 e depois P:10.                                                      E) F:15 e depois P:15.
+C) P:10 e depois F:15.
+
+
+Questão 4 — IPC com pipes
+Quatro processos filhos, criados com fork(), calculam resultados parciais. O pai precisa receber e somar esses resultados e recolher o
+término de todos os filhos. Qual estratégia está correta?
+A) Utilizar pipe(s) entre filhos e pai, ler os resultados e depois recolher o término por wait()/waitpid().
+B) Utilizar somente uma variável global, automaticamente atualizada em todos os processos.
+C) Utilizar somente wait(NULL), que devolve diretamente o número calculado pelo filho.
+D) Utilizar pthread_join() para transportar dados entre processos independentes.
+E) Utilizar somente sinais POSIX convencionais, que transportam automaticamente resultados estruturados.
+
+Questão 5 — Mutex e região crítica
+Duas threads incrementam um contador compartilhado. O mutex utilizado é compartilhado pelas threads. Qual sequência protege
+corretamente a operação?
+Versão em C/POSIX:
+/* Operações disponíveis em C/POSIX (referência de sintaxe): */
+pthread_mutex_unlock(&mutex); /* UNLOCK(mutex) */
+contador++;                  /* contador ← contador + 1 */
+pthread_mutex_lock(&mutex);    /* LOCK(mutex) */
+
+
+Pseudocódigo equivalente (mesmo comportamento):
+LOCK(mutex): adquire o mutex, bloqueando a thread se ele estiver ocupado
+UNLOCK(mutex): libera o mutex
+contador ← contador + 1: incrementa o contador
+
+
+As alternativas expressam sequências dessas três operações. Escolha a única ordem que protege corretamente o incremento.
+A) UNLOCK(mutex); contador++; LOCK(mutex).                                  D) LOCK(mutex); contador++; UNLOCK(mutex).
+B) LOCK(mutex); UNLOCK(mutex); contador++.                                  E) LOCK(mutex); contador++; LOCK(mutex).
+C) contador++; LOCK(mutex); UNLOCK(mutex).
+
+
+Questão 6 — SJF e tempo de espera
+Quatro processos chegam simultaneamente (t = 0), usam uma CPU única e executam um único burst, sem E/S. O escalonamento utiliza
+SJF não preemptivo, sem custo de troca de contexto. Qual é o tempo médio de espera?
+
+ Processo                                        Chegada                                        CPU burst
+ P1                                              0                                              7
+ P2                                              0                                              3
+ P3                                              0                                              5
+ P4                                              0                                              2
+A) 3,25 unidades.                                                           D) 5,25 unidades.
+B) 3,75 unidades.                                                           E) 4,25 unidades.
+C) 4,00 unidades.
+
+
+
+
+                                       Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 2
+                                  PUCRS | Escola Politécnica | Sistemas Operacionais | 2026/II
+Questão 7 — Interleaving e atualização perdida
+As threads T1 e T2 compartilham x, inicialmente igual a 4. T1 executa x ← x + 2 e T2 executa x ← x + 3. Cada atualização envolve
+leitura, cálculo e escrita, sem sincronização. As leituras e escritas individuais são indivisíveis. Qual valor final decorre da ordem
+EXATA abaixo?
+
+ Etapa                                         Thread                                       Operação
+ 1                                             T1                                           Lê x
+ 2                                             T2                                           Lê x
+ 3                                             T2                                           Calcula 4 + 3 e escreve
+ 4                                             T1                                           Calcula 4 + 2 e escreve
+A) x = 9, pois ambas as atualizações são preservadas.
+B) x = 7, pois a escrita de T2 prevalece.
+C) x = 6, pois T1 sobrescreve com um resultado baseado em leitura antiga.
+D) x = 4, pois ambas as atualizações são descartadas pelo SO.
+E) O valor é indeterminável mesmo conhecendo a ordem exata.
+
+Questão 8 — Deadlock e ordem de aquisição
+Dois mutexes M1 e M2 começam desbloqueados. T1 adquire M1; antes de T1 adquirir M2, T2 adquire M2. As threads tentam então
+adquirir o mutex restante. Considere mutexes não recursivos, com aquisição bloqueante, e que nenhuma thread libere um mutex antes
+de adquirir o segundo. Qual é o risco e uma prevenção válida?
+Versão em C/POSIX:
+/* Thread T1 */                                /* Thread T2 */
+pthread_mutex_lock(&M1);                     pthread_mutex_lock(&M2);
+pthread_mutex_lock(&M2);                     pthread_mutex_lock(&M1);
+/* seção crítica */                          /* seção crítica */
+pthread_mutex_unlock(&M2);                   pthread_mutex_unlock(&M1);
+pthread_mutex_unlock(&M1);                   pthread_mutex_unlock(&M2);
+
+
+Pseudocódigo equivalente (mesmo comportamento):
+T1: ADQUIRIR M1 → ADQUIRIR M2 → TRABALHAR → LIBERAR M2 → LIBERAR M1
+T2: ADQUIRIR M2 → ADQUIRIR M1 → TRABALHAR → LIBERAR M1 → LIBERAR M2
+
+A) Ocorre deadlock por espera circular; impor a mesma ordem global de aquisição previne essa circularidade.
+B) Ocorre starvation; aumentar simultaneamente a prioridade das threads resolve sempre.
+C) Deadlock é impossível porque cada mutex só é adquirido uma vez por thread.
+D) A solução é remover os mutexes, pois eles causam apenas condições de corrida.
+E) O problema existe apenas pela ausência de pthread_join().
+
+Questão 9 — Round Robin: espera e resposta
+CPU única; Round Robin com quantum = 2. Todos chegam em t = 0; fila inicial P1, P2, P3. Sem E/S e com custo de troca de contexto
+zero. Quem esgota o quantum e não termina volta ao fim da fila. Tempo de resposta = primeiro acesso à CPU menos chegada; tempo
+de espera = soma dos intervalos na fila de prontos. Quais são, respectivamente, a espera média e a resposta média?
+
+ Processo                                      Chegada                                      CPU burst
+ P1                                            0                                            5
+ P2                                            0                                            3
+ P3                                            0                                            1
+A) 4 e 3.                                                                D) 5 e 2.
+B) 13/3 e 2.                                                             E) 11/3 e 2.
+C) 13/3 e 4.
+
+
+                                       Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 3
+                                 PUCRS | Escola Politécnica | Sistemas Operacionais | 2026/II
+
+
+Questão 10 — Consolidação paralela de componentes conexos
+Contexto: uma matriz binária é processada em duas regiões por duas threads POSIX. Cada thread identifica componentes locais
+considerando conectividade 8 (vizinhança horizontal, vertical e diagonal). As conexões descobertas na fronteira indicam componentes
+que devem ser considerados um mesmo objeto global.
+Exemplo resolvido (simplificado; não corresponde à situação avaliada):
+Imagine que a região superior contém U e W e a inferior contém V. Foi identificada uma única conexão U ≡ V. Os componentes U e V
+formam um objeto; W permanece separado. Assim, três componentes locais originam dois objetos globais: {U,V} e {W}.
+
+
+
+
+Agora resolva o caso avaliado:
+A região superior contém A, B e C. A região inferior contém D, E e F. O diagrama abstrato a seguir representa APENAS conexões
+entre componentes locais de regiões diferentes (não é o desenho das células da matriz).
+
+
+
+
+Figura: cada aresta indica equivalência entre componentes locais detectados na fronteira.
+
+Região superior                              Conexões de fronteira                          Região inferior
+A                                            A≡D                                            D
+B                                            B ≡ D; B ≡ E                                   E
+C                                            C≡F                                            F
+Todas as equivalências identificadas: A ≡ D; B ≡ D; B ≡ E; C ≡ F. Não há outras conexões. A consolidação deve evitar contagem
+duplicada e condições de corrida.
+Qual alternativa apresenta a quantidade correta de objetos globais e uma estratégia adequada?
+A) 6 objetos; componentes locais são sempre independentes.
+B) 4 objetos; cada conexão é um objeto distinto.
+C) 1 objeto; compartilhar a matriz torna todos os componentes conectados.
+D) 3 objetos; cada componente superior corresponde necessariamente a um objeto global.
+E) 2 objetos; consolidar classes de equivalência (por exemplo, Union-Find), sincronizando modificações concorrentes dessa estrutura.
+                                     Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 4
+                                  PUCRS | Escola Politécnica | Sistemas Operacionais | 2026/II
+
+Gabarito comentado
+Respostas: 1-C | 2-E | 3-B | 4-A | 5-D | 6-E | 7-C | 8-A | 9-B | 10-E
+
+Questão 1 — alternativa C
+C correta: threads compartilham código/dados, mas têm pilha e registradores individuais. A incorreta: confunde threads com processos
+isolados. B incorreta: inverte o mecanismo de compartilhamento. D incorreta: toda thread pertence a um processo. E incorreta:
+processos geralmente têm maior custo de criação e maior isolamento.
+
+Questão 2 — alternativa E
+E correta: Running → Blocked quando o processo precisa aguardar E/S; depois Blocked → Ready ao concluir o evento; somente
+depois pode ser despachado para Running. A e C incorretas: não há término imposto pela espera. B incorreta: a volta a Running não é
+automática. D incorreta: troca a ordem das transições.
+
+Questão 3 — alternativa B
+B correta. Após fork(), filho e pai continuam com cópias logicamente independentes de x = 5; o filho imprime 15. O pai aguarda o filho
+e imprime 10. A incorreta: pressupõe compartilhamento da escrita do filho. C incorreta: contraria a ordem estabelecida por wait(). D
+incorreta: ignora incremento do filho. E incorreta: confunde o estado do pai com o do filho.
+
+Questão 4 — alternativa A
+A correta: IPC com pipe(s) transmite os parciais; wait()/waitpid() recolhe os filhos. É necessário fechar descritores não utilizados e
+tratar corretamente as leituras e escritas na implementação. B incorreta: variáveis globais não sincronizam cópias entre processos. C
+incorreta: wait() retorna informações de término, não o resultado do cálculo. D incorreta: pthread_join() sincroniza threads, não
+substitui IPC entre filhos separados. E incorreta: sinais comuns não transportam automaticamente estruturas arbitrárias.
+
+Questão 5 — alternativa D
+D correta: lock → atualização → unlock; essa ordem delimita a região crítica. A incorreta: unlock antes de lock. B e C incorretas: a
+escrita fica desprotegida. E incorreta: a segunda aquisição de um mutex normal não recursivo pode bloquear a própria thread; não libera
+o recurso.
+
+Questão 6 — alternativa E
+E correta. Ordem SJF: P4 (0–2), P2 (2–5), P3 (5–10), P1 (10–17). Esperas: 0, 2, 5, 10; média = 17/4 = 4,25. A, B, C e D incorretas: não
+resultam dessa ordenação e dos instantes de início; C=4,00, por exemplo, omite parte da espera total.
+
+Questão 7 — alternativa C
+C correta. T1 e T2 leem o mesmo x=4. T2 escreve 7 primeiro; T1 posteriormente escreve 6, perdendo o incremento de T2. A incorreta:
+supõe atualização atômica conjunta. B incorreta: desconsidera a última escrita por T1. D incorreta: o SO não descarta atualizações. E
+incorreta: o interleaving e os valores locais foram totalmente especificados, portanto o resultado é determinável.
+
+Questão 8 — alternativa A
+A correta: T1 segura M1 e espera M2; T2 segura M2 e espera M1, formando espera circular. Uma ordem global idêntica de aquisição
+elimina a circularidade dessa situação. B incorreta: starvation é fenômeno distinto e prioridade não oferece solução geral. C incorreta:
+uma aquisição de cada mutex por thread já basta para o deadlock. D incorreta: remover proteção pode introduzir corridas. E incorreta:
+join não elimina espera circular entre locks.
+
+Questão 9 — alternativa B
+B correta. Gantt RR: P1 [0,2), P2 [2,4), P3 [4,5), P1 [5,7), P2 [7,8), P1 [8,9). Conclusões P1=9, P2=8, P3=5. Esperas =
+conclusão−chegada−burst: P1=4, P2=5, P3=4; média 13/3. Respostas = primeiro acesso−chegada: 0, 2, 4; média 2. A, C, D e E erram
+uma das duas médias ou confundem resposta, espera e turnaround.
+
+Questão 10 — alternativa E
+E correta. Por transitividade: A ≡ D ≡ B ≡ E e C ≡ F, resultando nas classes {A,B,D,E} e {C,F}; são dois objetos globais. Union-Find,
+com sincronização ou consolidação sequencial depois de joins, resolve a unificação. A incorreta: ignora fronteiras. B incorreta:
+conexões não equivalem a objetos. C incorreta: compartilhamento de memória não implica conectividade. D incorreta: contar três
+componentes da região superior ignora fusões entre eles via D.
+
+
+
+
+                                      Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 5
+

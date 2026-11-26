@@ -1,0 +1,1578 @@
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                            Sistemas Operacionais
+
+
+                                                                                                                                                                 Gerência de Memória
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                        Fernando Luís Dotti
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                 Sistemas Mono-programados
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                         • Somente um processo do usuário rodando
+                                                                                                                                         • Memória dividida entre núcleo (monitor) e
+                                                                                                                                           o programa do usuário
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+                                                                                                                                                 Sistemas Mono-programados
+                                                                                                                                          • Relembrando
+                                                                                                                                                  – Monitor é um SW de controle
+                                                                                                                                                    residente em memória
+                                                                                                                                                  – Controla a sequência de eventos                                                                 Interrupt
+                                                                                                                                                                                                                                                    Processing
+                                                                                                                                                  – Composto de utilitários e                                                                         Device
+                                                                                                                                                    funções comuns                                                                                    Drivers
+                                                                                                                                                                                                                                  Monitor
+                                                                                                                                                  – Lê um trabalho por vez,
+                                                                                                                                                                                                                                                       Job
+                                                                                                                                                                                                                                                    Sequencing
+                                                                                                                                                    tipicamente de cartões                                                                      Control Language
+                                                                                                                                                                                                                                                  Interpreter
+                                                                                                                                                    perfurados ou fitas magnéticas                                    Boundary
+
+                                                                                                                                                  – Trabalho colocado na área do
+                                                                                                                                                    usuário
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                                                                                       User
+                                                                                                                                                  – Passa o controle                                                                                 Program
+                                                                                                                                                                                                                                                       Area
+                                                                                                                                                  – Trabalho retorna o controle para
+                                                                                                                                                    o monitor
+
+                                                                                                                                                                                                                            Figure 2.3 Memory Layout for a Resident Monitor
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                 Sistemas Mono-programados
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                     Relembrando ...                                                                                   Interrupt
+                                                                                                                                                                                                                                                       Processing
+                                                                                                                                                                                                                                                        Device
+                                                                                                                                                                                                                                                        Drivers
+                                                                                                                                                                                                                                    Monitor
+                                                                                                                                                                                                                                                         Job
+                                                                                                                                                                                                                                                      Sequencing
+                                                                                                                                                                                                                                                  Control Language
+                                                                                                                                                                                                                                                    Interpreter
+                                                                                                                                                                                                                        Boundary
+
+
+
+
+                                                                                                                                                                                                                                                         User
+                                                                                                                                                                                                                                                       Program
+                                                                                                                                                                                                                                                         Area
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                        IBM 701
+                                                                                                                                        1953 Copyright Owner©                                                                 Figure 2.3 Memory Layout for a Resident Monitor
+                                                                                                                                        International Business Machines Corporation (IBM)
+                                                                                                                                        https://www.computerhistory.org/revolution/memory-storage/8/308/959
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                          Sistemas Mono-programados
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                     Program A                    Run                         Wait                         Run                        Wait
+
+                                                                                                                                                                           Time
+                                                                                                                                                                                              (a) Uniprogramming
+
+
+                                                                                                                                          • O processador gasta uma certa quantidade de tempo
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                            em execução, até atingir uma instrução de E / S;
+                                                                                                                                     Program A    Run        Wait        Run         Wait
+                                                                                                                                          • ele deve então esperar até que a instrução de E / S seja
+                                                                                                                                            concluída antes de prosseguir
+                                                                                                                                     Program B                    Wait Run                         Wait                              Run                    Wait
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                           Program B           Wait Run               Wait                   Run             Wait
+
+
+
+                                                                                                                                          Multiprogramação !!!
+                                                                                                                                                           Combined
+                                                                                                                                                                               Run Run
+                                                                                                                                                                                                      Wait
+                                                                                                                                                                                                                      Run Run
+                                                                                                                                                                                                                                             Wait
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                                A   B                                  A   B
+                                                                                                                                                                                     Time
+                                                                                                                                                                                     (b) Multiprogramming with two programs
+
+
+
+
+                                                                                                                                                           Program A           Run                Wait                Run                Wait
+
+
+                                                                                                                                                           Program B           Wait Run               Wait                   Run             Wait
+
+
+                                                                                                                                                           Program C              Wait       Run               Wait                 Run         Wait
+
+
+                                                                                                                                                                               Run Run Run                            Run Run Run
+                                                                                                                                                           Combined                                       Wait                                   Wait
+                                                                                                                                                                                A   B   C                              A   B   C
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                     Time
+                                                                                                                                                                                     (c) Multiprogramming with three programs
+
+
+                                                                                                                                     • Multiprogramação
+                                                                                                                                                     Figure 2.5 Multiprogramming Example
+                                                                                                                                             – também conhecido como multitarefa
+                                                                                                                                             – a memória é expandida para conter três, quatro ou mais programas e
+                                                                                                                                               alternar entre todos eles
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                       Exemplo
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                                            JOB1                             JOB2                             JOB3
+                                                                                                                                     Type of job                                     Heavy compute                        Heavy I/O                        Heavy I/O
+                                                                                                                                     Duration                                                5 min                          15 min                           10 min
+                                                                                                                                     Memory required                                         50 M                            100 M                            75 M
+                                                                                                                                     Need disk?                                                No                              No                              Yes
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                     Need terminal?                                            No                              Yes                              No
+                                                                                                                                     Need printer?                                             No                              No                              Yes
+
+                                                                                                                                                                        Table 2.1 Sample Program Execution Attributes
+                                                                                                                                                                                          Usando material de: Operating
+                                                                                                                                                                                          Systems: Internals and Design
+                                                                                                                                                                                      Principles. William Stallings; Operating
+                                                                                                                                                                                     System Concepts –Silberschatz, Galvin
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                                      and Gagnne
+                                                                                                                                                                                                                   100%                                                   100%
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                  CPU                                                                           CPU
+                                                                                                                                                                                                                   0%                                                     0%
+                                                                                                                                                                                                                   100%                                                   100%
+
+                                                                                                                                              Memory                                                                        Memory
+                                                                                                                                                                                                                   0%                                                     0%
+                                                                                                                                                                                                                   100%                                                   100%
+
+                                                                                                                                                  Disk                                                                          Disk
+                                                                                                                                                                                                                   0%                                                     0%
+                                                                                                                                                                                                                   100%                                                   100%
+
+                                                                                                                                             Terminal                                                                       Terminal
+                                                                                                                                                                                                                   0%                                                     0%
+                                                                                                                                                                                                                   100%                                                   100%
+
+                                                                                                                                               Printer                                                                        Printer
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                                                   0%                                                     0%
+
+                                                                                                                                           Job History                                                                    Job History       JOB1
+                                                                                                                                                             JOB1             JOB2                 JOB3
+                                                                                                                                                                                                                                                   JOB2
+                                                                                                                                                         0          5    10       15       20        25       30
+                                                                                                                                                                                minutes                                                        JOB3
+
+                                                                                                                                                                                                  time                                  0          5          10    15
+                                                                                                                                                                                                                                                       minutes
+                                                                                                                                                                                                                                                                   time
+                                                                                                                                                                         (a) Uniprogramming                                                  (b) Multiprogramming
+
+                                                                                                                                                                                      Figure 2.6 Utilization Histograms
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                             Como manter vários
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                          programas aptos a rodar ?
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                             Como manter vários
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                          programas aptos a rodar ?
+
+
+                                                                                                                                             Gerência de                                                                  Gerência de
+                                                                                                                                              Memória                                                                      Processos
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                  hospedar vários                                                         representar a existência de
+                                                                                                                                                                                                                            vários programas ativos
+                                                                                                                                              programas em memória                                                       simultaneamente, gerenciar
+                                                                                                                                                 simultaneamente                                                            seu avanço, seu estado
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                 Técnicas de Gerência
+                                                                                                                                                                     de Memória
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                   Técnicas de Gerência
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                            • Particionamento
+                                                                                                                                                                   – Fixo
+                                                                                                                                                                   – Dinâmico
+                                                                                                                                                                   – Buddy System
+                                                                                                                                                            • Paginação Simples   <<<
+                                                                                                                                                            • Segmentação Simples
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                            • Paginação de Memória Virtual
+                                                                                                                                                            • Segmentação de Memória Virtual
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                       Technique                    Description                         Strengths               Weaknesses
+
+
+                                                                                                                                                        Main memory is divided into a                                      Inefficient use of
+                                                                                                                                                        number of static partitions at                                     memory due to internal
+                                                                                                                                                                                                 Simple to implement;
+
+                                                                                                                                                                                                                                                             Table 7.2
+                                                                                                                                 Fixed Partitioning     system generation time. A process        little operating system   fragmentation;
+                                                                                                                                                                                                                           maximum number of
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                        may be loaded into a partition of        overhead.
+                                                                                                                                                        equal or greater size.                                             active processes is
+                                                                                                                                                                                                                           fixed.
+
+                                                                                                                                                                                                                           Inefficient use of
+                                                                                                                                                        Partitions are created dynamically,      No internal
+                                                                                                                                                                                                                           processor due to the
+
+                                                                                                                                                                                                                                                         Memory
+                                                                                                                                                        so that each process is loaded into a    fragmentation; more
+                                                                                                                                 Dynamic Partitioning                                                                      need for compaction to
+                                                                                                                                                        partition of exactly the same size as    efficient use of main
+                                                                                                                                                        that process.                            memory.                   counter external
+                                                                                                                                                                                                                           fragmentation.
+
+                                                                                                                                                        Main memory is divided into a
+                                                                                                                                                        number of equal-size frames. Each
+                                                                                                                                                        process is divided into a number of
+                                                                                                                                                                                                                                                       Management
+                                                                                                                                 Simple Paging          equal-size pages of the same length
+                                                                                                                                                        as frames. A process is loaded by
+                                                                                                                                                        loading all of its pages into
+                                                                                                                                                                                                 No external
+                                                                                                                                                                                                 fragmentation.
+                                                                                                                                                                                                                           A small amount of
+                                                                                                                                                                                                                           internal fragmentation.      Techniques
+                                                                                                                                                        available, not necessarily
+                                                                                                                                                        contiguous, frames.
+                                                                                                                                                                                                                                                     (Table is on page 315 in textbook)
+
+                                                                                                                                                        Each process is divided into a           No internal
+                                                                                                                                                                                                 fragmentation; improved
+                                                                                                                                                        number of segments. A process is
+                                                                                                                                 Simple Segmentation    loaded by loading all of its             memory utilization and External fragmentation.
+                                                                                                                                                                                                 reduced overhead
+                                                                                                                                                        segments into dynamic partitions
+                                                                                                                                                        that need not be contiguous.             compared to dynamic
+                                                                                                                                                                                                 partitioning.
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                                 No external
+                                                                                                                                                        As with simple paging, except that
+                                                                                                                                                        it is not necessary to load all of the   fragmentation; higher
+                                                                                                                                 Virtual Memory                                                  degree of                 Overhead of complex
+                                                                                                                                                        pages of a process. Nonresident
+                                                                                                                                 Paging                 pages that are needed are brought in     multiprogramming;         memory management.
+                                                                                                                                                                                                 large virtual address
+                                                                                                                                                        later automatically.
+                                                                                                                                                                                                 space.
+
+                                                                                                                                                                                                 No internal
+                                                                                                                                                        As with simple segmentation,
+                                                                                                                                                                                                 fragmentation, higher
+                                                                                                                                                        except that it is not necessary to       degree of
+                                                                                                                                 Virtual Memory         load all of the segments of a                                      Overhead of complex
+                                                                                                                                                                                                 multiprogramming;
+                                                                                                                                 Segmentation           process. Nonresident segments that       large virtual address     memory management.
+                                                                                                                                                        are needed are brought in later
+                                                                                                                                                                                                 space; protection and
+                                                                                                                                                        automatically.
+                                                                                                                                                                                                 sharing support.
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                  Particionamento de Memória
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                         Technique                               Description                                 Strengths                       Weaknesses
+
+
+                                                                                                                                                                  Main memory is divided into a                                                       Inefficient use of
+                                                                                                                                                                  number of static partitions at                                                      memory due to internal
+                                                                                                                                                                                                                   Simple to implement;
+                                                                                                                                 Fixed Partitioning               system generation time. A process                little operating system            fragmentation;
+                                                                                                                                                                  may be loaded into a partition of                                                   maximum number of
+                                                                                                                                                                                                                   overhead.
+                                                                                                                                                                  equal or greater size.                                                              active processes is
+                                                                                                                                                                                                                                                      fixed.
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                                                                                      Inefficient use of
+                                                                                                                                                                  Partitions are created dynamically,              No internal
+                                                                                                                                                                                                                                                      processor due to the
+                                                                                                                                                                  so that each process is loaded into a            fragmentation; more
+                                                                                                                                 Dynamic Partitioning                                                                                                 need for compaction to
+                                                                                                                                                                  partition of exactly the same size as            efficient use of main
+                                                                                                                                                                  that process.                                    memory.                            counter external
+                                                                                                                                                                                                                                                      fragmentation.
+
+                                                                                                                                                                  Main memory is divided into a
+                                                                                                                                                                  number of equal-size frames. Each
+                                                                                                                                                                  process is divided into a number of
+                                                                                                                                  Usando material de: Operating Systems: Internals
+                                                                                                                                                                  equal-size       and Design
+                                                                                                                                                                                 pages        Principles.
+                                                                                                                                                                                         of the   same William        No external
+                                                                                                                                                                                                          lengthStallings;                             A small amount
+                                                                                                                                                                                                                           Operating System Concepts –Silberschatz, Galvin andof
+                                                                                                                                                                                                                                                                              Gagnne
+                                                                                                                                 Simple Paging
+                                                                                                                                       Particionamento
+                                                                                                                                                                                                       Operating System                          Operating System
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                                                             8M                                        8M
+
+
+
+                                                                                                                                       Fixo
+                                                                                                                                                                                                                                                        2M
+                                                                                                                                                                                                               8M                                       4M
+
+
+                                                                                                                                                                                                                                                        6M
+                                                                                                                                                                                                               8M
+
+                                                                                                                                                                                                                                                        8M
+
+                                                                                                                                                                                                               8M
+
+                                                                                                                                                                                                                                                        8M
+
+                                                                                                                                                                                                               8M
+
+
+
+                                                                                                                                                                                                                                                        12M
+                                                                                                                                                                                                               8M
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                                               8M
+
+                                                                                                                                                                                                                                                        16M
+
+                                                                                                                                                                                                               8M
+
+
+
+
+                                                                                                                                                                                                    (a) Equal-size partitions                  (b) Unequal-size partitions
+
+
+
+                                                                                                                                                                                              Figure 7.2 Example of Fixed Partitioning of a 64-Mbyte Memory
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                       Particionamento
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                                            Operating                                                             Operating
+                                                                                                                                       Fixo                                                  System                                                                System
+
+
+
+
+                                                                                                                                                     New                                                                   New
+                                                                                                                                                   Processes                                                             Processes
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                               (a) One process queue per partition                                             (b) Single queue
+
+
+
+                                                                                                                                                                         Figure 7.3 Memory Assignment for Fixed Partitioning
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                       Desvantagens                                                                    Particionamento
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                                                                       Fixo
+
+                                                                                                                                       – Um programa pode ser grande demais para caber em
+                                                                                                                                         uma partição
+                                                                                                                                          • programa precisa ser projetado com o uso de
+                                                                                                                                            sobreposições (complexo para programador)
+                                                                                                                                       – A utilização da memória principal é ineficiente
+                                                                                                                                          • qualquer programa, independentemente do
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                            tamanho, ocupa uma partição inteira
+                                                                                                                                          • fragmentação interna
+                                                                                                                                               – espaço desperdiçado devido ao bloco de dados
+                                                                                                                                                 carregado sendo menor que a partição
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                Desvantagens
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                          • O número de partições especificado no tempo de
+                                                                                                                                            geração do sistema limita o número de processos
+                                                                                                                                            ativos no sistema
+                                                                                                                                          • Pequenos trabalhos não utilizarão eficientemente
+                                                                                                                                            o espaço da partição
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                       Particionamento Dinâmico
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                          • As partições são de comprimento e número variáveis
+                                                                                                                                          • Processo é alocado exatamente a quantidade de
+                                                                                                                                            memória necessária
+                                                                                                                                          • (Essa técnica foi usada pelo sistema operacional de
+                                                                                                                                            mainframe da IBM, OS / MVT)
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                   Operating              Operating              Operating             Operating
+                                                                                                                                                                    System      8M         System                 System                System
+
+
+                                                                                                                                                                                          Process 1   20M        Process 1   20M        Process 1   20M
+
+
+
+
+                                                                                                                                                                                56M                              Process 2   14M        Process 2   14M
+
+
+                                                                                                                                                                                                      36M
+                                                                                                                                                                                                                                        Process 3   18M
+                                                                                                                                                                                                                             22M
+
+                                                                                                                                                                                                                                                    4M
+
+                                                                                                                                                                       (a)                   (b)                    (c)                    (d)
+
+
+
+                                                                                                                                                                   Operating              Operating              Operating             Operating
+                                                                                                                                                                    System                 System                 System                System
+
+                                                                                                                                                                                                                                        Process 2   14M
+                                                                                                                                                                    Process 1   20M       Process 1   20M                    20M
+
+                                                                                                                                                                                                                                                    6M
+                                                                                                                                                                                          Process 4   8M         Process 4   8M         Process 4   8M
+                                                                                                                                                                                14M
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                                      6M                     6M                     6M
+
+
+                                                                                                                                                                    Process 3   18M       Process 3   18M        Process 3   18M        Process 3   18M
+
+
+                                                                                                                                                                                4M                    4M                     4M                     4M
+
+                                                                                                                                                                       (e)                   (f)                    (g)                    (h)
+
+
+
+
+                                                                                                                                                                             Figure 7.4 The Effect of Dynamic Partitioning
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                       Particionamento Dinâmico
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                 Fragmentação Externa
+                                                                                                                                                 • memória se torna mais e mais fragmentada
+                                                                                                                                                   utilização de memória diminui
+
+                                                                                                                                                 Compactação
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                 • técnica para superar a fragmentação externa
+                                                                                                                                                 • OS desloca processos para que eles sejam contíguos
+                                                                                                                                                 • memória livre está junto em um bloco
+                                                                                                                                                 • consome tempo
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                             Algoritmos de alocação
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                         Best-fit                                     First-fit                                    Next-fit
+
+                                                                                                                                             • escolhe o bloco                             • começa a                                   • começa a
+                                                                                                                                               que está mais                                 escanear a                                   verificar a
+                                                                                                                                               próximo em                                    memória desde o                              memória a partir
+                                                                                                                                               tamanho ao                                    início e escolhe o                           do local da
+                                                                                                                                               pedido                                        primeiro bloco                               última alocação e
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                             disponível que é                             escolhe o
+                                                                                                                                                                                             grande o                                     próximo bloco
+                                                                                                                                                                                             suficiente                                   disponível que é
+                                                                                                                                                                                                                                          grande o
+                                                                                                                                                                                                                                          suficiente
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                 8M                                            8M
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                                 12M                                          12M
+                                                                                                                                                                                                             First Fit
+
+                                                                                                                                                                                 22M
+                                                                                                                                                                                                                               6M
+                                                                                                                                                                                                              Best Fit
+                                                                                                                                                                   Last          18M
+                                                                                                                                                                   allocated                                                   2M
+                                                                                                                                                                   block (14M)
+                                                                                                                                                                                                                         Quais as escolhas:
+                                                                                                                                                                                 8M                                        8M    First fit ?
+                                                                                                                                                                                 6M                                        6M    Next fit ?
+                                                                                                                                                                                                    Allocated block
+                                                                                                                                                                                                                                 Best fit ?
+                                                                                                                                                                                                    Free block
+
+
+                                                                                                                                                                                 14M                Possible new allocation   14M
+
+                                                                                                                                                                                                             Next Fit
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                 36M
+                                                                                                                                                                                                                              20 M
+
+                                                                                                                                                                                       (a) Before                                    (b) After
+
+
+
+
+                                                                                                                                                                           Figure 7.5 Example Memory Configuration before
+                                                                                                                                                                                 and after Allocation of 16-Mbyte Block
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                 8M                                            8M
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                                 12M                                          12M
+                                                                                                                                                                                                             First Fit
+
+                                                                                                                                                                                 22M
+                                                                                                                                                                                                                               6M
+                                                                                                                                                                                                              Best Fit
+                                                                                                                                                                   Last          18M
+                                                                                                                                                                   allocated                                                   2M
+                                                                                                                                                                   block (14M)
+
+
+
+                                                                                                                                                                                 8M                                            8M
+
+                                                                                                                                                                                 6M                                            6M
+                                                                                                                                                                                                    Allocated block
+
+
+                                                                                                                                                                                                    Free block
+
+
+                                                                                                                                                                                 14M                Possible new allocation   14M
+
+                                                                                                                                                                                                             Next Fit
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                 36M
+                                                                                                                                                                                                                              20 M
+
+                                                                                                                                                                                       (a) Before                                    (b) After
+
+
+
+
+                                                                                                                                                                           Figure 7.5 Example Memory Configuration before
+                                                                                                                                                                                 and after Allocation of 16-Mbyte Block
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                           Buddy System
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                     • Composto por esquemas de particionamento fixo
+                                                                                                                                       e dinâmico
+                                                                                                                                     • O espaço disponível para alocação é tratado como
+                                                                                                                                       um único bloco
+                                                                                                                                     • Blocos de memória estão disponíveis de tamanho
+                                                                                                                                       2K palavras, L ≤ K ≤ U, onde
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                        – 2L = bloco de tamanho menor alocado
+                                                                                                                                        – 2U = bloco de tamanho maior alocado; geralmente
+                                                                                                                                                  2U é o tamanho da memória inteira disponível
+                                                                                                                                                  para alocação
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                        1 Mbyte block                                                                1M
+
+                                                                                                                                        Request 100 K        A = 128K          128K                   256K                                     512K
+
+                                                                                                                                        Request 240 K        A = 128K          128K                 B = 256K                                   512K
+
+                                                                                                                                         Request 64 K        A = 128K C = 64K 64K                   B = 256K                                   512K
+
+                                                                                                                                        Request 256 K        A = 128K C = 64K 64K                   B = 256K                     D = 256K                         256K
+
+                                                                                                                                              Release B      A = 128K C = 64K 64K                     256K                       D = 256K                         256K
+
+                                                                                                                                              Release A         128K       C = 64K   64K              256K                       D = 256K                         256K
+
+                                                                                                                                         Request 75 K        E = 128K C = 64K 64K                     256K                       D = 256K                         256K
+
+                                                                                                                                              Release C      E = 128K         128K                    256K                       D = 256K                         256K
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                              Release E                                512K                                      D = 256K                         256K
+
+                                                                                                                                              Release D                                                              1M
+
+
+
+
+                                                                                                                                                                         Figure 7.6 Example of Buddy System
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                             1M
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                           512K
+
+
+
+
+                                                                                                                                                           256K
+
+
+
+
+                                                                                                                                                           128K
+
+
+
+
+                                                                                                                                                            64K
+
+
+
+
+                                                                                                                                                                  A = 128K C =64 K 64K             256K                   D =256 K                   256K
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                         Leaf node for                Leaf node for                  Non-leaf node
+                                                                                                                                                                         allocated block              unallocated block
+
+
+
+
+                                                                                                                                                                              Figure 7.7 Tree Representation of Buddy System
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                            Multi-programação
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                          Requisitos para execução
+
+                                                                                                                                       • capacidade de executar processo em
+                                                                                                                                         diferentes posições da memória - relocação
+
+                                                                                                                                       • proteção entre processos
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                       Relocação
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                    • Os programadores normalmente não sabem com
+                                                                                                                                      antecedência quais outros programas serão
+                                                                                                                                      residentes na memória principal no momento da
+                                                                                                                                      execução de seu programa.
+                                                                                                                                    • Processos ativos precisam poder ser trocados
+                                                                                                                                      dentro e fora da memória principal para
+                                                                                                                                      maximizar a utilização do processador
+                                                                                                                                    • Especificar que um processo deve ser colocado
+                                                                                                                                      na mesma região de memória quando é trocado
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                      de volta seria limitado
+                                                                                                                                    • pode ser necessário realocar o processo para
+                                                                                                                                      uma área diferente da memória
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                           Proteção
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                        • Os processos precisam adquirir permissão
+                                                                                                                                          para referenciar locais de memória para fins
+                                                                                                                                          de leitura ou escrita
+                                                                                                                                        • Localização de um programa na memória
+                                                                                                                                          principal é imprevisível
+                                                                                                                                        • Referências de memória geradas por um
+                                                                                                                                          processo devem ser verificadas em tempo de
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                          execução
+                                                                                                                                        • Mecanismos que apoiam a realocação
+                                                                                                                                          também apoiam a proteção
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                 Endereçamento
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                 Logico
+
+                                                                                                                                                 • referência a um local de memória independente da atribuição
+                                                                                                                                                   atual de dados à memória
+
+                                                                                                                                                 Relativo (um tipo de endereço lógico)
+
+                                                                                                                                                 • endereço é expresso como um local relativo a algum ponto
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                   conhecido
+
+                                                                                                                                                 Físico ou Absoluto
+
+                                                                                                                                                 • localização real na memória principal
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                            Process control
+                                                                                                                                                                                                             Process Control Block
+                                                                                                                                                             information         Entry point
+                                                                                                                                                                                 to program
+                                                                                                                                                                                                                                                   Branch
+                                                                                                                                                                                                                  Program                        instruction
+
+                                                                                                                                                               Increasing
+                                                                                                                                                                address
+                                                                                                                                                                 values
+                                                                                                                                                                                                                                                 Reference
+                                                                                                                                                                                                                                                  to data
+
+                                                                                                                                                                                                                    Data
+
+
+
+                                                                                                                                                                                 Current top
+                                                                                                                                                                                  of stack
+                                                                                                                                                                                                                    Stack
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                       Figure 7.1 Addressing Requirements for a Process
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                                                Relative address
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                                                                                   Process Control Block
+                                                                                                                                                                 Base Register
+
+
+
+                                                                                                                                                                                                  Adder                                 Program
+
+                                                                                                                                                                                                      Absolute
+                                                                                                                                                                                                      address
+
+                                                                                                                                                                Bounds Register                Comparator
+
+
+
+                                                                                                                                                                                                                                          Data
+                                                                                                                                                                                               Interrupt to
+                                                                                                                                                                                             operating system
+
+
+
+                                                                                                                                                                                                                                          Stack
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                                                                    Process image in
+                                                                                                                                                                                                                                     main memory
+
+
+
+
+                                                                                                                                                                       Figure 7.8 Hardware Support for Relocation
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                                                             CPU:
+                                                                                                                                                                                                                               pc = 0
+                                                                                                                                                                                  Relative address                             IR = LDI R0, 4
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                                                     Process Control Block   // FATORIAL linha coment
+                                                                                                                                   Base Register
+                                                                                                                                                                                                                             0 LDI R0, 4 // 0 r0 é valor a calcular fatorial
+                                                                                                                                                                                                                             1 LDI R1, 1 // 1 r1 é 1 para multiplicar (por r0)
+                                                                                                                                                                                                                             2 LDI R6, 1 // 2 r6 é 1 para ser o decremento
+                                                                                                                                                                    Adder                                 Program            3 LDI R7, 8 // 3 r7 tem posicao de stop do programa = 8
+                                                                                                                                                                                                                             4 JMPIE R7, R0 // 4     se r0=0 pula para r7(=8)
+                                                                                                                                                                        Absolute                                             5 MULT R1, R0 // 5      r1 = r1 * r0
+                                                                                                                                                                        address                                              6 SUB R0, R6 // 6       decrementa r0 1
+                                                                                                                                                                                                                             7 JMP 4          // 7   vai p posicao 4
+                                                                                                                                  Bounds Register                Comparator                                                  8 STD R1, 10     // 8   coloca valor de r1 na posição 10
+                                                                                                                                                                                                                             9 STOP           // 9  STOP
+                                                                                                                                                                                                                             10 DAT.     // 10 ao final o valor do fatorial estará em 10
+
+                                                                                                                                                                                                            Data
+                                                                                                                                                                 Interrupt to
+                                                                                                                                                               operating system
+
+
+
+                                                                                                                                                                                                            Stack
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                                      Process image in
+                                                                                                                                                                                                       main memory
+
+
+
+
+                                                                                                                                         Figure 7.8 Hardware Support for Relocation
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+                                                                                                                                                 Mecanismos em
+                                                                                                                                             sistemas com partições
+                                                                                                                                             • o mesmo esquema exemplificado para partições fixas
+                                                                                                                                               funciona também para
+                                                                                                                                                – partições variáveis
+                                                                                                                                                – buddy
+
+
+                                                                                                                                             • basta usar a base e o limite da partição de
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                               memória do programa em execução
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                  GM vs GP
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                     • Um Gerente de Memória oferece funções para alocar e
+                                                                                                                                       desalocar memória.
+                                                                                                                                     • Aloca na criação do processo. Desaloca na morte do processo.
+                                                                                                                                     • (eventualmente pode alocar durante.
+                                                                                                                                           ex.: chamada de sistema malloc() )
+                                                                                                                                     • O Gerente de Processo cuida do ciclo de vida de processos, e
+                                                                                                                                       invoca o GM para alocar e desalocar memória.
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                 Perguntas
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                     • como você implementaria um Gerente de Memória
+                                                                                                                                       para o seu projeto de Sistema Operacional ?
+                                                                                                                                             – qual seria a interface de funções do Gerente de Memória?
+                                                                                                                                             – esta interface pode ser genérica para qualquer tipo de
+                                                                                                                                               estratégia de particionamento (fixo, variável, buddy) ?
+                                                                                                                                             – quais seriam as estruturas de dados do Gerente de Memória?
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                 Paginação
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                             • Particionar memória em partes iguais de tamanho fixo que
+                                                                                                                                               são relativamente pequenas
+                                                                                                                                             • O processo também é dividido em pequenos pedaços de
+                                                                                                                                               tamanho fixo do mesmo tamanho
+
+                                                                                                                                                                             Pages                                           Frames
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                • chunks of a                                     • available
+                                                                                                                                                                  process                                           chunks of
+                                                                                                                                                                                                                    memory
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                    Frame       Main memory                    Main memory               Main memory
+                                                                                                                                                                    number
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                           0                              0          A.0            0          A.0
+                                                                                                                                                                           1                              1          A.1            1          A.1
+                                                                                                                                                                           2                              2          A.2            2          A.2
+                                                                                                                                                                           3                              3          A.3            3          A.3
+                                                                                                                                                                           4                              4                         4          B.0
+                                                                                                                                                                           5                              5                         5          B.1
+                                                                                                                                                                           6                              6                         6          B.2
+                                                                                                                                                                           7                              7                         7
+                                                                                                                                                                           8                              8                         8
+                                                                                                                                                                           9                              9                         9
+                                                                                                                                                                          10                             10                        10
+                                                                                                                                                                          11                             11                        11
+                                                                                                                                                                          12                             12                        12
+                                                                                                                                                                          13                             13                        13
+                                                                                                                                                                          14                             14                        14
+
+                                                                                                                                                                          (a) Fifteen Available Frames        (b) Load Process A        (c) Load Process B
+
+
+
+                                                                                                                                                                                Main memory                    Main memory               Main memory
+                                                                                                                                                                           0          A.0                 0          A.0            0          A.0
+                                                                                                                                                                           1          A.1                 1          A.1            1          A.1
+                                                                                                                                                                           2          A.2                 2          A.2            2          A.2
+                                                                                                                                                                           3          A.3                 3          A.3            3          A.3
+                                                                                                                                                                           4          B.0                 4                         4          D.0
+                                                                                                                                                                           5          B.1                 5                         5          D.1
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                           6          B.2                 6                         6          D.2
+                                                                                                                                                                           7          C.0                 7          C.0            7          C.0
+                                                                                                                                                                           8          C.1                 8          C.1            8          C.1
+                                                                                                                                                                           9          C.2                 9          C.2            9          C.2
+                                                                                                                                                                          10          C.3                10          C.3           10          C.3
+                                                                                                                                                                          11                             11                        11          D.3
+                                                                                                                                                                          12                             12                        12          D.4
+                                                                                                                                                                          13                             13                        13
+                                                                                                                                                                          14                             14                        14
+
+                                                                                                                                                                               (d) Load Process C              (e) Swap out B           (f) Load Process D
+
+
+                                                                                                                                                                                Figure 7.9 Assignment of Process Pages to Free Frames
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                         Tabela de Páginas
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                • Mantido pelo sistema operacional para cada processo
+                                                                                                                                                • Contém o local do quadro (frame) para cada página no processo
+                                                                                                                                                • Usado pelo processador para produzir um endereço físico
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                     0    0                         0 —                           0    7                         0    4                             13
+                                                                                                                                     1    1                         1 —                           1    8                         1    5                             14
+                                                                                                                                     2    2                         2 —                           2    9                         2    6                         Free frame
+                                                                                                                                     3    3                          Process B                    3 10                           3 11                               list
+                                                                                                                                      Process A                      page table                    Process C                     4 12
+                                                                                                                                      page table                                                   page table                     Process D
+                                                                                                                                                                                                                                  page table
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                           Figure 7.10 Data Structures for the Example of Figure 7.9 at Time Epoch (f)
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                                  Logical address =                            Logical address =
+                                                                                                                                                                                                Page# = 1, Offset = 478                    Segment# = 1, Offset = 752
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                     Relative address = 1502
+                                                                                                                                                     0000010111011110                           0000010111011110                               0001001011110000
+
+
+
+
+                                                                                                                                                                                                                                      Segment 0
+                                                                                                                                                                                                                                      750 bytes
+                                                                                                                                                                                             Page 0
+                                                                                                                                            User process
+                                                                                                                                            (2700 bytes)
+
+
+
+
+                                                                                                                                                                                                                                                                  752
+                                                                                                                                                                                                                         478
+                                                                                                                                                                                             Page 1
+
+
+
+
+                                                                                                                                                                                                                                      1950 bytes
+                                                                                                                                                                                                                                      Segment 1
+                                                                                                                                                                                             Page 2
+
+
+
+
+                                                                                                                                                                                                                     fragmentation
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                                                        Internal
+                                                                                                                                                           (a) Partitioning                                                                        (c) Segmentation
+
+                                                                                                                                                                                                         (b) Paging
+                                                                                                                                                                                                      (page size = 1K)
+
+
+
+                                                                                                                                                                                  Figure 7.11 Logical Addresses
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                        Tradução de Endereço - Paginação          16-bit logical address
+                                                                                                                                                                        6-bit page #            10-bit offset
+
+                                                                                                                                                                      0000010111011110
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                               16-bit logical address
+                                                                                                                                               6-bit page #                      10-bit 01offset
+                                                                                                                                                                                           000101
+                                                                                                                                                                                           000110
+                                                                                                                                                                                            2 011001
+                                                                                                                                                                                                Process
+                                                                                                                                           0 0 0 0 0 1 0 1 1 1 0page1table1 1 1 0
+                                                                                                                                                                                                                0001100111011110
+                                                                                                                                                                                                                         16-bit physical address
+                                                                                                                                                                                                          (a) Paging
+
+
+                                                                                                                                                                                  16-bit logical address
+                                                                                                                                                                              0 000101
+                                                                                                                                                                   4-bit segment #    12-bit offset
+                                                                                                                                                                              1 000110
+                                                                                                                                                                      0001    2 0011001
+                                                                                                                                                                                   01011110000
+                                                                                                                                                                                Process
+                                                                                                                                                                               page table
+                                                                                                                                                                                       Length             Base
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                               0 001011101110 0000010000000000
+                                                                                                                                                                               1 011110011110 0010000000100000                     +
+                                                                                                                                                                                                          0001100111011110
+                                                                                                                                                                                       Process segment table
+
+
+
+                                                                                                                                                                                                                      16-bit
+                                                                                                                                                                                                                0010001 1 0 0 physical
+                                                                                                                                                                                                                              0 1 0 0 0 address
+                                                                                                                                                                                                                                        0
+                                                                                                                                                                                                   (a) Paging            16-bit physical address
+                                                                                                                                                                                                      (b) Segmentation
+
+
+                                                                                                                                                                       Figure 7.12
+                                                                                                                                                               16-bit logical      Examples of Logical-to-Physical Address Translation
+                                                                                                                                                                                address
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                      4-bit segment #                        12-bit offset
+                                                                                                                                                                                 Paginação
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                        • Resumindo:
+                                                                                                                                                – com paginação simples, a memória principal é dividida em
+                                                                                                                                                  vários quadros de tamanho igual.
+                                                                                                                                                – cada processo é dividido em páginas de tamanho de quadro.
+                                                                                                                                                – Processos menores requem menos páginas; processos
+                                                                                                                                                  maiores requerem mais.
+                                                                                                                                                – Quando um processo é trazido, todas suas páginas são
+                                                                                                                                                  carregadas em quadros disponíveis e uma tabela de
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                  páginas é configurada.
+                                                                                                                                                – Essa abordagem resolve muitos dos problemas inerentes
+                                                                                                                                                  ao particionamento.
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+                                                                                                                                                                     Paginação - endereçamento
+
+                                                                                                                                           Virtual Address                                              Physical Address
+                                                                                                                                            Page #       Offset                                                Frame # Offset
+
+
+
+                                                                                                                                                                                Register
+                                                                                                                                                n bits                        Page Table Ptr
+
+
+
+                                                                                                                                                                                                   Page Table
+                                                                                                                                                                                                                       m bits
+                                                                                                                                                                                                                                                 Offset
+                                                                                                                                                                                                                                                                        Page
+
+
+                                                                                                                                                                                           Page#
+                                                                                                                                                                                                                                                                       Frame
+                                                                                                                                                                                   +
+                                                                                                                                                                                                       Frame #
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                             Program                                      Paging Mechanism                                         Main Memory
+
+
+
+                                                                                                                                                                  Figure 8.2 Address Translation in a Paging System
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                                                                                                                                 6 -> 1, 2
+                                                                                                                                                                  Quadro/Frame                                                             Página
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                             0
+                                                                                                                                                                                                                                  0       sto 6 ...               0
+                                                                                                                                                       0     1
+                                                                                                                                                                                                                                  1
+                                                                                                                                                                                                                                  2
+                                                                                                                                                             2
+                                                                                                                                                                                                                                  3
+                                                                                                                                                             3
+                                                                                                                                                                                                                                  4
+                                                                                                                                                             4
+                                                                                                                                                                                                                                  5
+                                                                                                                                                       1
+                                                                                                                                                             5
+                                                                                                                                                             6                                                                            XXXX                    1
+                                                                                                                                                             7
+                                                                                                                                                             8
+                                                                                                                                                                                                                                94
+                                                                                                                                                       2
+                                                                                                                                                                                                                                                                  23
+                                                                                                                                                       ...
+
+                                                                                                                                                           43
+                                                                                                                                                        11 44                                                0 10
+                                                                                                                                                                  XXXX                                       1 11
+                                                                                                                                                                                                                                              f 11: 11 x tamFrame
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                                                                             2 12
+                                                                                                                                                                                                             3 35
+                                                                                                                                                                                                             ... ...                                   + offset
+                                                                                                                                                                                                             23 190
+                                                                                                                                                           1023
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+                                                                                                                                                                    Paginação - endereçamento
+
+
+
+                                                                                                                                                     0 000000 0000
+                                                                                                                                                   15 000000 1111
+                                                                                                                                                   16. 000001 0000
+                                                                                                                                                   31 000001 1111
+                                                                                                                                                   32. 000010 0000
+                                                                                                                                                   47. 000010 1111
+                                                                                                                                                   48. 000011 0000
+                                                                                                                                                   63. 000011 1111
+                                                                                                                                                   ...
+                                                                                                                                                   0992. 111110 0000
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                   1007. 111110 1111
+                                                                                                                                                   1008 111111 0000
+                                                                                                                                                   1023. 111111 1111
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+                                                                                                                                                                                         Exercícios
+                                                                                                                                     •     Considere um esquema de partições fixas com partições de mesmo tamanho de
+                                                                                                                                           2^16 bytes e memória total de 2^24 bytes. Para cada processo em memória o
+                                                                                                                                           Sistema Operacional mantém uma referência a uma partição. Quantos bits são
+                                                                                                                                           necessários para esta referência ?
+
+                                                                                                                                     •     Um bloco de 1MByte é gerenciado com o sistema Buddy. Mostre em uma figura
+                                                                                                                                           (arvore) o resultado da seguinte sequência de operações: a) request 70; b)
+                                                                                                                                           request 35; c) request 80; retorna alocação de (a); d) request 60; retorna (b).
+
+                                                                                                                                     •     Considere um sistema com paginação simples com os seguintes parametros:
+                                                                                                                                           2^32 bytes de memória; tamanho de pagina de 2^10 bytes; 2^16 páginas de
+                                                                                                                                           espaço de endereço lógico:
+                                                                                                                                            – quantos bits tem um endereço lógico ?
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                            – quantos bytes tem um frame ?
+                                                                                                                                            – quantos bits do endereço físico representam o frame ?
+                                                                                                                                            – quantas entradas tem a talela de paginas de um processo?
+                                                                                                                                            – quantos bits tem cada entrada da tabela de paginas ?
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                                                           Noções Iniciais
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                       Requisitos de Gerência de Memória
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                    • Gerência de memória tem os seguintes requisitos:
+                                                                                                                                                  • Relocação
+                                                                                                                                                  • Proteção
+                                                                                                                                                  • Compartilhamento
+
+                                                                                                                                                  • Organização Lógica
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                                  • Organização Física
+
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+                                                                                                                                                     Compartilhamento
+              - Copyright – direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+
+
+
+
+                                                                                                                                        • Vantajoso permitir que cada processo tenha acesso à
+                                                                                                                                          mesma cópia do programa em vez de ter sua própria
+                                                                                                                                          cópia separada
+                                                                                                                                        • O gerenciamento de memória deve permitir o acesso
+                                                                                                                                          controlado a áreas compartilhadas de memória sem
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+
+
+
+                                                                                                                                          comprometer a proteção
+
+
+
+                                                                                                                                 Usando material de: Operating Systems: Internals and Design Principles. William Stallings; Operating System Concepts –Silberschatz, Galvin and Gagnne
+

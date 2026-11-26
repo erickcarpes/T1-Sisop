@@ -1,0 +1,180 @@
+Sistemas Operacionais - Atividade prática
+Comportamentos surpreendentes da gerência de memória
+Prof. Filipo Novo Mór • Sistemas Operacionais • Grupos de 3 a 5 estudantes
+
+1. Objetivo e organização
+Investigar um comportamento relacionado à memória, explicar suas causas e consequências e demonstrá-
+lo por meio de um exemplo concreto. Discutir estratégias para evitá-lo, reduzir seus impactos ou
+administrá-lo adequadamente.
+Cada grupo trabalhará com um tema definido pelo professor. Se houver mais de seis grupos, os temas
+poderão ser repetidos, com exemplos próprios. Prazo e ordem das apresentações serão definidos em aula.
+ Tema                                                             Questão central
+ 1. Anomalia de Belady                                            Como mais quadros podem gerar mais faltas de página?
+ 2. Thrashing                                                     Como o sistema pode trabalhar intensamente e concluir
+                                                                  poucas tarefas?
+ 3. Fragmentação externa                                          Como uma alocação pode falhar mesmo com espaço
+                                                                  livre suficiente no total?
+ 4. Overcommit de memória                                         Por que uma alocação aceita pode resultar em falta de
+                                                                  memória depois?
+ 5. Faltas de página sem acesso ao disco                          Como uma falta pode ser resolvida sem ler o
+                                                                  armazenamento?
+ 6. Falso compartilhamento (false sharing)                        Como threads que alteram variáveis distintas podem
+                                                                  interferir no desempenho?
+
+
+2. Questões que o grupo deverá responder
+1. O que é o comportamento? Definam-no e expliquem os conceitos necessários.
+2. O que o provoca? Identifiquem as condições e a sequência de eventos que levam ao resultado.
+3. Por que parece surpreendente? Comparem a expectativa inicial com o resultado observado.
+4. Quais são suas consequências para desempenho, memória, execução ou estabilidade?
+5. Ele é um problema, uma escolha de projeto ou um mecanismo normal? Justifiquem.
+6. Como evitá-lo, mitigá-lo ou administrá-lo? Analisem pelo menos duas estratégias ou decisões
+   pertinentes, com benefícios e limitações.
+7. Como explicá-lo por uma analogia? Usem um guarda-roupas ou outra situação cotidiana; indiquem as
+   correspondências e os limites da analogia.
+
+
+
+
+                                           Prof. Filipo Novo Mór - filipomor.com - 2026
+                                                             Página 1
+3. Demonstração prática
+Construam uma demonstração que permita acompanhar o comportamento e compreender suas causas.
+Podem utilizar simulação manual, cartões, desenhos, planilha ou pequeno programa. O uso de código é
+opcional.
+•   Apresentem a situação inicial e as regras adotadas.
+•   Registrem uma sequência de operações ou acontecimentos.
+•   Expliquem o resultado observado.
+•   Comparem com uma situação modificada que esclareça o fenômeno ou uma estratégia de tratamento.
+Se houver medições de desempenho, informem as condições do experimento. Valores ilustrativos deverão
+ser identificados como simulação.
+
+Demonstração mínima por tema
+1. Anomalia de Belady
+Apliquem FIFO à mesma sequência de referências, com memória inicialmente vazia, para duas quantidades
+de quadros. Registrem cada acerto ou falta, as substituições e os totais. O exemplo deverá efetivamente
+apresentar a anomalia.
+
+2. Thrashing
+Mostrem processos competindo por uma memória insuficiente para manter suas páginas frequentemente
+utilizadas. Comparem com menor concorrência ou maior disponibilidade de quadros. Expliquem a relação
+entre conjunto de trabalho, faltas e progresso dos processos.
+
+3. Fragmentação externa
+Representem blocos ocupados e livres. Mostrem uma solicitação que exige espaço contíguo e não pode ser
+atendida, embora a soma dos espaços livres seja suficiente. Comparem com uma organização que permita
+atendê-la e distingam fragmentação externa de interna.
+
+4. Overcommit de memória
+Distingam espaço virtual, memória comprometida e memória física efetivamente utilizada. Mostrem o que
+pode acontecer quando vários programas passam a utilizar a memória solicitada. Explicitem as hipóteses
+sobre RAM, swap e política de alocação.
+
+5. Faltas de página sem acesso ao disco
+Demonstrem um caso resolvido sem leitura do armazenamento e outro que exige essa leitura. Expliquem
+por que uma falta de página não significa necessariamente erro e por que nem toda falta deve ser evitada.
+
+6. Falso compartilhamento
+Representem duas threads alterando variáveis diferentes na mesma linha de cache. Mostrem a
+interferência da coerência entre caches e comparem com variáveis em linhas distintas. Explicitem as
+hipóteses sobre núcleos e tamanho da linha de cache.
+
+
+
+
+                                     Prof. Filipo Novo Mór - filipomor.com - 2026
+                                                       Página 2
+4. Apresentação e entrega
+Apresentação de 8 a 10 minutos por grupo, seguida de até 3 minutos para perguntas. Todos os integrantes
+deverão participar da preparação e estar aptos a explicar o trabalho.
+A apresentação deverá conter:
+•      Definição, causas e consequências do comportamento.
+•      Demonstração prática e comparação entre as situações.
+•      Analogia utilizada e seus limites.
+•      Estratégias de tratamento, com benefícios e limitações.
+•      Referências consultadas.
+Entreguem também uma síntese de 2 a 3 páginas com a explicação do tema, o registro da demonstração, a
+análise das estratégias e as referências. Arquivos complementares utilizados na demonstração deverão
+acompanhar a entrega.
+
+5. Pesquisa e referências
+Utilizem pelo menos duas fontes confiáveis, incluindo ao menos um livro de Sistemas Operacionais, artigo
+científico ou documentação oficial. As sugestões da próxima página são gratuitas e acessíveis pela web;
+consultem as fontes pertinentes ao tema do grupo.
+Identifiquem as fontes de textos e figuras de terceiros. Nas referências, incluam autor ou instituição, título,
+endereço eletrônico e data de acesso. Expliquem com suas próprias palavras e relacionem as fontes à
+demonstração.
+Caso utilizem inteligência artificial, informem sua finalidade e verifiquem as explicações e os resultados
+com as fontes consultadas. Uma resposta de IA não substitui as referências técnicas.
+
+6. Critérios de avaliação
+    Critério                                                        Peso
+    Correção conceitual e explicação das causas                     30%
+    Clareza e consistência da demonstração                          25%
+    Análise das estratégias e de suas limitações                    20%
+    Qualidade da analogia e da comunicação                          15%
+    Qualidade da síntese e das referências                          10%
+
+
+7. Atenção conceitual
+Nem todos os temas são anomalias no sentido técnico. Alguns são problemas de desempenho; outros são
+mecanismos normais ou escolhas de projeto. O grupo deverá fazer essa distinção.
+O falso compartilhamento envolve principalmente caches e paralelismo. Expliquem sua relação com a
+hierarquia de memória. Na fragmentação externa, indiquem qual tipo de continuidade a alocação exige:
+virtual ou física.
+
+
+
+
+                                             Prof. Filipo Novo Mór - filipomor.com - 2026
+                                                               Página 3
+8. Fontes confiáveis disponíveis na web
+As fontes abaixo estão em inglês. É possível utilizar tradução automática para apoiar a leitura, conferindo
+os termos técnicos no texto original. Os links são clicáveis. Acesso verificado em 6 de outubro de 2026.
+
+Belady e thrashing
+ARPACI-DUSSEAU, Remzi H.; ARPACI-DUSSEAU, Andrea C. Operating Systems: Three Easy Pieces (OSTEP),
+cap. 22: Beyond Physical Memory: Policies. Livro gratuito dos autores, University of Wisconsin–Madison.
+Consultem FIFO, Belady’s Anomaly, políticas de substituição e thrashing.
+https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf
+
+Thrashing e conjunto de trabalho
+DENNING, Peter J. Working Set Publications. Página do pesquisador com acesso a seus trabalhos sobre
+conjuntos de trabalho e thrashing, incluindo Thrashing: Its Causes and Prevention (1968).
+https://denninginstitute.com/pjd/PUBS/Workingsets.html
+
+Fragmentação externa
+ARPACI-DUSSEAU, Remzi H.; ARPACI-DUSSEAU, Andrea C. OSTEP, cap. 17: Free-Space Management.
+Consultem fragmentação, divisão e união de blocos e estratégias de alocação.
+https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf
+
+Overcommit — políticas e contabilização
+THE LINUX KERNEL. Overcommit Accounting. Documentação oficial sobre modos de overcommit, limites de
+comprometimento e contabilização.
+https://docs.kernel.org/mm/overcommit-accounting.html
+
+Overcommit — complemento sobre OOM
+THE LINUX KERNEL. Documentation for /proc/sys/vm/. Consultem as entradas overcommit_memory,
+overcommit_ratio e oom_kill_allocating_task.
+https://docs.kernel.org/admin-guide/sysctl/vm.html
+
+Faltas de página sem acesso ao disco
+MICROSOFT. Working Set — Win32 apps. Documentação oficial que distingue hard e soft page faults e
+descreve faltas resolvidas sem acessar o armazenamento.
+https://learn.microsoft.com/en-us/windows/win32/memory/working-set
+
+Falso compartilhamento
+THE LINUX KERNEL. False Sharing. Documentação oficial com condições de ocorrência, exemplos,
+identificação e formas de reduzir o falso compartilhamento.
+https://docs.kernel.org/kernel-hacking/false-sharing.html
+
+Observação: a definição operacional de working set no Windows corresponde às páginas atualmente
+residentes do processo; o modelo de Denning considera referências em uma janela de execução.
+Identifiquem o sentido adotado no trabalho.
+
+
+
+
+                                             Prof. Filipo Novo Mór - filipomor.com - 2026
+                                                               Página 4
+

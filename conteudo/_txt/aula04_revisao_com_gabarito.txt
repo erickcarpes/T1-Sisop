@@ -1,0 +1,305 @@
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+          Lista de Exercícios: Processos e Estruturas de Controle
+
+1. Qual é a principal diferença conceitual entre um programa e um processo?
+
+A) Um programa é uma entidade ativa, enquanto um processo é uma entidade estática. \
+
+B) Um programa é um conjunto de instruções em disco, e o processo é a abstração da sua
+execução pelo S.O..
+
+C) Processos são tarefas de hardware, enquanto programas são tarefas exclusivamente de
+software.
+
+D) Não há diferença; os termos são sinônimos perfeitos no contexto de Sistemas Operacionais.
+
+E) O programa possui um estado corrente (Running, Blocked), enquanto o processo não possui
+estados.
+
+
+
+2. O Bloco de Controle de Processo (BCP) é fundamental para que o S.O. possa:
+
+A) Aumentar a velocidade física do processador.
+
+B) Armazenar apenas o código-fonte do programa que está sendo executado.
+
+C) Controlar a execução do processo através de uma coleção de atributos e dados de contexto.
+
+D) Eliminar a necessidade de memória principal no sistema.
+
+E) Impedir que o usuário finalize seus próprios processos.
+
+
+
+3. Quais informações compõem o "Contexto de Execução" salvo no BCP durante uma
+interrupção?
+
+A) Apenas o nome do usuário e o ID do processo.
+
+B) Conteúdo dos registradores, como Program Counter (PC) e Stack Pointer (SP).
+
+C) O código-fonte completo do programa em linguagem C.
+
+D) Apenas o histórico de arquivos deletados pelo usuário.
+
+E) A lista de todos os sites acessados pelo processo.
+
+
+
+4. No modelo de 5 estados, quando um processo está no estado "Blocked", ele está:
+
+A) Executando instruções na CPU em modo supervisor.
+
+B) Aguardando a decisão do escalonador para entrar na CPU.
+
+Página 1 de 5
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+C) Esperando pela ocorrência de um evento, como o término de uma operação de I/O.
+
+D) Sendo criado pelo sistema operacional através do comando fork().
+
+E) Finalizado e aguardando a remoção de suas tabelas da memória.
+
+
+
+5. A transição de estado "Running → Ready" ocorre geralmente devido a:
+
+A) Uma solicitação voluntária de leitura de arquivo (I/O).
+
+B) O término normal da execução do programa.
+
+C) A expiração da fatia de tempo (time-out) ou preempção.
+
+D) Um erro fatal de divisão por zero.
+
+E) A criação de um processo filho pelo processo pai.
+
+
+
+6. O escalonador de curto prazo (Short-term scheduler) é responsável por:
+
+A) Decidir qual processo deve ser movido do disco para a memória principal.
+
+B) Selecionar qual processo da fila de prontos (Ready) será o próximo a executar na CPU.
+
+C) Controlar o grau de multiprogramação do sistema, adicionando novos processos.
+
+D) Realizar o backup dos arquivos do usuário em dispositivos externos.
+
+E) Traduzir o código do processo de assembly para linguagem de máquina.
+
+
+
+7. O conceito de "Overhead" na troca de contexto refere-se ao:
+
+A) Tempo útil em que a CPU processa os dados do usuário.
+
+B) Espaço extra em disco necessário para instalar o sistema operacional.
+
+C) Tempo gasto pelo S.O. em tarefas de gerência que não executam instruções do usuário.
+
+D) Aumento de performance obtido ao usar múltiplos processadores.
+
+E) Limite máximo de memória que um processo pode endereçar.
+
+
+
+8. O que caracteriza um processo do tipo "I/O Bound"?
+
+A) Ele utiliza a CPU intensivamente por longos períodos sem parar.
+
+B) Ele realiza poucas operações de entrada e saída.
+
+C) Ele passa a maior parte do tempo no estado "Running".
+
+Página 2 de 5
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+D) Ele realiza muitas operações de E/S e devolve o controle da CPU frequentemente.
+
+E) Ele nunca entra no estado "Blocked".
+
+
+
+9. A técnica de "Swapping" é utilizada pelo escalonador de médio prazo para:
+
+A) Aumentar a velocidade de rotação do disco rígido.
+
+B) Trocar o proprietário de um arquivo no sistema.
+
+C) Mover processos entre a memória principal e a memória secundária (disco) para gerenciar o
+espaço.
+
+D) Substituir instruções inválidas por instruções válidas em tempo real.
+
+E) Alternar entre os modos de operação "usuário" e "supervisor" da CPU.
+
+
+
+10. Qual é a função do registrador "Program Counter" (PC) no contexto de processos?
+
+A) Contar quantos processos existem no sistema atualmente.
+
+B) Armazenar o endereço da próxima instrução que o processo deve executar.
+
+C) Definir a prioridade máxima que um processo pode atingir.
+
+D) Contar o tempo total de CPU utilizado pelo processo (accounting).
+
+E) Armazenar a senha criptografada do usuário.
+
+
+
+11. Um processo no estado "Ready/Suspend" (Pronto/Suspenso) é aquele que:
+
+A) Está na memória principal aguardando um evento externo.
+
+B) Está na memória secundária, mas pronto para executar assim que for carregado na
+memória principal.
+
+C) Acabou de ser criado e ainda não recebeu nenhum recurso.
+
+D) Cometeu uma violação de acesso e será finalizado.
+
+E) Está utilizando 100% da capacidade da CPU no momento.
+
+
+
+12. A chamada de sistema fork() tem como objetivo:
+
+A) Finalizar imediatamente o processo corrente.
+
+B) Abrir um arquivo para leitura e escrita.
+
+
+Página 3 de 5
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                              Sistemas Operacionais – 2026/I
+                           Prof. Filipo Mór – www.filipomor.com
+
+
+C) Criar um novo processo (filho) que é uma cópia do processo criador (pai).
+
+D) Mudar a prioridade de um processo em execução.
+
+E) Enviar um sinal de interrupção para o hardware.
+
+
+
+13. As tabelas de memória (Memory Tables) mantidas pelo S.O. servem para:
+
+A) Registrar quais processos estão aguardando dispositivos de som.
+
+B) Controlar a alocação de memória principal e virtual, incluindo proteção de segmentos.
+
+C) Armazenar as mensagens enviadas entre dois processos diferentes.
+
+D) Listar os nomes de todos os usuários cadastrados no computador.
+
+E) Manter uma cópia de backup de todos os drivers de vídeo.
+
+
+
+14. Quando ocorre um "Event Wait" no modelo de 5 estados, o processo transita de:
+
+A) New para Ready.
+
+B) Ready para Running.
+
+C) Running para Blocked.
+
+D) Blocked para Ready.
+
+E) Running para Exit.
+
+
+
+15. O identificador PID (Process Identifier) é usado pelo S.O. para:
+
+A) Medir a temperatura do processador.
+
+B) Identificar de forma única cada processo dentro do sistema.
+
+C) Determinar o protocolo de rede usado pelo processo.
+
+D) Substituir o uso de memória RAM por memória cache.
+
+E) Criptografar os arquivos de texto do usuário.
+
+
+
+
+Página 4 de 5
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+Gabarito Comentado
+
+     1. B – Correta: O programa é estático (arquivo), o processo é dinâmico (instância em
+        execução). As outras invertem os conceitos ou os negam.
+
+     2. C – Correta: O BCP é a estrutura de dados que contém todos os atributos para o
+        controle do processo pelo S.O.
+
+     3. B – Correta: O contexto inclui o estado dos registradores internos da CPU para que a
+        execução possa ser retomada.
+
+     4. C – Correta: Blocked indica que o processo não pode prosseguir até que um evento
+        (como I/O) ocorra.
+
+     5. C – Correta: É uma interrupção por fatia de tempo excedida, forçando o processo a
+        voltar para a fila de espera.
+
+     6. B – Correta: É o escalonador da CPU (Dispatcher), que trabalha na ordem de
+        milissegundos para selecionar o próximo processo.
+
+     7. C – Correta: Overhead é o "custo operacional"; tempo gasto pelo S.O. que não é
+        computado como progresso do programa do usuário.
+
+     8. D – Correta: Processos I/O bound dependem de entradas/saídas e frequentemente
+        liberam a CPU enquanto esperam.
+
+     9. C – Correta: Swapping visa liberar memória principal movendo processos inativos para
+        o disco.
+
+     10. B – Correta: O PC aponta para a próxima instrução; sem ele, a CPU não saberia onde
+         retomar a execução.
+
+     11. B – Correta: Suspend significa que está no disco; Ready significa que está pronto para
+         rodar.
+
+     12. C – Correta: O fork() duplica o processo atual, criando uma hierarquia pai/filho.
+
+     13. B – Correta: Tabelas de memória são vitais para o S.O. saber quais partes da RAM
+         estão ocupadas e por quem.
+
+     14. C – Correta: Se o processo "espera por evento", ele sai da execução (Running) e fica
+         bloqueado (Blocked).
+
+     15. B – Correta: O PID é o RG do processo; sem ele, o S.O. não conseguiria distinguir
+         múltiplas instâncias do mesmo programa.
+
+
+
+
+Página 5 de 5
+

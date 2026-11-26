@@ -1,0 +1,908 @@
+SISTEMAS OPERACIONAIS · ESCOLA POLITÉCNICA · PUCRS
+
+
+
+GESTÃO DE
+ENTRADA E SAÍDA
+Capítulo 13 — I/O Systems
+Silberschatz, Galvin & Gagne, Operating System Concepts, 9ª ed.
+
+
+Prof. Filipo Novo Mór
+filipomor.com
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                      1
+ROTEIRO · 1H30
+
+
+O QUE VAMOS VER HOJE
+
+   1           seção 13.2
+                                               0:05
+                                                      2      seção 13.2.1–13.2.3
+                                                                                           0:14
+                                                                                                  3      seção 13.3
+                                                                                                                                          0:25
+
+
+   Hardware: barramentos, portas e                    Polling, interrupções e DMA                 Dispositivos de bloco, de caractere e
+   controladoras                                                                                  ioctl()
+
+
+
+
+   4           seção 13.3.2–13.3.5
+                                               0:34
+                                                      5      seção 13.4.1–13.4.4
+                                                                                           0:44
+                                                                                                  6      seção 13.4.5–13.4.8
+                                                                                                                                          0:56
+
+
+   E/S bloqueante, não bloqueante e rede              Escalonamento, buffering e caching          Erros, proteção e estruturas do kernel
+
+
+
+
+   7           seção 13.5
+                                               1:05
+                                                      8      seção 13.6
+                                                                                           1:15
+                                                                                                  9      seção 13.7
+                                                                                                                                          1:19
+
+
+   Do pedido de E/S ao hardware                       STREAMS                                     Desempenho
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                     2
+DINÂMICA DA AULA                                                                                                                 2 MIN
+
+
+COMO VAI FUNCIONAR
+
+           EXPLICAÇÃO                                         PROFESSOR EXECUTA                         TURMA EXECUTA
+
+   O conceito do livro, com figuras                      Um script curto no Mac, no projetor       O mesmo script no seu Ubuntu ou
+                                                                                                   Debian
+
+
+
+   TERMINAL
+                                                                                               PRÉ-REQUISITOS
+   $ git clone https://github.com/ProfessorFilipo/Aulas_SisOp.git
+   $ cd Aulas_SisOp/Gestao_IO                                                                  • Ubuntu/Debian: sudo apt install -y git
+                                                                                                 python3 build-essential
+   $ sh 00_verificar_ambiente.sh
+                                                                                               • macOS: xcode-select --install
+   Tudo pronto para a aula!
+                                                                                               • Já clonou? git pull dentro de Aulas_SisOp
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                 3
+13.1 · VISÃO GERAL
+
+
+POR QUE A E/S IMPORTA
+
+“Em muitos casos, o trabalho principal é                        PADRONIZAÇÃO                     VARIEDADE
+a E/S, e o processamento é meramente                       Interfaces de hardware e         Dispositivos cada vez mais
+incidental.”                                               software cada vez mais           diferentes entre si.
+                                                           padronizadas.
+
+Silberschatz et al., cap. 13 (tradução livre)
+
+
+
+Navegar na web ou editar um arquivo: o objetivo é ler ou
+inserir informação, não calcular uma resposta.             RESPOSTA DO SO
+
+                                                           Drivers de dispositivo: cada um esconde as diferenças do seu
+                                                           hardware e oferece ao kernel uma interface uniforme.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                              4
+13.2 · HARDWARE DE E/S
+
+
+BARRAMENTOS E CONTROLADORAS
+• Porta: ponto de conexão do dispositivo com o
+  computador.
+• Barramento: fios compartilhados + protocolo rígido
+  de mensagens.
+• Daisy chain: dispositivos ligados em cadeia,
+  funcionando como barramento.
+• Controladora: eletrônica que opera a porta, o
+  barramento ou o dispositivo. Pode ter processador,
+  microcódigo e memória.
+
+
+
+
+Hoje: PCI Express, NVMe, SATA, USB e Thunderbolt.
+
+                                                       Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley, 2013. Fig. 13.1
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                           5
+13.2 · HARDWARE DE E/S
+
+
+COMO A CPU FALA COM A CONTROLADORA
+
+   STATUS                                      CONTROL
+   estado: pronto, ocupado, erro               inicia comandos, muda o
+                                               modo
+
+   DATA-IN                                     DATA-OUT
+   a CPU lê a entrada                          a CPU escreve a saída
+
+
+
+
+   PORTAS                                      MAPEADA
+
+   • Instruções IN/OUT                         • Registradores vistos como
+   • Espaço de endereços                         memória
+     próprio                                   • Rápida para grandes
+                                                                             Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley, 2013. Fig. 13.2
+   • Só existe em x86                            volumes
+                                               • Ponteiro errado pode
+                                                 atingi-la
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                                                 6
+PRÁTICA 1 · 13.2                                                                           3 MIN
+
+
+VEJA O HARDWARE DA SUA MÁQUINA
+   TERMINAL
+                                                          O QUE OBSERVAR
+   $ python3 01_hardware.py
+   $ sudo python3 01_hardware.py # opcional no Linux      • Linux x86: dma1, pic1 e timer0 nos
+                                                            endereços da Fig. 13.2
+                                                          • Sem sudo: endereços zerados
+   O QUE O SCRIPT CONSULTA                                • Mac M1 Pro: sem portas, só E/S mapeada
+   # Linux
+   lspci               # dispositivos PCI
+   lsusb                # dispositivos USB
+   /proc/ioports              # portas de E/S
+                                                               PERGUNTA PARA A TURMA
+   /proc/iomem                 # E/S mapeada em memória
+   # macOS                                                Sua máquina tem E/S por portas? Quais
+   ioreg -p IOService -w0 # árvore de dispositivos        endereços coincidem com os do livro?
+   ioreg -l -w0            # IODeviceMemory
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                         7
+13.2.1 · POLLING
+
+
+POLLING: A ESPERA OCUPADA
+                                                                                          CUSTO DE UMA CONSULTA
+   1        HOST                               Lê o bit busy até ele ficar 0
+
+                                                                                          3 INSTR.
+   2        HOST                               Escreve o byte em data-out e marca write   ler o registrador, isolar o bit (AND) e desviar se não
+                                                                                          estiver pronto
+
+   3        HOST                               Liga o bit command-ready
+
+
+   4        CONTROLADORA                       Vê command-ready e liga busy               O PROBLEMA
+
+                                                                                          Se o dispositivo demora, a CPU gira em falso
+   5        CONTROLADORA                       Lê o comando e o byte; faz a E/S           enquanto há trabalho útil esperando. Solução:
+                                                                                          deixar o dispositivo avisar a CPU — a interrupção.
+
+
+   6        CONTROLADORA                       Limpa command-ready, error e busy
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                       8
+13.2.2 · INTERRUPÇÕES
+
+
+INTERRUPÇÕES
+• A CPU verifica a linha de requisição de interrupção após
+  cada instrução.
+• Detectado o sinal: salva o estado, desvia para o tratador
+  (handler), atende o dispositivo e restaura o estado.
+• Vocabulário: a controladora levanta, a CPU captura e
+  despacha, o handler limpa.
+• Um PC comum trata centenas de interrupções por
+  segundo; um servidor, centenas de milhares.
+
+
+
+
+                                                              Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley, 2013.
+                                                              Fig. 13.3
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                        9
+13.2.2 · INTERRUPÇÕES
+
+
+VETOR DE INTERRUPÇÕES
+
+   MASCARÁVEL                                  NÃO MASCARÁVEL
+
+   Pode ser desligada em trechos               Reservada a eventos graves,
+   críticos. Usada pelas                       como erros de memória.
+   controladoras.
+
+
+
+
+• Vetor + encadeamento: cada posição aponta para uma lista de handlers.
+• Prioridades: uma interrupção urgente pode interromper outra.
+• Também usado para exceções (page fault) e chamadas de sistema (trap).
+• Dois handlers: um urgente inicia o próximo pedido; outro, de baixa
+  prioridade, entrega os dados.
+
+
+
+                                                                             Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley, 2013. Fig. 13.4
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                                             10
+13.2.3 · DMA
+
+
+DMA: ACESSO DIRETO À MEMÓRIA
+• PIO: a CPU move os dados byte a byte e vigia os bits de
+  status.
+• DMA: a CPU monta um bloco de comando (origem,
+  destino, contagem) e volta a trabalhar.
+• Handshake: sinais DMA-request e DMA-acknowledge.
+• Roubo de ciclo: enquanto o DMA usa o barramento, a
+  CPU só acessa as caches.
+• Ao final, uma interrupção avisa a CPU.
+
+
+
+
+                                                            Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley, 2013. Fig. 13.5
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                                11
+PRÁTICA 2 · 13.2.1–13.2.2                                                                 3 MIN
+
+
+POLLING × INTERRUPÇÃO NA PRÁTICA
+   TERMINAL                                                 POLLING: CPU GASTA
+
+   $ python3 02_polling_vs_interrupcao.py
+                                                            2,9 s
+   TRECHO DE 02_POLLING_VS_INTERRUPCAO.PY
+
+   if modo == "polling":
+                                                            INTERRUPÇÃO: CPU GASTA
+      while True:                  # espera ocupada
+         consultas += 1
+         try:
+                                                            0,000 s
+            os.read(leitura, 1) # "está pronto?"
+            break
+         except BlockingIOError: # "ainda não..."
+                                                                  PERGUNTA PARA A TURMA
+            pass
+   else:                                                    Por que o número de consultas muda de
+      os.read(leitura, 1) # bloqueia: o kernel nos acorda   máquina para máquina?
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                        12
+13.3 · INTERFACE PARA APLICAÇÕES
+
+
+CAMADAS E DRIVERS
+• Abstração: poucos tipos gerais de dispositivo, cada um
+  com uma interface padrão.
+• Encapsulamento: as diferenças ficam dentro do driver.
+• Camadas: aplicação → chamadas de sistema →
+  subsistema de E/S → drivers → controladoras.
+• Resultado: novos dispositivos sem reescrever o SO.
+
+
+
+
+                                                           Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley, 2013. Fig. 13.6
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                               13
+13.3 · INTERFACE PARA APLICAÇÕES
+
+
+COMO OS DISPOSITIVOS VARIAM
+
+                                                                                                CONVENÇÕES DE ACESSO
+
+                                                                                                • E/S de bloco
+                                                                                                • E/S de caractere (fluxo)
+                                                                                                • Arquivos mapeados em memória
+                                                                                                • Sockets de rede
+                                                                                                • Relógios e temporizadores
+
+
+
+
+                                                                                                PORTA DOS FUNDOS
+
+                                                                                                ioctl(): qualquer comando do driver, sem criar nova
+                                                                                                chamada de sistema.
+Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley, 2013. Fig. 13.7
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                          14
+13.3.1 · BLOCO E CARACTERE
+
+
+QUATRO FORMAS DE ACESSO
+
+   BLOCO                                          CARACTERE
+
+   • Operações: read(), write(), seek()           • Operações: get() e put() de um caractere
+   • raw I/O: o disco como vetor de blocos        • Exemplos: teclado, mouse, modem, impressora
+   • direct I/O: sem buffer e sem locks do SO     • Bibliotecas oferecem leitura linha a linha
+
+
+
+
+   ARQUIVO MAPEADO                                IOCTL()
+
+   • mmap(): o arquivo vira um vetor na memória   • Argumento 1: descritor do dispositivo
+   • Transferências pelo mecanismo de paginação   • Argumento 2: número do comando do driver
+   • O SO usa para carregar executáveis           • Argumento 3: ponteiro para uma estrutura
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                      15
+PRÁTICA 3 · 13.3.1                                                                       3 MIN
+
+
+DISPOSITIVOS E IOCTL()
+   TERMINAL
+                                                         LINUX × MACOS
+   $ python3 03_dispositivos_ioctl.py # redimensione!
+                                                                         Linux         macOS
+
+   TRECHO DE 03_DISPOSITIVOS_IOCTL.PY
+                                                         /dev/null       <1, 3>        <3, 2>
+   st = os.stat(caminho)
+   stat.S_ISBLK(st.st_mode)               # bloco?       disco           nvme0n1       disk0
+   stat.S_ISCHR(st.st_mode)               # caractere?
+                                                         raw             —             rdisk0
+   os.major(st.st_rdev),              # driver
+   os.minor(st.st_rdev)               # dispositivo
+   fd = sys.stdout.fileno()
+   resp = fcntl.ioctl(fd, termios.TIOCGWINSZ, ARG)
+                                                               PERGUNTA PARA A TURMA
+   signal.signal(signal.SIGWINCH, ao_redimensionar)
+                                                         O major do /dev/null é igual no Mac e
+                                                         no Linux? Por quê?
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                     16
+13.3.4 · BLOQUEANTE, NÃO BLOQUEANTE, ASSÍNCRONA
+
+
+TRÊS MODOS DE FAZER E/S
+
+   BLOQUEANTE                                                      NÃO BLOQUEANTE                                                              ASSÍNCRONA
+
+   O processo vai para a fila de espera até                        Retorna na hora com o que houver:                                           Retorna na hora; a transferência
+   a E/S terminar. Padrão: é o mais simples                        tudo, parte ou nada. Ex.: interfaces                                        completa termina depois e o processo é
+   de programar.                                                   gráficas.                                                                   avisado (sinal ou callback).
+
+
+
+
+                                               Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley, 2013. Fig. 13.8
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                                                            17
+13.3.2 · 13.3.3 · 13.3.5
+
+
+REDE, RELÓGIOS E E/S VETORIZADA
+
+           SOCKETS                                       RELÓGIOS                              VETORIZADA
+
+   • Criar, conectar, escutar, enviar e            • Hora atual e tempo decorrido         • readv() e writev(): vários buffers
+     receber                                       • Temporizador programável:              numa chamada
+   • select(): quais sockets têm dados ou            preempção, flush de cache            • Menos trocas de contexto
+     espaço                                        • Relógios virtuais em fila ordenada   • Pode ser atômica
+   • Elimina o busy waiting na rede
+
+
+
+
+   TERMINAL
+
+   $ python3 extra_relogios_mmap_writev.py # para casa
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                     18
+PRÁTICA 4 · 13.3.2–13.3.4                                                                       3 MIN
+
+
+BLOQUEIO, EAGAIN E SELECT()
+   TERMINAL                                                     EAGAIN: LINUX × MACOS
+
+
+                                                                11 × 35
+   $ python3 04_bloqueio_select.py
+
+
+                                                                Use sempre o nome do erro, nunca o número.
+   TRECHO DE 04_BLOQUEIO_SELECT.PY
+
+   os.set_blocking(leitura, False)
+   try:
+      os.read(leitura, 100)
+   except BlockingIOError as e:                                       PERGUNTA PARA A TURMA
+      ...                    # e.errno = EAGAIN
+   while atendidos < 3:                                         Quanta CPU o servidor gastou nos
+      prontos, _, _ = select.select(monitorados, [], [], 0.8)
+                                                                intervalos sem eventos?
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                 19
+13.4.1 · ESCALONAMENTO DE E/S
+
+
+A ORDEM DOS PEDIDOS IMPORTA
+• Fila por dispositivo: o escalonador reordena os pedidos.
+• Objetivos: eficiência, tempo médio de espera e justiça.
+• Tabela de status: tipo, endereço e estado de cada
+  dispositivo.
+
+
+
+                           Percurso do braço do disco (blocos)
+
+
+
+        Reorganizada (2, 3, 1)                     9,000
+
+
+
+                                                                          Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley, 2013. Fig. 13.9
+ Ordem de chegada (1, 2, 3)                                      22,800
+
+
+
+Exemplo da seção 13.4.1 (posições ilustrativas).
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                                              20
+13.4.2 · BUFFERING
+
+
+BUFFERING: TRÊS MOTIVOS
+
+               VELOCIDADES
+   1
+               Produtor e consumidor em ritmos diferentes. Buffer duplo:
+               enche um enquanto o outro é gravado.
+
+
+
+
+               TAMANHOS
+   2
+               Mensagens grandes viram pacotes pequenos e são
+               remontadas no destino.
+
+
+
+
+               CÓPIA
+   3
+               write() copia os dados para o kernel: mudar o buffer depois
+               não altera o que será gravado.
+
+
+                                                                             Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley, 2013. Fig. 13.10
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                                                  21
+13.4.3 · 13.4.4
+
+
+CACHE, SPOOLING E RESERVA
+
+           CACHE                                                          SPOOLING                                          RESERVA
+
+   • Buffer pode ter a única cópia do                                • Para quem não aceita fluxos                    • Acesso exclusivo a fitas,
+     dado                                                              intercalados (impressora)                        impressoras...
+   • Cache é sempre uma cópia, em                                    • Cada aplicação grava num arquivo               • Alocar e liberar o dispositivo
+     memória mais rápida                                               em disco                                         explicitamente
+   • Buffer cache: evita ou adia E/S física                          • Um daemon envia os arquivos um a               • Ou limitar a um descritor aberto
+   • Escritas adiadas por segundos: mais                               um                                             • Risco: deadlock entre aplicações
+     eficiência                                                      • Fila visível: lpstat -o
+
+
+
+
+     30 S                                      Escrita adiada na prática: no Linux, um dado ‘sujo’ fica no máximo 30 s no cache antes de ir ao disco
+                                               (/proc/sys/vm/dirty_expire_centisecs = 3000). O livro cita os mesmos 30 s de alguns UNIX.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                               22
+PRÁTICA 5 · 13.4.1–13.4.3                                                                     4 MIN
+
+
+ESCALONAMENTO E CACHE
+   TERMINAL                                                     LEITURA: DISCO → CACHE
+
+   $ python3 05_escalonamento_cache.py # Mac: pede a senha
+                                                                75 → 2 µS
+   TRECHO DE 05_ESCALONAMENTO_CACHE.PY
+
+   os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED) # Linux
+   subprocess.call(["sudo", "purge"]) # macOS                   ESPERAR O DISCO NA ESCRITA
+
+   for p in posicoes:
+      os.pread(fd, 4096, p) # lê 4 KB numa posição aleatória    ≈ 55×
+   f.write(BLOCO)
+   os.fsync(f.fileno())
+   fcntl.fcntl(f.fileno(), getattr(fcntl, "F_FULLFSYNC", 51))
+                                                                      PERGUNTA PARA A TURMA
+
+                                                                Por que o SO não grava tudo no disco
+                                                                imediatamente? Qual o risco?
+
+Valores medidos no Ubuntu de teste; os seus vão variar.
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                           23
+13.4.5 · 13.4.6 · ERROS E PROTEÇÃO
+
+
+ERROS E PROTEÇÃO
+
+   ERROS
+
+   • Transitórios: o SO tenta de novo
+   • Permanentes: dificilmente há recuperação
+   • errno: um código entre ~100 possíveis
+
+
+
+
+   PROTEÇÃO
+
+   • Instruções de E/S são privilegiadas
+   • O processo pede ao SO por chamada de sistema
+   • Regiões mapeadas protegidas pela memória
+
+
+                                                    Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley,
+                                                    2013. Fig. 13.11
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                        24
+13.4.7 · 13.4.8 · ESTRUTURAS DO KERNEL
+
+
+ESTRUTURAS DE DADOS DO KERNEL
+• Tabela de despacho: o mesmo read() chama rotinas
+  diferentes para arquivo, socket ou dispositivo.
+• UNIX: estruturas compartilhadas dentro do kernel.
+• Windows: troca de mensagens — mais flexível, com mais
+  overhead.
+• O subsistema ainda cuida de nomes, controle de acesso,
+  alocação, buffering, escalonamento e falhas.
+
+
+
+
+                                                           Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley, 2013. Fig. 13.12
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                                25
+PRÁTICA 6 · 13.4.5–13.4.6                                                                            3 MIN
+
+
+ERROS E INSTRUÇÕES PRIVILEGIADAS
+   TERMINAL
+                                                               O QUE OBSERVAR
+   $ python3 06_erros_protecao.py # sem sudo!
+                                                               • x86: SIGSEGV (proteção geral, vetor 13)
+                                                               • M1 Pro: SIGILL (instrução ilegal)
+   TRECHO DE 06_ERROS_PROTECAO.PY
+                                                               • Disco: EACCES para usuário comum
+   os.open("/nao/existe.txt", os.O_RDONLY) # ENOENT
+   os.read(escrita, 10)                        # EBADF
+   os.open(disco, os.O_RDONLY)                      # EACCES
+
+
+   TRECHO DE PRIVILEGIADA.C                                         PERGUNTA PARA A TURMA
+
+   #if defined(__x86_64__) || defined(__i386__)                O que aconteceria se um programa
+      __asm__ volatile("cli");                                 comum pudesse desligar as
+   #elif defined(__aarch64__) || defined(__arm64__)            interrupções?
+      __asm__ volatile("msr daifset, #2");
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                 26
+13.5 · TRADUÇÃO DE NOMES
+
+
+DO NOME DO ARQUIVO AO DISPOSITIVO
+
+  CAMINHO                                      MONTAGEM               MAJOR, MINOR                DRIVER                      CONTROLADORA
+
+  /home/aluno/notas.tx                         prefixo mais longo →   <259, 2>                    o major escolhe o           porta ou endereço
+  t                                            /dev/nvme0n1p2                                     driver                      mapeado
+
+
+
+
+   MS-DOS                                                                            UNIX
+
+   C:\TEXTO.TXT — o nome do dispositivo vem antes dos dois-                          Um único espaço de nomes: dispositivos aparecem em /dev,
+   pontos, num espaço de nomes separado. Facilita tratar                             com dono e permissões como arquivos. Novos drivers entram
+   dispositivos (ex.: spooling da impressora).                                       sem recompilar o kernel.
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                      27
+13.5 · CICLO DE VIDA DE UMA E/S
+
+
+O CICLO DE VIDA DE UM READ()
+1        Processo chama read() bloqueante
+
+2        Kernel valida; dado no cache? Retorna já
+
+3        Senão: processo vai para a fila de espera
+
+4        Driver aloca buffer e programa a controladora
+
+5        Controladora opera o dispositivo
+
+6        DMA transfere os dados para o kernel
+
+7        Interrupção: o handler avisa o driver
+
+8        Driver identifica o pedido concluído
+
+9        Kernel copia os dados para o processo
+
+10       Processo volta para a fila de prontos
+                                                         Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley,
+                                                         2013. Fig. 13.13
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                     28
+PRÁTICA 7 · 13.5                                                                                  3 MIN
+
+
+DO NOME AO HARDWARE
+   TERMINAL
+                                                                O QUE OBSERVAR
+   $ python3 07_traducao_nomes.py
+   $ python3 07_traducao_nomes.py ~/Documents # outro caminho   • Linux: driver e caminho pci → nvme
+                                                                • macOS: Protocol: Apple Fabric
+                                                                • Os dois: mesmo <major, minor>
+   TRECHO DE 07_TRADUCAO_NOMES.PY
+
+   saida = rodar(["df", "-P", caminho])
+   st_arq = os.stat(caminho)
+   os.major(st_arq.st_dev)
+   os.path.realpath(sysfs)                     # Linux               PERGUNTA PARA A TURMA
+   rodar(["diskutil", "info", dispositivo] # macOS
+                                                                Por quais controladoras o seu arquivo
+                                                                passa até chegar ao disco?
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                              29
+13.6 · STREAMS
+
+
+STREAMS
+• Stream head, módulos e driver end, ligados por filas.
+• Módulos são empilhados com ioctl().
+• Controle de fluxo evita que uma fila transborde a vizinha.
+• Vantagem: drivers e protocolos modulares e reutilizáveis.
+
+
+    E NO LINUX E NO MACOS?
+
+    Não há STREAMS. Mas o terminal tem uma camada equivalente ao
+    exemplo do livro: a disciplina de linha, que edita a entrada antes de
+    entregá-la.
+
+
+
+
+                                                                            Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley,
+                                                                            2013. Fig. 13.14
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                                30
+PRÁTICA 8 · 13.6                                                                                          2 MIN
+
+
+TIRANDO O MÓDULO DE EDIÇÃO
+   TERMINAL
+                                                                     O QUE OBSERVAR
+   $ python3 08_disciplina_linha.py # 'q' para sair
+                                                                     • Backspace: chega como 0x7f
+                                                                     • Setas: 3 bytes (1b 5b 41)
+   TRECHO DE 08_DISCIPLINA_LINHA.PY
+                                                                     • Enter: deixa de encerrar a linha
+   linha = input("> ")           # com edição de linha
+   original = termios.tcgetattr(fd)
+   tty.setcbreak(fd)            # retira a edição de linha e o eco
+   while True:
+      byte = os.read(fd, 1)                                               PERGUNTA PARA A TURMA
+      print(" recebi o byte 0x%02x %r" % (byte[0], byte)
+                                                                     Quem apagava a letra quando você
+                                                                     usava o Backspace?
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                      31
+13.7 · DESEMPENHO
+
+
+O CUSTO DA E/S
+• Código do driver e escalonamento a cada bloqueio.
+• Trocas de contexto a cada E/S concluída.
+• Interrupções: salvar e restaurar estado custa caro.
+• Cópias entre controladora, kernel e aplicação.
+• Login remoto: um caractere atravessa duas máquinas
+  inteiras.
+
+
+
+
+                                                        Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley,
+                                                        2013. Fig. 13.15
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                            32
+13.7 · DESEMPENHO
+
+
+PRINCÍPIOS PARA UMA E/S EFICIENTE
+
+1        Reduzir trocas de contexto
+
+2        Reduzir cópias de dados na memória
+
+3        Reduzir interrupções: blocos grandes, controladoras inteligentes
+
+4        Mais concorrência com DMA
+
+5        Levar funções para o hardware
+
+6        Equilibrar CPU, memória, barramento e E/S
+                                                                            Fonte: Silberschatz, Galvin & Gagne. Operating System Concepts, 9ª ed. Wiley, 2013. Fig. 13.16
+
+
+Hoje: o NAPI do Linux combina interrupção e polling (exercício 13.4).
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                                                                 33
+PRÁTICA 9 · 13.7                                                                                                  2 MIN
+
+
+O PREÇO DE UMA CHAMADA DE SISTEMA
+   TERMINAL                                                           Tempo para copiar 1 MiB (ms, escala log)
+
+   $ python3 09_desempenho.py
+                                                                286
+
+
+   O QUE O SCRIPT EXECUTA (TRECHO DE 09_DESEMPENHO.PY)
+                                                                               24
+   for bloco in (1, 16, 512, 4096, 1 << 20):
+      tempo, usr, sis = medir(bloco)                                                          3                           3
+                                                                                                            2
+   # medir() roda, para cada tamanho de bloco:
+   # dd if=/dev/zero of=/dev/null bs=1 count=1048576
+                                                                1B            16 B         512 B         4 KiB        1 MiB
+   # dd if=/dev/zero of=/dev/null bs=1048576 count=1
+                                                         Medido no Ubuntu de teste; o seu resultado vai variar.
+
+
+
+                                                                     PERGUNTA PARA A TURMA
+
+                                                            Por que os blocos de 4 KiB e de 1 MiB
+                                                            levam quase o mesmo tempo?
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                                  34
+13.8 · SÍNTESE
+
+
+AS CAMADAS DA E/S
+   APLICAÇÃO
+                                                                PERGUNTA DE SAÍDA
+   read(), write(), ioctl(), select(), mmap()
+                                                            Descreva o que acontece entre o read() e o
+                                                            retorno quando o dado não está no cache.
+   INTERFACE DE E/S
+
+   bloco, caractere, arquivo mapeado, socket, relógio
+
+
+   SUBSISTEMA DE E/S
+
+   escalonamento, buffer, cache, spool, erros, proteção   As chamadas de E/S custam caro porque
+                                                          atravessam todas essas camadas: trocas de
+   DRIVERS                                                contexto, interrupções e cópias.
+   interface uniforme para hardware diferente
+
+
+   HARDWARE
+
+   controladoras, barramentos, interrupções e DMA
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                             35
+PARA ESTUDAR
+
+
+PRÓXIMOS PASSOS
+          EXERCÍCIOS DO LIVRO                                                 TERMINAL
+
+                                                                              $ python3 extra_relogios_mmap_writev.py
+13.2              Handshake com um único bit é possível?                      $ rm dados_teste.bin # libera 128 MB
+
+
+
+13.4              Estratégia híbrida: polling, sono e interrupção
+                                                                            Códigos da aula
+                                                                            github.com/ProfessorFilipo/Aulas_SisOp
+13.10             Buffering, spooling ou caching? Polling ou interrupção?   pasta Gestao_IO
+
+
+13.13             Quando usar E/S bloqueante e não bloqueante
+
+
+13.14             Por que dividir o tratamento da interrupção em dois
+
+
+
+
+Prof. Filipo Novo Mór - filipomor.com - 2026                                                                            36
+

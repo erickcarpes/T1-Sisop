@@ -1,0 +1,272 @@
+PUCRS · ESCOLA POLITÉCNICA
+SISTEMAS OPERACIONAIS · 2026/II
+PROF. FILIPO NOVO MÓR · FILIPOMOR.COM
+
+
+
+
+ATIVIDADE PRÁTICA EM AULA
+
+
+ARQUIVOS E E/S NA PRÁTICA
+Prever, executar e explicar: o sistema operacional observado no Windows, no Linux e no macOS
+
+  FORMATO                               DURAÇÃO        ENTREGA                     REFERÊNCIA
+  Duplas                                1h30           Não há                      Silberschatz, caps. 11 e
+                                                                                   13
+
+
+
+Como a atividade funciona
+A atividade tem seis estações curtas, feitas em sequência. Cada estação é um script em Python que executa
+um experimento real no sistema operacional da dupla. Todas seguem o mesmo ciclo:
+ 1. Prever. O script para e mostra uma pergunta. A dupla discute e digita a sua previsão antes de ver o
+    resultado.
+ 2. Executar. O script roda o experimento e mostra o que o sistema operacional fez.
+ 3. Explicar. A dupla confronta a previsão com o resultado e explica a diferença com os conceitos do livro.
+Previsões e resultados ficam salvos em _lab/registro_da_dupla.md, um bom material de estudo para a
+prova. Não há entrega. Nenhuma estação exige `sudo` ou Administrador: rodem tudo como usuário
+comum.
+
+   REGRA DA DUPLA
+   Ninguém aperta Enter sem a previsão escrita. Errar a previsão faz parte do método: é a diferença entre
+   o esperado e o observado que vocês vão explicar.
+
+
+Duplas com sistemas operacionais diferentes aproveitam mais. Se os dois usam o mesmo sistema, comparem
+os resultados com uma dupla vizinha que use outro: as diferenças entre Windows, Linux e macOS também
+são conteúdo da aula.
+
+
+Preparação
+É preciso ter Python 3.8 ou superior; os scripts usam apenas a biblioteca padrão. No Windows, troquem
+python3 por py em todos os comandos.
+
+  git clone https://github.com/ProfessorFilipo/Aulas_SisOp.git      # já clonou? git pull
+  cd Aulas_SisOp/Pratica_Arquivos_ES
+  python3 00_verificar_ambiente.py
+
+O verificador confere a versão do Python, se a pasta permite gravação, se há suporte a links e quais
+ferramentas do sistema estão disponíveis. Avisos não impedem a atividade: algumas estações mostram outro
+caminho quando falta algo.
+
+
+
+
+PROF. FILIPO NOVO MÓR · FILIPOMOR.COM                                                              PÁGINA 1 DE 5
+SISTEMAS OPERACIONAIS · 2026/II                                                                 ATIVIDADE PRÁTICA · ARQUIVOS E E/S
+
+
+
+
+Roteiro da aula
+ Tempo                      Etapa
+ 0:00 – 0:10                Preparação e verificação do ambiente
+
+ 0:10 – 1:10                Estações 1 a 6, cerca de 10 minutos cada
+
+ 1:10 – 1:25                Discussão geral: o que mudou entre os sistemas e quais previsões falharam
+ 1:25 – 1:30                Pergunta de saída e limpeza
+
+Terminou antes? Façam o desafio extra, no final deste roteiro.
+
+
+Estações
+
+ESTAÇÃO 1 · CERCA DE 10 MIN · SILBERSCHATZ 11.1.1 E 11.3.4
+
+Identidade do arquivo e links
+Conceitos: atributos do arquivo, nome × identificador interno, diretório como tabela de símbolos, grafo
+acíclico, hard link × link simbólico, contagem de referências.
+
+  python3 e1_identidade_links.py
+
+O que o script faz (cada ★ é uma previsão que a dupla registra antes de ver o resultado):
+ ▪ Cria original.txt e mostra seu ID (inode no Linux e no macOS, File ID no NTFS), o volume e o número de
+   links.
+ ▪ ★ Renomeia o arquivo. O ID muda? E a data de modificação?
+ ▪ ★ Copia o arquivo. A cópia tem o mesmo ID?
+ ▪ ★ Cria um hard link. Quantos links o arquivo passa a ter? O link tem ID próprio?
+ ▪ ★ Cria um link simbólico. Ele tem o mesmo ID do alvo? O que ele guarda dentro?
+ ▪ ★ Apaga o arquivo e tenta ler pelos dois links.
+Entre sistemas: no Windows, sem Administrador nem Modo de Desenvolvedor, o link simbólico é recusado;
+o script mostra o erro e usa no lugar uma junção de diretório (mklink /J), que não exige privilégio. O hard
+link funciona no NTFS.
+Para discutir: quem guarda o nome do arquivo, o arquivo ou o diretório? Por que o link simbólico pode ficar
+pendente e o hard link não (Lista, Questão 2)?
+
+ESTAÇÃO 2 · CERCA DE 10 MIN · SILBERSCHATZ 11.1.2
+
+O arquivo aberto: tabelas do kernel
+Conceitos: open(), descritor de arquivo, tabela de arquivos abertos por processo × tabela global, ponteiro de
+posição, contador de aberturas, dup().
+
+  python3 e2_arquivo_aberto.py
+
+O que o script faz (cada ★ é uma previsão que a dupla registra antes de ver o resultado):
+ ▪ Abre o mesmo arquivo duas vezes (fd_a e fd_b) e lê 5 bytes por fd_a.
+ ▪ ★ Lê 5 bytes por fd_b. Quais bytes vêm?
+ ▪ ★ Duplica fd_a com dup() e lê por essa cópia. Quais bytes vêm agora?
+ ▪ Mostra a posição de cada descritor. No Linux, mostra também o que o kernel registra
+   (/proc/self/fdinfo); no macOS, o lsof mostra os três descritores apontando para o mesmo inode.
+
+
+
+PROF. FILIPO NOVO MÓR · FILIPOMOR.COM                                                                                PÁGINA 2 DE 5
+SISTEMAS OPERACIONAIS · 2026/II                                                       ATIVIDADE PRÁTICA · ARQUIVOS E E/S
+
+
+
+
+ ▪ ★ Tenta apagar o arquivo enquanto ele ainda está aberto e, se conseguir, lê o conteúdo de novo.
+Entre sistemas: o Linux e o macOS removem o nome e mantêm os dados enquanto houver um descritor
+aberto; o Windows recusa a exclusão de um arquivo em uso.
+Para discutir: que informação mora na tabela por processo e qual na tabela global (Lista, Questão 4)?
+Quando os blocos do arquivo apagado são de fato liberados?
+
+ESTAÇÃO 3 · CERCA DE 10 MIN · SILBERSCHATZ 13.4.2, 13.4.3 E 11.5.3
+
+Camadas de buffer: processo, kernel e disco
+Conceitos: buffer da aplicação, cache do kernel (buffer cache), flush() × fsync(), semântica Unix de
+consistência, custo da durabilidade.
+
+  python3 e3_buffers.py
+
+O que o script faz (cada ★ é uma previsão que a dupla registra antes de ver o resultado):
+ ▪ Cria um processo escritor A e o controla; o próprio script (B) lê o arquivo depois de cada passo.
+ ▪ ★ A escreve uma linha sem flush(). O que B enxerga?
+ ▪ ★ A chama flush(), e depois fsync(). O que muda para B em cada caso?
+ ▪ ★ A é morto (kill) com uma linha ainda sem flush(). E depois, com uma linha que já passou pelo flush().
+   Quais linhas sobrevivem?
+ ▪ ★ Mede 100 escritas de 4 KiB, com e sem fsync() a cada uma. Quantas vezes mais lento?
+Entre sistemas: no macOS, fsync() não esvazia o cache interno do próprio disco; o script mede também
+F_FULLFSYNC. No Linux, mostra quanto tempo um dado alterado pode esperar no cache antes de ir ao disco.
+
+Para discutir: se faltasse energia, e não o processo, logo após o flush(), a linha sobreviveria? Por que
+bancos de dados pagam o preço do fsync() (Lista, Questão 10)?
+
+ESTAÇÃO 4 · CERCA DE 10 MIN · SILBERSCHATZ 11.3.1 E 11.4
+
+Volumes, montagem e limites
+Conceitos: volume, ponto de montagem, tipo de sistema de arquivos, bloco/cluster, operações que não
+atravessam volumes (EXDEV).
+
+  python3 e4_volumes.py
+
+O que o script faz (cada ★ é uma previsão que a dupla registra antes de ver o resultado):
+ ▪ ★ Monta uma tabela: em que volume, sistema de arquivos e ponto de montagem estão a pasta da
+   atividade, a pasta pessoal, a pasta temporária e a raiz?
+ ▪ Procura um segundo volume onde seja possível gravar.
+ ▪ ★ Tenta criar, nesse outro volume, um hard link para um arquivo daqui.
+ ▪ ★ Tenta renomear (mover) o arquivo para o outro volume, e depois usa o “mover” da biblioteca. O ID se
+   mantém?
+ ▪ ★ Monta um sistema de arquivos vazio sobre uma pasta que já tem arquivos e cria um arquivo nele. O
+   que acontece com os arquivos originais durante e depois da montagem (Lista, Questão 7)?
+Entre sistemas: no Linux, /dev/shm serve de segundo volume e a montagem é feita em um namespace
+próprio (unshare), sem sudo; se o sistema recusar, a recusa vira tema de discussão. No macOS, o script cria
+sozinho um segundo volume a partir de uma imagem de disco. No Windows, o segundo volume depende de
+um pendrive, a montagem fica para a discussão e o cluster aparece no lugar do bloco.
+
+
+
+
+PROF. FILIPO NOVO MÓR · FILIPOMOR.COM                                                                      PÁGINA 3 DE 5
+SISTEMAS OPERACIONAIS · 2026/II                                                     ATIVIDADE PRÁTICA · ARQUIVOS E E/S
+
+
+
+
+Para discutir: por que mover um arquivo de 5 GB entre pastas do mesmo disco é instantâneo e para um
+pendrive demora? Por que o Windows só monta volumes em pastas NTFS vazias e o Unix aceita pastas com
+arquivos?
+
+ESTAÇÃO 5 · CERCA DE 10 MIN · SILBERSCHATZ 11.6
+
+Proteção: bits de permissão × ACL
+Conceitos: tipos de acesso, dono/grupo/outros (rwx), listas de controle de acesso, permissão do diretório,
+erro EACCES.
+
+  python3 e5_protecao.py
+
+O que o script faz (cada ★ é uma previsão que a dupla registra antes de ver o resultado):
+ ▪ Linux e macOS: ★ tira do dono a permissão de leitura: ele ainda lê? Ainda consegue devolver a
+   permissão a si mesmo?
+ ▪ ★ Tira a escrita da pasta, mas não do arquivo: dá para alterar o arquivo? E para apagá-lo? E sem a
+   permissão x da pasta?
+ ▪ ★ ACL: no Linux, dá leitura a um usuário específico (nobody) e mostra o que muda no ls -l; no macOS,
+   cria uma ACL que nega a leitura ao próprio dono.
+ ▪ Windows: ★ marca o arquivo como somente leitura (o que ainda é permitido?), lista a ACL com icacls e
+   nega a leitura ao próprio usuário.
+Entre sistemas: o NTFS não tem bits rwx (o Python os simula com o atributo somente-leitura); a proteção
+real está na ACL. No Linux, a ACL é gravada pelo setfacl ou, se ele não estiver instalado, diretamente pela
+chamada de sistema.
+Para discutir: compare bits e ACL em granularidade, espaço de metadados e custo de verificação (Lista,
+Questão 5). Por que, no Unix, apagar um arquivo depende da permissão do diretório?
+
+ESTAÇÃO 6 · CERCA DE 10 MIN · SILBERSCHATZ 13.2.2, 13.2.3 E 13.5
+
+Interrupções e DMA
+Conceitos: interrupções e linhas de IRQ, temporizador, DMA, segunda metade do tratador (softirq no Linux,
+DPC no Windows), ciclo de vida de uma E/S.
+
+  python3 e6_interrupcoes.py
+
+O que o script faz (cada ★ é uma previsão que a dupla registra antes de ver o resultado):
+ ▪ ★ Antes de começar: em que fase haverá mais interrupções por segundo? Quantos bytes por interrupção
+   do disco vocês esperam?
+ ▪ Fase 1, cerca de 5 s: ninguém toca no computador.
+ ▪ Fase 2, cerca de 5 s: digitem sem parar e mexam o mouse ou o touchpad.
+ ▪ Fase 3: o script grava 256 MiB com fsync(). Fase 4 (Linux e macOS): lê o arquivo de volta, sem cache.
+ ▪ Em cada fase, mostra interrupções por segundo, as linhas de IRQ que mais cresceram e os bytes
+   transferidos por interrupção do disco.
+Entre sistemas: o Linux lê /proc/interrupts; o Windows usa os contadores de desempenho
+(interrupções/s, DPCs/s, bytes por transferência). O macOS só mostra interrupções a administradores, por
+isso o script observa o disco pelo iostat, cujos KiB por transferência também evidenciam o DMA.
+Para discutir: quem gerou as interrupções da fase parada? O que os bytes por interrupção dizem sobre o
+DMA? Por que dividir o tratador em duas metades (exercício 13.14)?
+
+
+
+
+PROF. FILIPO NOVO MÓR · FILIPOMOR.COM                                                                    PÁGINA 4 DE 5
+SISTEMAS OPERACIONAIS · 2026/II                                                    ATIVIDADE PRÁTICA · ARQUIVOS E E/S
+
+
+
+
+DESAFIO EXTRA · PARA QUEM TERMINAR ANTES · SILBERSCHATZ 11.1.2
+
+Bloqueio de arquivos: consultivo × mandatório
+  python3 extra_bloqueio.py
+
+Um processo A trava os primeiros bytes de um arquivo. ★ O processo B pede o mesmo lock: consegue? ★ B
+ignora o lock e grava direto no arquivo: o sistema impede? Comparem o resultado no Linux ou no macOS
+com o do Windows e relacionem com a Lista, Questão 8. Para pesquisar: por que o Linux removeu o bloqueio
+mandatório no kernel 5.15?
+
+
+Fechamento
+Discussão com a turma toda, a partir do que as duplas registraram:
+ 1. Tracem o caminho de um write() desde a aplicação até o disco. Em que camada estava o dado em cada
+    passo das estações 3 e 6?
+ 2. Escolham uma diferença entre Windows e Linux/macOS observada hoje. Que decisão de projeto do
+    sistema operacional explica essa diferença?
+ 3. Qual resultado mais contrariou a previsão da dupla? Qual era o modelo mental equivocado?
+
+
+   PERGUNTA DE SAÍDA
+   Um editor de texto grava um documento importante, chama close() e, dois segundos depois, o
+   notebook desliga por falta de bateria. O documento está seguro? Respondam com o que viram nas
+   estações 3 e 6.
+
+
+   ANTES DE SAIR
+   Rodem python3 99_limpar.py. Ele copia o registro da dupla para a pasta da atividade e apaga _lab/.
+   Os scripts só gravam dentro de _lab/. A exceção é a pasta temporária que a estação 4 cria no segundo
+   volume e apaga em seguida. No macOS, o 99_limpar.py também desmonta o volume de teste.
+
+
+
+
+PROF. FILIPO NOVO MÓR · FILIPOMOR.COM                                                                   PÁGINA 5 DE 5
+

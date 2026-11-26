@@ -1,0 +1,270 @@
+Lista de Exercícios: Interface do Sistema de Arquivos
+
+Questão 1
+
+O conceito de Sistema de Arquivos Virtual (VFS — Virtual File System) introduz uma
+camada de abstração orientada a objetos essencial no kernel do Sistema Operacional. Explique
+detalhadamente o fluxo de execução quando uma aplicação em espaço de usuário invoca a
+chamada de sistema read() em um arquivo armazenado em uma partição formatada em NTFS
+e, simultaneamente, em outra formatada em ext4. Como o VFS garante a transparência para o
+programador?
+
+
+
+Questão 2
+
+Em estruturas de diretórios organizadas como Grafos Acíclicos, o compartilhamento de
+arquivos e subdiretórios é viabilizado. No entanto, o gerenciamento de exclusões torna-se
+complexo. Compare o impacto arquitetural e o comportamento do kernel ao lidar com a
+exclusão de um arquivo compartilhado utilizando duas abordagens:
+  ●​ Links Rígidos (Hard Links) com contadores de referência.
+  ●​ Links Simbólicos (Symbolic Links / Soft Links).​
+      Quais falhas estruturais (como ponteiros pendentes) podem surgir em cada cenário?
+
+
+
+Questão 3
+
+Sistemas distribuídos e de rede exigem definições estritas de Semânticas de Consistência.
+Contraste a Semântica Unix com a Semântica de Sessão (ex: usada no Andrew File System
+— AFS). Imagine um cenário onde dois processos em nós distintos da rede abrem o mesmo
+arquivo simultaneamente, realizam operações de escrita concorrentes e fecham o arquivo.
+Descreva o estado final do arquivo em ambos os modelos.
+
+
+
+Questão 4
+
+Para otimizar o acesso a arquivos, o kernel implementa duas tabelas em memória principal: a
+Tabela de Arquivos Abertos por Processo e a Tabela de Arquivos Abertos Global do
+Sistema. Justifique a necessidade de existência de ambas as tabelas em paralelo. Quais
+informações são estritamente locais ao processo e quais devem ser globais?
+Questão 5
+
+O gerenciamento de proteção em sistemas multiusuário pode ser implementado via Listas de
+Controle de Acesso (ACLs — Access-Control Lists) ou via Máscaras de Bits de Permissão
+(padrão Unix: dono, grupo, outros). Sob a ótica de engenharia de software e desempenho do
+kernel, discuta o compromisso (trade-off) entre essas duas abordagens nos quesitos:
+granularidade de controle, consumo de memória de metadados e tempo de CPU para
+validação de acesso.
+
+
+
+Questão 6
+
+Se o algoritmo do Sistema Operacional falhar em prevenir ciclos ao manipular links e permitir
+que a estrutura de diretórios se torne um Grafo com Ciclos, quais problemas catastróficos
+ocorrerão nos seguintes subsistemas?
+  ●​ Algoritmos de busca e travessia de arquivos (ex: comandos de busca ou ferramentas de
+      backup).
+  ●​ Mecanismos de liberação de espaço em disco (coleta de lixo / desalocação).
+
+
+
+Questão 7
+
+O mecanismo de Montagem (Mounting) permite acoplar diferentes sistemas de arquivos a
+uma árvore lógica unificada. Descreva o que ocorre, do ponto de vista das estruturas de
+controle do kernel, quando um novo dispositivo de armazenamento é montado sobre um
+diretório que já continha arquivos previamente criados localmente. O que acontece com o
+acesso a esses arquivos originais durante o período de montagem?
+
+
+
+Questão 8
+
+Sistemas Operacionais modernos oferecem suporte a mecanismos de Bloqueio de Arquivos
+(File Locking). Diferencie Bloqueios Mandatórios (Mandatory Locking) de Bloqueios
+Consultivos (Advisory Locking). Em um ambiente de alta concorrência em servidores de
+banco de dados, qual dessas abordagens mitiga o risco de corrupção induzido por aplicações
+mal escritas em espaço de usuário? Justifique.
+Questão 9
+
+A Semântica de Arquivos Imutáveis é uma alternativa para simplificar o compartilhamento e
+o cache em ambientes distribuídos. Se um arquivo imutável não pode ser modificado após sua
+criação, como uma aplicação pode implementar uma funcionalidade de "atualização" de
+registro nesse arquivo e como o Sistema Operacional lida com a coexistência de versões
+antigas e novas?
+
+
+
+Questão 10
+
+Arquivos possuem dados (o conteúdo) e metadados (os atributos). Sob a ótica da
+confiabilidade física do sistema de arquivos, por que a corrupção de um bloco de metadados
+(como um nó de diretório ou uma tabela de alocação de arquivos) é intrinsecamente mais
+catastrófica para o Sistema Operacional do que a perda ou corrupção de um bloco de dados
+puros do usuário? Como as interfaces de chamadas de sistema (como o comando fsync())
+tentam mitigar isso?
+Gabarito Detalhado
+Resposta 1
+
+O Sistema de Arquivos Virtual (VFS) define uma interface de abstração que encapsula o
+comportamento de sistemas de arquivos concretos por meio de estruturas contendo
+ponteiros para funções (equivalente a tabelas de métodos virtuais em POO).
+Quando a chamada read() é invocada, ela passa um descritor de arquivo. O VFS mapeia esse
+descritor para uma estrutura interna chamada struct file no kernel. Essa estrutura contém um
+ponteiro para uma tabela de operações (file_operations).
+  ●​ Se o arquivo estiver no NTFS, o VFS invoca a função de leitura mapeada pelo driver de
+      NTFS.
+  ●​ Se o arquivo estiver no ext4, ele invoca a função mapeada pelo driver do ext4.​
+      Transparência: O programador em espaço de usuário utiliza exatamente a mesma
+      assinatura da chamada de sistema read(fd, buf, count), sendo completamente alheio à
+      complexidade interna dos drivers e à geometria física do disco de cada partição.
+
+
+
+Resposta 2
+
+  ●​ Links Rígidos (Hard Links): Criam uma nova entrada de diretório apontando para o
+     mesmo identificador físico (como o inode). O kernel mantém um contador de
+     referências no metadado do arquivo. Quando um usuário solicita a exclusão, o kernel
+     apenas decrementa esse contador. O arquivo físico e seus dados só são desalocados do
+     disco quando o contador chega a zero. Impacto: Não há ponteiros pendentes para o
+     arquivo. A desvantagem é que geralmente não podem ser aplicados a diretórios (para
+     evitar loops) e não cruzam partições de disco diferentes.
+  ●​ Links Simbólicos (Symbolic Links): São arquivos especiais cujo conteúdo textual é o
+     caminho (path) até o arquivo alvo. Se o arquivo original for excluído, o link simbólico
+     permanece existindo, mas passa a apontar para um caminho inexistente (efeito de
+     ponteiro pendente ou dangling link). O acesso subsequente via link simbólico falhará
+     com erro de "Arquivo não encontrado". A vantagem é que podem cruzar sistemas de
+     arquivos e apontar para diretórios livremente.
+
+
+
+Resposta 3
+
+  ●​ Semântica Unix: Define que qualquer modificação realizada em um arquivo por um
+     processo é imediatamente visível para todos os outros processos que possuem esse
+     mesmo arquivo aberto. Se dois nós na rede competirem, as escritas serão intercaladas
+     na ordem exata de chegada ao servidor central. O estado final refletirá a última escrita
+     realizada no nível de byte.
+  ●​ Semântica de Sessão (AFS): As modificações feitas em um arquivo aberto são locais ao
+     nó (em cache). O arquivo só é sincronizado de volta com o servidor remoto quando o
+     processo invoca a chamada de sistema close().​
+     Cenário de Concorrência: Se o Processo A e o Processo B alterarem o arquivo ao
+     mesmo tempo, as escritas de ambos coexistirão localmente durante a sessão. Quando
+     fecharem o arquivo, o nó que executar o close() por último sobrescreverá integralmente
+     as modificações feitas pelo nó que fechou o arquivo primeiro (política do "Last-Writer
+     Wins").
+
+
+
+Resposta 4
+
+A separação é mandatória para garantir o isolamento entre processos e, ao mesmo tempo,
+viabilizar o compartilhamento eficiente de recursos de arquivos.
+   ●​ Tabela por Processo: Contém informações que pertencem exclusivamente ao contexto
+       daquele processo. O exemplo mais claro é o ponteiro de deslocamento atual (file
+       offset), que indica onde a próxima operação de leitura/escrita ocorrerá, além dos
+       sinalizadores de acesso específicos do processo (como acesso de leitura em modo
+       não-bloqueante).
+   ●​ Tabela Global do Sistema: Contém informações sobre o arquivo físico que são
+       compartilhadas independentemente de qual processo o abriu. Ela armazena uma cópia
+       dos metadados do arquivo (localização em disco, tamanho), informações de bloqueio e o
+       contador de abertura global (essencial para o kernel saber quando pode remover o
+       arquivo da memória).​
+       Se usássemos apenas uma tabela global, dois processos lendo o mesmo arquivo
+       compartilhariam o mesmo ponteiro de leitura, o que impediria leituras independentes.
+
+
+
+Resposta 5
+
+  ●​ Granularidade: As ACLs vencem amplamente. Elas permitem definir permissões
+     granulares para usuários específicos (ex: Usuário X lê, Usuário Y escreve, Usuário Z não
+     acessa). As Máscaras de Bits Unix são limitadas: se um usuário não for o dono e não
+     pertencer ao grupo, ele obrigatoriamente cai na vala comum de "outros".
+  ●​ Consumo de Memória: As Máscaras de Bits consomem um espaço fixo irrisório
+     (geralmente 9 a 12 bits) dentro do próprio bloco de metadados fixos do arquivo. As ACLs
+     possuem tamanho variável e podem crescer consideravelmente, exigindo estruturas
+     adicionais na memória (blocos de metadados estendidos) e complexidade no cache de
+     inodes.
+  ●​ Tempo de CPU: Validar acesso via Máscaras de Bits exige apenas operações lógicas
+     booleanas em nível de registrador (bitmasks AND), o que leva frações de ciclo de clock.
+     Validar uma ACL exige que o kernel percorra uma lista encadeada ou árvore de
+     permissões na memória, realizando comparações de strings ou IDs de usuários
+     sequencialmente até encontrar uma correspondência, impactando o desempenho sob
+     alta concorrência.
+
+
+
+Resposta 6
+
+  ●​ Busca e Backup: Utilitários de sistema que realizam varreduras recursivas em estruturas
+     de árvore entrarão em um loop infinito. Se o diretório /A/B apontar de volta para /A, uma
+     rotina de backup tentará salvar indefinidamente o mesmo conteúdo, esgotando a pilha
+     do sistema ou gerando arquivos de imagem corrompidos de tamanho infinito.
+  ●​ Liberação de Espaço: Algoritmos clássicos de deleção baseados em contadores de
+     referência falharão em detectar lixo. Um ciclo onde o Diretório X aponta para o Diretório
+     Y e vice-versa manterá o contador de ambos em pelo menos 1, mesmo se nenhum outro
+     diretório do sistema puder alcançá-los. Isso gera um vazamento de armazenamento
+     (storage leak) permanente, exigindo algoritmos complexos de detecção de ciclos (como
+     os usados em coletores de lixo tradicionais de linguagens de programação), o que
+     degrada o desempenho do sistema de arquivos.
+
+
+
+Resposta 7
+
+Quando um dispositivo de armazenamento é montado sobre um ponto de montagem
+(diretório local) não-vazio, a estrutura de dados interna do VFS (a tabela de montagens)
+intercepta o ponteiro daquele diretório. O kernel redireciona qualquer requisição de travessia
+para o inode raiz do novo sistema de arquivos montado.
+Impacto nos arquivos originais: Os arquivos locais que existiam previamente naquele
+diretório tornam-se inacessíveis temporariamente. Eles não são deletados nem corrompidos;
+seus dados continuam intactos nos blocos físicos do disco original. No entanto, o caminho
+lógico para alcançá-los foi "encoberto" pelo novo volume. Assim que o dispositivo for
+desmontado (unmount), a árvore lógica original é restaurada e os arquivos voltam a ficar
+visíveis e acessíveis normalmente.
+
+
+
+Resposta 8
+
+  ●​ Bloqueios Consultivos (Advisory): O SO apenas registra o bloqueio em suas tabelas.
+     Cabe às aplicações de espaço de usuário checar explicitamente se o arquivo está
+     bloqueado antes de realizar uma operação de I/O. Se uma aplicação mal escrita ignorar a
+     checagem, ela conseguirá ler ou escrever no arquivo mesmo que ele esteja bloqueado
+     por outro processo.
+  ●​ Bloqueios Mandatórios (Mandatory): Uma vez que um processo adquire o bloqueio, o
+     próprio kernel do Sistema Operacional assume o controle e passa a interceptar e rejeitar
+     qualquer chamada de sistema read() ou write() vinda de qualquer outro processo não
+     autorizado, bloqueando a thread ou retornando um código de erro.​
+     Ambiente de Concorrência: O Bloqueio Mandatório é a abordagem recomendada
+     para mitigar riscos induzidos por aplicações mal escritas, pois transfere a
+     responsabilidade da garantia de isolamento do código do usuário para a infraestrutura
+     do próprio kernel, impedindo fisicamente acessos concorrentes destrutivos.
+
+
+
+Resposta 9
+
+Em sistemas que suportam arquivos imutáveis, a "atualização" de registros é implementada por
+meio de uma abordagem de Cópia em Gravação (Copy-on-Write) ou Versionamento
+Lógico.
+Quando uma aplicação solicita a alteração de dados, ela cria um novo arquivo contendo as
+modificações.
+Gerenciamento do SO: O Sistema Operacional gerencia a coexistência através de controle de
+versões de metadados no nível do diretório. O ponteiro do nome do arquivo no diretório é
+atualizado de forma atômica para apontar para o novo arquivo (Versão N+1). Leituras que já
+estavam em andamento e vinculadas à versão antiga continuam acessando o arquivo original
+(Versão N). Quando nenhum processo ativo possuir mais referências de leitura para a versão
+antiga, o kernel dispara uma rotina em segundo plano para desalocar os blocos obsoletos.
+
+
+
+Resposta 10
+
+Os dados representam uma informação isolada de um único usuário (ex: um parágrafo de
+texto). A sua perda corrompe apenas aquele arquivo específico. Por outro lado, os metadados
+estruturam a topologia lógica e mapeiam a ocupação física de toda a mídia. Se um bloco de
+diretório for corrompido, o SO perde a referência de localização de centenas de arquivos,
+tornando todo um setor do disco inacessível (órfão), além de arriscar a sobreposição de blocos
+entre arquivos distintos (causando destruição em massa de dados).
+Mitigação: Chamadas de sistema como fsync(fd) forçam o kernel a suspender o
+agendamento de escrita assíncrona em cache (write-behind) e descarregar imediatamente, de
+forma síncrona e bloqueante, os buffers de metadados e blocos modificados diretamente
+para o hardware de armazenamento persistente. Isso garante que, em caso de queda de
+energia repentina, a estrutura interna do File System permaneça consistente e recuperável.
+

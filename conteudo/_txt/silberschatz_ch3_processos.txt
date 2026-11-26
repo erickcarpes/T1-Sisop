@@ -1,0 +1,273 @@
+                        Capítulo 3: Processos
+
+
+
+
+Operating System Concepts – 8th Edition   Silberschatz, Galvin and Gagne ©2009
+      Sobre a apresentação (About the slides)
+
+            Os slides e figuras dessa apresentação foram criados por Silberschatz,
+            Galvin e Gagne em 2009. Esse apresentação foi modificada por
+            Cristiano Costa (cac@unisinos.br). Basicamente, os slides originais
+            foram traduzidos para o Português do Brasil.
+            É possível acessar os slides originais em http://www.os-book.com
+            Essa versão pode ser obtida em http://www.inf.unisinos.br/~cac
+
+
+            The slides and figures in this presentation are copyright Silberschatz,
+            Galvin and Gagne, 2009. This presentation has been modified by
+            Cristiano Costa (cac@unisinos.br). Basically it was translated to
+            Brazilian Portuguese.
+            You can access the original slides at http://www.os-book.com
+            This version could be downloaded at http://www.inf.unisinos.br/~cac
+
+
+
+
+Operating System Concepts – 8th Edition      3.2                     Silberschatz, Galvin and Gagne ©2009
+                                Capítulo 3: Processes
+
+              Conceito de Processo
+              Escalonamento de Processos
+              Operações com Processos
+              Processos Cooperativos
+
+
+
+
+Operating System Concepts – 8th Edition     3.3         Silberschatz, Galvin and Gagne ©2009
+                            Conceito de Processo
+              Um sistema operacional executa uma variedade de
+               programas:
+                     Sistema Batch – jobs
+                     Sistema Tempo Compartilhado (Time-shared) –
+                      programas do usuário ou tarefas
+              Livros usam os termos job e processo quase que
+               indeterminadamente.
+              Processo – um programa em execução; execução do
+               processo deve progredir de maneira seqüencial.
+              Um processo inclui:
+                     Contador de programa
+                     Pilha
+                     Seções de dados
+
+
+
+
+Operating System Concepts – 8th Edition       3.4                   Silberschatz, Galvin and Gagne ©2009
+                                  Processo na Memória
+
+
+
+
+Operating System Concepts – 8th Edition   3.5           Silberschatz, Galvin and Gagne ©2009
+                             Estados de Processo
+
+              Durante a execução de um processo, ele altera seu estado
+                     Novo (new): O processo está sendo criado.
+                     Executando (running): instruções estão sendo executadas.
+                     Esperando (waiting): O processo está esperando algum
+                      evento acontecer.
+                     Pronto (ready): O processo está esperando ser associado a
+                      um procesador.
+                     Terminado (terminated): O processo terminou sua execução.
+
+
+
+
+Operating System Concepts – 8th Edition           3.6                     Silberschatz, Galvin and Gagne ©2009
+             Diagrama de Estados de Processos
+
+
+
+
+Operating System Concepts – 8th Edition   3.7   Silberschatz, Galvin and Gagne ©2009
+                       Process Control Block (PCB)
+
+              A PCB ou Bloco de Controle de Processos armazena
+               informações associada com cada processo.
+                     Estado do Processo
+                     Contador de Programas
+                     Registradores da CPU
+                     Informações de escalonamento da CPU
+                     Informação de Gerenciamento de memória
+                     Informação para Contabilidade
+                     Informações do status de E/S
+
+
+
+
+Operating System Concepts – 8th Edition        3.8                Silberschatz, Galvin and Gagne ©2009
+                       Process Control Block (PCB)
+
+
+
+
+Operating System Concepts – 8th Edition   3.9   Silberschatz, Galvin and Gagne ©2009
+                    Troca de CPU entre Processos
+
+
+
+
+Operating System Concepts – 8th Edition   3.10   Silberschatz, Galvin and Gagne ©2009
+         Filas de Escalonamento de Processos
+
+              Fila de Job – conjunto de todos os processos no sistema.
+              Fila de Processos prontos (Ready queue) – conjunto de
+               todos os processos residentes na memória principal, prontos
+               e esperando para executar.
+              Fila de dispositivos – conjunto dos processos esperando
+               por um dispositivo de E/S.
+              Migração de processos entre as várias filas.
+
+
+
+
+Operating System Concepts – 8th Edition      3.11                  Silberschatz, Galvin and Gagne ©2009
+           Fila de Processos Pronto e Várias Filas de E/S
+
+
+
+
+Operating System Concepts – 8th Edition   3.12   Silberschatz, Galvin and Gagne ©2009
+       Representação de Escalonamento de Processos
+
+
+
+
+Operating System Concepts – 8th Edition   3.13   Silberschatz, Galvin and Gagne ©2009
+                                          Escalonadores
+
+              Escalonador de Longo Prazo (ou escalonador de Jobs)
+               – seleciona quais processos devem ser trazidos para a
+               fila de processos prontos.
+              Escalonador de Curto Prazo (ou escalonador da CPU)
+               – seleciona qual processo deve ser executados a seguir e
+               aloca CPU para ele.
+
+
+
+
+Operating System Concepts – 8th Edition        3.14               Silberschatz, Galvin and Gagne ©2009
+        Inclusão do Escalonador Intermediário
+
+
+
+
+Operating System Concepts – 8th Edition   3.15   Silberschatz, Galvin and Gagne ©2009
+                                  Escalonadores (Cont.)
+              Escalonador de curto prazo é invocado muito freqüentemente
+               (milisegundos) ⇒ (deve ser rápido).
+              Escalonador de longo prazo é invocada muito infreqüentemente
+               (segundos, minutos) ⇒ (pode ser lento).
+              O escalonador de longo prazo controla o grau de multiprogramação.
+              Processos podem ser descritos como:
+                     Processos com E/S predominante (I/O-bound process) – gasta
+                      mais tempo realizando E/S do que computando, muitos ciclos
+                      curtos de CPU.
+                     Processos com uso de CPU predominante (CPU-bound
+                      process) – gasta mais tempo realizando computações; poucos
+                      ciclos longos de CPU.
+
+
+
+
+Operating System Concepts – 8th Edition       3.16                 Silberschatz, Galvin and Gagne ©2009
+                                          Troca de Contexto
+              Quando CPU alterna para outro processo, o sistema deve salvar o
+               estado do processo deixando o processador e carregar o estado
+               anteriormente salvo do processo novo via troca de contexto.
+              Contexto de um processo é representado na PCB
+              Tempo de troca de contexto é sobrecarga no sistema; o sistema
+               não realiza trabalho útil durante a troca de contexto.
+              Tempo de Troca de Contexto é dependente de suporte em
+               hardware.
+
+
+
+
+Operating System Concepts – 8th Edition          3.17            Silberschatz, Galvin and Gagne ©2009
+                                  Criação de Processos
+              Processo pai cria processo filho, o qual, por sua vez, pode criar outros
+               processos, formando uma árvore de processos.
+              Geralmente, processos são identificados e gerenciados via um
+               Identificador de Processos (Process IDentifier - PID)
+              Compartilhamento de Recursos
+                    Pai e filho compartilham todos os recursos.
+                    Filho compartilha um subconjunto dos recursos do pai.
+                    Pai e filho não compartilham recursos.
+              Execução
+                    Pai e filho executam concorrentemente.
+                    Pai espera até filho terminar.
+
+
+
+
+Operating System Concepts – 8th Edition         3.18                  Silberschatz, Galvin and Gagne ©2009
+                       Criação de Processos (Cont.)
+              Espaço de endereçamento
+                    Filho duplica espaço do pai.
+                    Filho tem um programa carregado no seu espaço.
+              Exemplos no UNIX
+                    Chamada de sistemas fork cria um novo processo.
+                    Chamada de sistemas exec é usada após o fork para sobrescrever o
+                     espaço de memória do processo com um novo programa.
+
+
+
+
+Operating System Concepts – 8th Edition        3.19                 Silberschatz, Galvin and Gagne ©2009
+                       Criação de Processos (Cont.)
+
+
+
+
+Operating System Concepts – 8th Edition   3.20   Silberschatz, Galvin and Gagne ©2009
+    Programa em C Criando Processos Separados
+                                          int main()
+                                          {
+                                          Pid_t pid;
+                                              /* cria outro processo */
+                                              pid = fork();
+                                              if (pid < 0) { /* ocorrência de erro*/
+                                                      fprintf(stderr, “Criação Falhou");
+                                                      exit(-1);
+                                              }
+                                              else if (pid == 0) { /* processo filho*/
+                                                      execlp("/bin/ls", "ls", NULL);
+                                              }
+                                              else { /* processo pai */
+                                                      /* pai irá esperar o filho completar
+                                              execução */
+                                                      wait (NULL);
+                                                      printf (“Filho Completou Execução");
+                                                      exit(0);
+                                              }
+                                          }
+
+
+Operating System Concepts – 8th Edition                    3.21                       Silberschatz, Galvin and Gagne ©2009
+      Uma Árvore de Processos em um Sistema Solaris
+
+
+
+
+Operating System Concepts – 8th Edition   3.22   Silberschatz, Galvin and Gagne ©2009
+                            Terminação de Processos
+              Processo executa última declaração e pede ao sistema operacional para
+               decidir (exit).
+                    Dados de saída passam do filho para o pai (via wait).
+                    Recursos do processo são desalocados pelo sistema operacional.
+              Pai pode terminar a execução do processo filho (abort).
+                    Filho se excedeu alocando recursos.
+                    Tarefa delegada ao filho não é mais necessária.
+                    Pai está terminando.
+                        Sistema operacional não permite que um filho continue sua
+                           execução se seu pai terminou.
+                        Todos os filhos terminam - Terminação em cascata.
+
+
+
+
+Operating System Concepts – 8th Edition          3.23                  Silberschatz, Galvin and Gagne ©2009
+

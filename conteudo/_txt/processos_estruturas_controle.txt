@@ -1,0 +1,285 @@
+          Processos
+
+Estruturas de Controle
+Processos e Recursos (1)
+
+
+
+
+                       2   Sistemas Operacionais
+             http://www.inf.ufes.br/~rgomes/so.htm
+
+
+Tabelas de Controle do S.O.
+
+
+
+
+                           6                         Sistemas Operacionais
+Bloco de Controle de Processo
+   Estrutura de dados (registro) usada para representar um
+    processo dentro do sistema operacional.
+   Mantém todas as informações que o S.O. precisa para
+    poder controlar a execução do processo (coleção de
+    atributos do processo).
+   Número fixo ou variável de blocos descritores de
+    processos (alocação estática x alocação dinâmica de
+    memória).
+   Process Control Block
+
+
+
+                              7                     Sistemas Operacionais
+Informações Típicas do BCP
+ Prioridade do processo.
+ Localização na memória principal.
+
+ Identificação dos arquivos abertos.
+
+ Estado do processo.
+
+ Contexto de execução (conteúdo dos registradores).
+
+ Ponteiros para encadeamento nas filas.
+
+ Informações de accounting (ex:tempo de CPU).
+
+
+
+
+                            8                    Sistemas Operacionais
+BCPs e as Filas do Sistema
+
+
+
+
+                      9      Sistemas Operacionais
+Tipos de Informações do BCP
+   As informações mantidas no BCP podem ser
+    divididas em três categorias:
+     Identificação do processo;
+     Informações de estado do processador;
+
+     Informações de controle do processo.
+
+
+
+
+                         10                   Sistemas Operacionais
+Identificação do Processo
+   Os seguintes identificadores podem estar
+    armazenados no BCP:
+     Identificador do processo;
+     Identificador do processo que o criou (processo
+
+      pai);
+     Identificador do usuário.
+
+
+
+
+                          11                  Sistemas Operacionais
+Informações de Estado da UCP (1)
+   Registradores visíveis ao usuário
+       Aqueles que podem ser referenciados por meio da
+        linguagem de máquina que o processador executa.
+   Registradores de controle e estado
+     Program Counter (PC);
+     ALU Flags: sign, zero, carry, equal, overflow;
+
+     Status: modo supervisor x usuário, interrupção
+
+      habilitada x disabilitada.
+     Stack Pointer (SP) e Frame Pointer (FP).
+
+
+
+
+                              12                       Sistemas Operacionais
+Informações de Controle do Processo (1)
+   Informações de Escalonamento e Estado:
+     Estado do processo (ready, running, suspended, etc.)
+     Prioridade (default, corrente, máxima)
+
+     Tempo de espera na fila
+
+     Tempo de execução na última fatia de tempo
+
+     Evento que o processo está aguardando
+
+
+   Estruturação de dados:
+       Um processo pode estar encadeado a outros em uma
+        fila, lista ou outra estrutura de dados.
+
+
+                              13                    Sistemas Operacionais
+Informações de Controle do Processo (2)
+   Comunicação entre processos:
+     Flags, sinais e mensagens podem estar associados com
+      a comunicação entre dois processos independentes.
+     Algumas ou todas essas informações podem estar
+
+      mantidas no BCP.
+   Privilégios em termos de memória que pode ser
+    acessada, instruções que podem ser executadas,
+    ou mesmo serviços e utilitários do sistema.
+
+
+
+                             14                   Sistemas Operacionais
+Informações de Controle do Processo (3)
+   Gerência de Memória:
+       Ponteiros para tabelas de páginas ou de segmentos que
+        descrevem a memória virtual assinalada ao processo.
+   Ownership e utilização de recursos:
+     Arquivos abertos;
+     Histórico de uso da UCP ou de outro recurso (para usos
+
+      do escalonador);
+
+
+
+
+                               15                   Sistemas Operacionais
+Troca de Contexto (1)
+ Contexto de execução: estado do processador
+ Ações na troca de contexto
+
+     Salvar o contexto do processador, incluindo o PC e outros
+      registradores.
+     Alterar o BCP do processo que está no estado “em-execução”
+
+      (running).
+     Mover o BCP para a fila apropriada.
+
+     Selecionar outro processo para execução.
+
+     Alterar o BCP do processo selecionado.
+
+     Alterar as tabelas de gerência de memória.
+
+
+       Restaurar o contexto do processo selecionado.
+
+
+                                    16                     Sistemas Operacionais
+Ações na Troca de Contexto (2)
+
+
+
+
+                      17         Sistemas Operacionais
+O Escalonador (“Scheduler”)
+ Módulo do S.O. responsável pelo controle do
+  recurso “processador”.
+ Divide o tempo da UCP entre os processos do
+
+  sistema.
+ Três tipos básicos:
+     Escalonador de curto prazo (“short-term scheduler”);
+     Escalonador de longo prazo (“long-term scheduler”);
+
+     Escalonador de médio prazo (“medium-term scheduler).
+
+
+
+
+                               18                     Sistemas Operacionais
+Escalonador de Curto Prazo (1)
+   Escalonador da UCP
+       Dispatcher, CPU Scheduler
+ Seleciona qual processo deve ser
+  executado a seguir (readyrunning).
+ É invocado muito freqüentemente (ordem
+  de milisegundos). Deve, portanto, ser
+  rápido.
+
+
+                           19       Sistemas Operacionais
+Escalonador de Curto Prazo (2)
+
+
+
+
+                       20        Sistemas Operacionais
+Escalonador de Longo Prazo
+ Escalonador de Jobs (“Job Scheduler”).
+ Seleciona quais processos devem ser levados
+  para a fila de prontos (newready).
+ Baixa freqüência de invocação (ordem de
+
+  segundos ou minutos).
+ Permite o controle da carga no sistema,
+
+  (controla o grau de multiprogramação).
+
+
+
+                        21                Sistemas Operacionais
+Escalonador de Médio Prazo (1)
+   Utiliza a técnica de swapping.
+       Swap out: a execução do processo é suspensa e o
+      seu código e dados são temporariamente copiados
+      para o disco.
+     Swap in: o processo é copiado de volta do disco para
+
+      a memória e sua execução é retomada do ponto onde
+      parou.
+   Está intimamente ligado à gerência de
+    memória.
+
+                              22                   Sistemas Operacionais
+Escalonador de Médio Prazo (2)
+
+
+
+
+                      23         Sistemas Operacionais
+Escalonamento e a Transição de Estados
+
+
+
+
+                       24                Sistemas Operacionais
+Escalonamento e as Filas do Sistema
+
+
+
+
+                         25           Sistemas Operacionais
+Tipos de Escalonadores (Resumo)
+
+
+
+
+                    26            Sistemas Operacionais
+Ciclos de CPU e de I/O (1)
+
+
+
+
+                       27    Sistemas Operacionais
+Ciclos de CPU e de I/O (histograma) (2)
+
+
+
+
+                      28                  Sistemas Operacionais
+Tipos de Processos
+    Processo CPU Bound:
+      Uso intensivo de CPU.
+      Realiza pouca operação de E/S.
+
+      Pode monopolizar a CPU, dependendo do algoritmo
+
+       de escalonamento.
+    Processo I/O Bound:
+      Orientado a I/O.
+      Devolve deliberadamente o controle da CPU.
+
+
+
+
+                            29                      Sistemas Operacionais
+

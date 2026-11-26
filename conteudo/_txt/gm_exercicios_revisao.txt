@@ -1,0 +1,321 @@
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+Lista de Exercícios: Sistemas Operacionais - Gerência de Memória
+Categoria 1: Conceitos Fundamentais e Particionamento
+1. Em sistemas monoprogramados primitivos, como o layout de memória
+era tipicamente organizado para permitir a execução de um programa do
+usuário?
+A) A memória era dividida em múltiplas partições fixas para suportar
+diversos usuários.
+B) A memória era dividida entre uma área residente para o núcleo
+(monitor) e uma área para o programa do usuário.
+C) O sistema utilizava paginação para isolar o monitor do programa do
+usuário.
+D) Não havia divisão, pois o monitor era carregado apenas quando o
+programa terminava.
+E) Toda a memória era dedicada ao programa do usuário, e o monitor
+residia em um disco rígido.
+
+2. O particionamento fixo de memória, embora simples de implementar,
+apresenta uma desvantagem significativa conhecida como fragmentação
+interna. Qual das alternativas melhor descreve esse fenômeno?
+A) Ocorre quando a memória principal se torna uma série de pequenos
+buracos espalhados que não podem ser usados.
+B) Acontece quando um processo é maior que a maior partição disponível
+no sistema.
+C) É o desperdício de espaço dentro de uma partição quando o bloco de
+dados carregado é menor que o tamanho da partição.
+D) É a necessidade de deslocar processos na memória para tornar o espaço
+livre contíguo.
+E) Ocorre quando o sistema operacional não consegue criar partições
+dinâmicas para novos processos.
+
+3. No particionamento dinâmico, uma técnica chamada "Compactação" é
+frequentemente mencionada. Qual é o seu objetivo primordial?
+A) Reduzir o tamanho das páginas do processo para que caibam em
+quadros menores.
+B) Eliminar a fragmentação externa ao deslocar processos para que a
+memória livre forme um único bloco contíguo.
+
+Página 1 de 8
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+C) Comprimir o código do programa para economizar espaço na memória
+principal.
+D) Converter endereços lógicos em endereços físicos de forma mais rápida.
+E) Dividir um processo grande em partições fixas de tamanhos iguais.
+
+4. Considere o algoritmo de alocação "Best-fit" no contexto de
+particionamento dinâmico. Como ele seleciona o bloco de memória para
+um novo processo?
+A) Escolhe o primeiro bloco disponível que seja grande o suficiente a partir
+do início da memória.
+B) Escolhe o primeiro bloco disponível a partir da posição da última
+alocação.
+C) Escolhe o bloco que tem o tamanho mais próximo (menor diferença
+positiva) ao solicitado pelo processo.
+D) Escolhe o maior bloco disponível para garantir que as sobras sejam
+úteis.
+E) Escolhe aleatoriamente qualquer bloco que suporte o tamanho do
+processo.
+
+5. Sobre o hardware de suporte à realocação e proteção (Registradores de
+Base e Limite), assinale a alternativa correta:
+A) O registrador de Limite armazena o endereço físico final da imagem do
+processo na memória.
+B) O endereço lógico é somado ao valor do registrador de Base para gerar
+o endereço físico absoluto.
+C) O hardware permite que um processo acesse qualquer endereço, desde
+que ele seja relativo.
+D) Se um endereço gerado for menor que o valor no registrador de Base,
+ocorre uma interrupção.
+E) A proteção é garantida apenas em tempo de compilação, sem
+necessidade de suporte em tempo de execução.
+
+Categoria 2: Paginação e Estruturas de Controle
+6. Qual é a principal diferença conceitual entre "Páginas" e "Quadros"
+(Frames) na gerência de memória por paginação?
+A) Páginas são pedaços de memória física, enquanto quadros são pedaços
+do processo.
+
+Página 2 de 8
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+B) Quadros são de tamanho variável e páginas são de tamanho fixo.
+C) Páginas são pedaços de um processo (visão lógica), e quadros são
+pedaços fixos da memória principal (visão física).
+D) O sistema operacional mantém uma tabela para quadros, mas não para
+páginas.
+E) Um processo pode ter mais quadros do que páginas alocadas
+simultaneamente.
+
+7. A tabela de páginas é uma estrutura de dados essencial na paginação. O
+que cada entrada (PTE) nessa tabela tipicamente contém para realizar a
+tradução de endereços?
+A) O endereço lógico inicial do processo.
+B) O número do quadro (frame) na memória principal onde a página
+correspondente está residindo.
+C) O tamanho total do segmento ao qual a página pertence.
+D) A lista de todos os processos que compartilham aquela área de
+memória.
+E) O deslocamento (offset) dentro da página física.
+
+8. Observe a imagem abaixo que ilustra a tradução de endereços em um
+sistema de paginação simples. Se um endereço lógico possui um offset de
+10 bits, qual é o tamanho da página nesse sistema?
+A) 512 bytes
+B) 1024 bytes (1 KB)
+C) 2048 bytes (2 KB)
+D) 4096 bytes (4 KB)
+E) 10 bits
+
+9. Para sistemas com grandes espaços de endereçamento (ex: 32 bits ou 64
+bits), o uso de uma tabela de páginas única e linear torna-se inviável. Qual
+técnica é comumente empregada para resolver esse problema?
+A) Uso de tabelas de páginas invertidas baseadas em registradores de
+limite.
+B) Implementação de tabelas de páginas hierárquicas (multinível).
+C) Aumento do tamanho do frame para diminuir o número de páginas.
+D) Eliminação do offset para reduzir o tamanho da entrada da tabela.
+
+
+Página 3 de 8
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+E) Armazenamento da tabela de páginas inteira dentro do cache L1 do
+processador.
+
+10. O "Translation Lookaside Buffer" (TLB) é um componente crítico para o
+desempenho da memória virtual. Qual é a sua função principal?
+A) Atuar como um cache secundário para armazenar os dados mais
+acessados da memória RAM.
+B) Funcionar como uma área de swap rápida no disco rígido.
+C) Armazenar traduções recentes de número de página para número de
+quadro para acelerar o acesso à memória.
+D) Controlar a prioridade dos processos que solicitam acesso ao
+barramento de memória.
+E) Substituir a tabela de páginas principal em caso de falha de energia.
+
+Categoria 3: Memória Virtual e Políticas de Substituição
+11. O fenômeno de "Thrashing" em sistemas de memória virtual ocorre
+quando:
+A) O processador atinge 100% de utilização devido a cálculos matemáticos
+intensos.
+B) O sistema passa a maior parte do tempo trocando páginas entre o disco
+e a memória em vez de executar instruções.
+C) Um processo tenta acessar uma área de memória protegida pelo núcleo.
+D) A memória principal está vazia e o sistema operacional não consegue
+carregar novos processos.
+E) O tamanho da página é tão grande que não há fragmentação interna.
+
+12. O "Princípio da Localidade" é a base para a eficiência da memória
+virtual. Ele afirma que:
+A) Programas tendem a acessar endereços de memória de forma
+perfeitamente aleatória ao longo do tempo.
+B) As referências de programas e dados dentro de um processo tendem a
+se agrupar no tempo e no espaço.
+C) Todos os processos devem ser carregados inteiramente na memória
+principal para evitar atrasos.
+D) O sistema operacional deve localizar os processos sempre nos
+endereços físicos mais baixos.
+
+
+Página 4 de 8
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+E) O tempo de acesso ao disco é localmente igual ao tempo de acesso à
+memória RAM.
+
+13. Considere o algoritmo de substituição de páginas "Relógio" (Clock).
+Qual é o critério utilizado para selecionar uma página para ser removida da
+memória?
+A) Remove a página que entrou por último na memória (LIFO).
+B) Remove a página que não foi referenciada recentemente, utilizando um
+bit de uso que é resetado ciclicamente.
+C) Escolhe a página que será referenciada no futuro mais distante.
+D) Substitui apenas páginas que foram modificadas (bit de escrita setado).
+E) Remove a página que ocupa o maior número de frames.
+
+14. A política de busca "Paginação por Demanda" (Demand Paging) implica
+que:
+A) O sistema operacional carrega todas as páginas de um processo antes de
+ele começar a executar.
+B) Uma página é trazida para a memória principal apenas quando ocorre
+uma referência a ela (falha de página).
+C) O usuário deve solicitar manualmente ao sistema operacional quais
+páginas deseja carregar.
+D) O sistema operacional "adivinha" quais páginas serão necessárias e as
+carrega antecipadamente.
+E) As páginas são lidas do disco apenas se o processador estiver ocioso.
+
+15. Analise o gráfico abaixo que descreve o comportamento típico de
+falhas de página em relação ao tamanho da página. Por que a taxa de
+falhas (Page Fault Rate) aumenta inicialmente à medida que o tamanho da
+página cresce a partir de valores muito pequenos?
+A) Porque páginas maiores ocupam mais espaço na tabela de páginas.
+B) Porque páginas maiores enfraquecem o efeito do princípio da localidade
+ao incluírem dados distantes da referência atual.
+C) Porque o sistema operacional gasta mais tempo lendo páginas grandes
+do disco.
+D) Porque o número de frames disponíveis na memória principal aumenta.
+E) Porque o processo inteiro cabe em uma única página no ponto inicial do
+gráfico.
+
+Página 5 de 8
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+Gabarito Comentado
+1. Resposta: B
+     •    Justificativa: Conforme o material, sistemas monoprogramados
+          dividiam a memória de forma simples entre o monitor residente e a
+          área do usuário. Não havia multiprogramação ou paginação nessas
+          arquiteturas.
+2. Resposta: C
+     •    Justificativa: A fragmentação interna ocorre quando o espaço
+          alocado (partição fixa) é maior que o processo, deixando um
+          "buraco" inutilizável dentro da partição. A fragmentação externa (A e
+          D) é típica do particionamento dinâmico.
+3. Resposta: B
+     •    Justificativa: A compactação é a solução para a fragmentação
+          externa no particionamento dinâmico, movendo processos para
+          "juntar" os espaços livres em um único bloco contíguo.
+4. Resposta: C
+     •    Justificativa: O Best-fit busca o bloco que deixa o menor resto
+          possível, ou seja, o mais próximo do tamanho solicitado. O First-fit
+          (A) e Next-fit (B) usam critérios de busca sequencial.
+5. Resposta: B
+     •    Justificativa: O endereço físico é calculado como Base + Relativo. O
+          registrador de Limite serve para verificar se o endereço relativo não
+          excede o tamanho do processo (proteção).
+6. Resposta: C
+     •    Justificativa: Páginas são divisões lógicas do processo; Frames
+          (quadros) são divisões físicas da memória RAM. Ambos possuem o
+          mesmo tamanho fixo para facilitar o mapeamento.
+
+
+
+
+Página 6 de 8
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+7. Resposta: B
+     •    Justificativa: O objetivo da tradução é saber onde a página lógica
+          está fisicamente. Portanto, a PTE armazena o número do frame
+          físico. O offset é mantido do endereço lógico original.
+8. Resposta: B
+     •    Justificativa: Um offset de 10 bits permite endereçar $2^{10}$
+          posições dentro de uma página, o que equivale a 1024 bytes (1 KB).
+9. Resposta: B
+     •    Justificativa: Tabelas hierárquicas permitem que apenas partes da
+          tabela de páginas fiquem na memória, economizando espaço em
+          sistemas com vasto endereçamento.
+10. Resposta: C
+     •    Justificativa: O TLB evita dois acessos à memória (um para a tabela e
+          outro para o dado) ao cachear as traduções mais frequentes.
+11. Resposta: B
+     •    Justificativa: Thrashing é um estado patológico onde o sistema fica
+          "hiperativo" em E/S de paginação, derrubando a utilidade da CPU
+          para quase zero.
+12. Resposta: B
+     •    Justificativa: O princípio da localidade (espacial e temporal) garante
+          que, se um dado é acessado, ele ou seus vizinhos serão acessados
+          em breve, permitindo que apenas uma parte do processo resida na
+          memória.
+13. Resposta: B
+     •    Justificativa: O algoritmo do Relógio usa o bit de uso. O ponteiro
+          percorre os frames e reseta o bit 1 para 0; se encontrar um bit 0,
+          aquela página é escolhida para substituição.
+
+
+
+
+Página 7 de 8
+                Pontifícia Universidade Católica do Rio Grande do Sul
+                                  Escola Politécnica
+                             Sistemas Operacionais – 2026/I
+                          Prof. Filipo Mór – www.filipomor.com
+
+
+14. Resposta: B
+     •    Justificativa: Na paginação por demanda, as páginas só entram na
+          RAM quando são realmente necessárias (indicadas por uma
+          interrupção de page fault).
+15. Resposta: B
+     •    Justificativa: Conforme o material, aumentar o tamanho da página
+          pode trazer dados "irrelevantes" para o conjunto de trabalho atual,
+          diluindo a localidade e aumentando as falhas até que a página se
+          torne grande o suficiente para conter o processo todo.
+
+
+
+
+Página 8 de 8
+

@@ -1,0 +1,1426 @@
+PUCRS | Escola Politécnica                                                                     SISTEMAS OPERACIONAIS • 2026/II
+
+
+
+GABARITO             |     PRÉ-PROVA P2
+Gerência de memória, E/S e arquivos • gabarito comentado e texto de apoio aos estudos
+
+
+  Como usar este material
+  Tente resolver cada questão antes de ler o comentário. Depois, confira a resposta na seção 1 e leia o
+  comentário da seção 2.
+  Cada comentário explica os conceitos envolvidos desde o início, mostra a resolução passo a passo,
+  explica por que cada alternativa errada está errada e indica onde estudar mais: as seções do livro-texto
+  (Silberschatz, Galvin e Gagne, 9ª edição) e os materiais usados em aula.
+
+
+
+1. Respostas corretas
+
+   Questão         Resposta         Questão        Resposta         Questão        Resposta         Questão       Resposta
+
+      01              D                  06            E               11               A              16             A
+      02               B                 07            A               12               D              17             C
+      03               C                 08            E               13               E              18             C
+      04              D                  09            B               14               B              19             E
+      05               C                 10            A               15               D              20             B
+
+
+2. Gabarito comentado
+
+Questão 01 Substituição de páginas I
+Resposta correta:            D) 7 e 6.
+
+O que a questão pede
+Simular os algoritmos FIFO e LRU sobre a sequência de referências 3, 4, 3, 2, 6, 3, 5, 6, 4, com 3
+quadros inicialmente vazios, e contar as faltas de página de cada um.
+
+Conceitos necessários
+      •    Página e quadro: na memória virtual, o espaço de endereçamento de um processo é dividido
+           em blocos de tamanho fixo chamados páginas. A memória física (RAM) é dividida em
+           quadros (frames) do mesmo tamanho. Para ser usada, uma página precisa estar carregada em
+           algum quadro.
+      •    Sequência de referências: a lista, em ordem, das páginas que o processo acessa. É a forma
+           padrão de comparar algoritmos de substituição: a mesma sequência e o mesmo número de
+           quadros para todos.
+      •    Falta de página (page fault): ocorre quando a página referenciada não está em nenhum
+           quadro. O sistema operacional precisa buscá-la no armazenamento, o que é muito mais lento
+           que um acesso à RAM. Quando a página já está na memória, temos um acerto (hit).
+      •    Faltas compulsórias: com a memória inicialmente vazia, o primeiro acesso a cada página
+           sempre gera falta, qualquer que seja o algoritmo.
+      •    Substituição: quando todos os quadros estão ocupados e ocorre uma falta, o SO precisa
+           escolher uma página vítima para sair. O algoritmo de substituição define qual.
+      •    FIFO (First In, First Out): a vítima é a página que entrou na memória há mais tempo. Um
+           acerto não muda a ordem de chegada.
+
+
+                                     Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 1
+PUCRS | Escola Politécnica                                                                     SISTEMAS OPERACIONAIS • 2026/II
+
+
+      •   LRU (Least Recently Used): a vítima é a página usada há mais tempo. Todo acesso, inclusive
+          um acerto, renova o “último uso” da página. A ideia vem da localidade temporal: o que foi
+          usado há pouco tende a ser usado de novo em breve.
+
+Resolução
+Nas grades abaixo, cada coluna é uma referência. As linhas Q0, Q1 e Q2 mostram o conteúdo dos
+quadros depois da referência; a célula sombreada é a página que acabou de ser carregada. F indica
+falta e · indica acerto.
+
+                             FIFO         3      4       3      2       6      3       5       6     4
+                              Q0          3      3       3      3       6      6       6       6     4
+                              Q1                 4       4      4       4      3       3       3     3
+
+                              Q2                                2       2      2       5       5     5
+                             falta        F      F       ·      F       F      F      F        ·     F
+
+
+
+No FIFO, as três primeiras páginas distintas (3, 4 e 2) enchem a memória. Na falta da página 6, sai a 3,
+a mais antiga, mesmo tendo sido usada na terceira referência. Por isso, logo em seguida, a referência
+à página 3 gera nova falta (e sai a 4). Depois, a falta da 5 expulsa a 2; a 6 é acerto; e a falta da 4 expulsa
+a 6. Total: 7 faltas.
+
+                             LRU          3      4       3      2       6      3       5       6     4
+                              Q0          3      3       3      3       3      3       3       3     4
+                              Q1                 4       4      4       6      6       6       6     6
+
+                              Q2                                2       2      2       5       5     5
+                             falta        F      F       ·      F       F      ·      F        ·     F
+
+
+
+No LRU, o acerto da página 3 na terceira referência a torna a mais recente. Assim, na falta da página 6,
+a vítima é a 4 (usada há mais tempo), e a página 3 continua na memória: a sexta referência é acerto.
+Na falta da 5, sai a 2; a 6 é acerto; na falta da 4, sai a 3, que é a menos recente naquele momento. Total:
+6 faltas.
+Resposta: FIFO com 7 faltas e LRU com 6, alternativa D.
+
+Por que as outras alternativas estão erradas
+A) 6 e 7.
+   Inverte os resultados: atribui ao FIFO a contagem do LRU e vice-versa.
+B)   7 e 7.
+     A contagem do FIFO está certa, mas o LRU foi simulado como se fosse FIFO, sem renovar a página
+     3 no acerto da terceira referência. No LRU, todo acesso atualiza a recência.
+C)   6 e 5.
+     O valor 5 é o resultado do algoritmo ótimo (OPT) para essa sequência, não do LRU; e 6 é a
+     contagem do LRU, não do FIFO. A alternativa mistura algoritmos diferentes.
+E)   8 e 6.
+     Conta uma falta a mais no FIFO. Um erro típico é tratar como falta o acerto da oitava referência
+     (página 6, que ainda estava na memória) ou mexer na fila do FIFO quando há acerto.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 9.4.2 (FIFO) e 9.4.4 (LRU). Slides de Gerência de Memória e Memória Virtual,
+  slides 51 a 55 e 63 (exercício guiado 10). Lista de Exercícios de Memória Virtual, questões Q08 e Q21.
+
+
+                                     Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 2
+PUCRS | Escola Politécnica                                                                    SISTEMAS OPERACIONAIS • 2026/II
+
+
+Questão 02 Sequência de alocações
+Resposta correta:   B) Só o Best-Fit atende os quatro pedidos. No First-Fit e no Next-Fit, o pedido de
+                436 KB não é atendido, embora restem 986 KB livres no total: fragmentação externa.
+
+O que a questão pede
+Simular First-Fit, Next-Fit e Best-Fit para quatro pedidos de memória e verificar qual política
+consegue atender todos eles.
+
+Conceitos necessários
+      •   Alocação contígua: cada processo ocupa um único bloco contínuo de endereços físicos. É a
+          forma de alocação anterior à paginação.
+      •   Espaço livre (buraco): trecho contíguo de memória não ocupado. Com processos entrando e
+          saindo, a memória vira um mosaico de áreas ocupadas e buracos de tamanhos variados.
+      •   Sobra: quando um pedido ocupa só parte de um buraco, o restante continua livre, na mesma
+          posição. Neste enunciado, o pedido ocupa o início do buraco.
+      •   First-Fit: percorre os buracos desde o início da memória e usa o primeiro grande o suficiente.
+          É rápido, mas tende a deixar pedaços pequenos no começo da memória.
+      •   Next-Fit: parecido com o First-Fit, mas a busca continua de onde a anterior parou, em vez de
+          recomeçar do início. Pela regra do enunciado, a busca começa no espaço da última alocação
+          (incluindo a sobra dele) e percorre a lista de forma circular.
+      •   Best-Fit: examina todos os buracos e escolhe o menor que comporte o pedido, para deixar a
+          menor sobra possível naquele momento.
+      •   Fragmentação externa: existe memória livre suficiente somando todos os buracos, mas ela
+          está espalhada em pedaços não contíguos, e nenhum deles comporta o pedido sozinho.
+      •   Fragmentação interna: espaço desperdiçado dentro de um bloco já atribuído a um processo,
+          como uma partição fixa maior que o processo. Não ocorre nesta questão, porque cada pedido
+          recebe exatamente o tamanho pedido.
+
+Resolução
+Os buracos, em ordem de endereço, são 110, 510, 210, 310 e 610 KB, que somam 1.750 KB. A tabela
+mostra o espaço escolhido em cada passo e a sobra resultante.
+
+Pedido           First-Fit                           Next-Fit                                Best-Fit
+    222 KB       510 → sobra 288                     510 → sobra 288                         310 → sobra 88
+    427 KB       610 → sobra 183                     610 → sobra 183                         510 → sobra 83
+    115 KB       sobra de 288 → 173                  sobra de 183 → 68                       210 → sobra 95
+                 não atendido: livres 110, 173,      não atendido: livres 110, 288,
+    436 KB                                                                                   610 → sobra 174
+                 210, 310 e 183 (986 KB)             210, 310 e 68 (986 KB)
+
+      •   First-Fit. O pedido de 222 KB pula o buraco de 110 e usa o de 510. O de 427 só cabe no de 610. O
+          de 115 usa a sobra de 288 deixada pelo primeiro pedido, porque ela vem antes na memória.
+          Para 436 KB, nenhum buraco serve.
+      •   Next-Fit. Os dois primeiros pedidos coincidem com o First-Fit. A busca do terceiro começa no
+          espaço de 610 KB, onde ocorreu a última alocação, e a sobra dele (183 KB) já comporta 115 KB,
+          que fica com 68 KB de sobra. Para 436 KB, a busca dá a volta na lista e não encontra espaço.
+      •   Best-Fit. Para 222 KB, o menor buraco suficiente é o de 310. Para 427, o de 510. Para 115, o de
+          210. O buraco de 610 KB chega intacto ao último pedido e o atende.
+No First-Fit e no Next-Fit sobram 986 KB livres, mais que o dobro dos 436 KB pedidos, mas espalhados
+em buracos menores: é fragmentação externa. Só o Best-Fit atende os quatro pedidos, alternativa B.
+
+                                   Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 3
+PUCRS | Escola Politécnica                                                                  SISTEMAS OPERACIONAIS • 2026/II
+
+
+Atenção: o Best-Fit não é sempre o melhor. Nesta sequência ele preservou o maior buraco, mas em
+outras ele cria sobras pequenas demais para qualquer uso. Nenhuma política elimina a fragmentação
+externa; o resultado depende do padrão de pedidos e liberações.
+
+Por que as outras alternativas estão erradas
+A) Os três algoritmos atendem os quatro pedidos, pois os espaços livres somam 1.750 KB e os pedidos somam 1.200
+   KB.
+   Somar os espaços livres e comparar com a soma dos pedidos ignora a contiguidade: cada pedido
+   precisa caber inteiro num único buraco. É exatamente esse engano que a fragmentação externa
+   explica.
+C)   Só o First-Fit atende os quatro pedidos. No Best-Fit, as sobras de 83, 88 e 95 KB impedem a alocação de 436 KB.
+     Inverte o resultado. No First-Fit o pedido de 436 KB falha. No Best-Fit ele é atendido pelo espaço
+     de 610 KB, que chega intacto ao último pedido; as sobras pequenas não atrapalham porque não
+     são usadas para esse pedido.
+D) No Next-Fit, o pedido de 115 KB usa a sobra de 288 KB do espaço de 510 KB, e os quatro pedidos são atendidos.
+   No Next-Fit, a busca do pedido de 115 KB começa no espaço de 610 KB, onde ocorreu a última
+   alocação (a do pedido de 427 KB). Por isso ele usa a sobra de 183 KB, e não a de 288. E o pedido de
+   436 KB fica sem espaço.
+E)   No First-Fit, o pedido de 436 KB falha por fragmentação interna, pois as sobras ficam dentro de blocos já
+     atribuídos.
+     O nome do problema está errado. O espaço livre está fora dos blocos atribuídos, espalhado entre
+     eles: isso é fragmentação externa. Fragmentação interna seria desperdício dentro de um bloco já
+     entregue a um processo, o que não acontece quando cada pedido recebe o tamanho exato.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 8.3.2 (alocação de memória: First-Fit e Best-Fit) e 8.3.3 (fragmentação). O
+  Next-Fit é apresentado em Stallings, capítulo 7, seção 7.2. Slides de Gerência de Memória, slides 16 a 19.
+  Atividade prática “Comportamentos surpreendentes da gerência de memória”, tema 3 (fragmentação
+  externa), e o capítulo 17 do livro OSTEP indicado nela.
+
+
+
+Questão 03 Métodos de acesso I
+Resposta correta:   C) Um banco de dados lê o registro número 8.421 sem ler os registros
+                anteriores.
+
+O que a questão pede
+Reconhecer, entre cinco situações, aquela que exemplifica o acesso direto a um arquivo.
+
+Conceitos necessários
+      •   Método de acesso: a forma como um programa percorre o conteúdo de um arquivo para ler
+          ou escrever dados.
+      •   Registro: unidade lógica de dados dentro do arquivo, como uma linha, um cadastro ou um
+          bloco de tamanho fixo.
+      •   Ponteiro de posição: o SO guarda, para cada arquivo aberto, a posição atual de leitura e
+          escrita. Cada leitura começa ali, e o ponteiro avança depois dela.
+      •   Acesso sequencial: os registros são processados em ordem, um após o outro, com operações
+          como read next e write next. É o modelo herdado das fitas magnéticas e o mais comum:
+          compiladores e editores de texto leem arquivos assim.
+
+
+
+
+                                  Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 4
+PUCRS | Escola Politécnica                                                                    SISTEMAS OPERACIONAIS • 2026/II
+
+
+      •   Acesso direto (aleatório): o arquivo é visto como uma sequência numerada de registros ou
+          blocos, e o programa pode ler ou escrever qualquer um deles pelo número (read n), em
+          qualquer ordem, sem passar pelos anteriores. É o modelo dos discos, essencial para bancos
+          de dados.
+
+Resolução
+Um banco de dados que lê o registro 8.421 diretamente, sem ler os 8.421 registros anteriores, usa
+acesso direto: a posição do registro é calculada a partir do número dele, e o SO vai direto ao bloco
+correspondente. Bancos de dados precisam disso para responder rapidamente a consultas sobre um
+item específico. Resposta: C.
+
+Por que as outras alternativas estão erradas
+A) Um compilador lê o código-fonte do primeiro ao último caractere.
+   O compilador lê o código-fonte do primeiro ao último caractere, em ordem: é o exemplo clássico
+   de acesso sequencial.
+B)   Um editor de texto carrega um documento inteiro, do início ao fim.
+     Carregar um documento inteiro, do início ao fim, também é acesso sequencial.
+D) Um programa de backup copia um arquivo bloco a bloco, em ordem.
+   Copiar um arquivo bloco a bloco, em ordem, é acesso sequencial, mesmo que o disco permitisse
+   acesso direto. O que define o método é o padrão de acesso usado pelo programa.
+E)   Um leitor de fita magnética processa um registro após o outro.
+     A fita magnética é justamente a origem do modelo sequencial: para chegar a um registro, é
+     preciso passar por todos os anteriores.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 11.2.1 (acesso sequencial) e 11.2.2 (acesso direto). Slides de Interface do
+  Sistema de Arquivos, slides 6 e 7. Trabalho SimES, experimento X3 (acesso sequencial de um
+  compilador × acesso direto de um banco de dados).
+
+
+
+Questão 04 Políticas da memória virtual
+Resposta correta:            D) I-Load control; II-Cleaning; III-Placement; IV-Scope; V-Resident set.
+
+O que a questão pede
+Associar cinco decisões do gerenciador de memória virtual às políticas que as tomam.
+
+Conceitos necessários
+Um sistema com memória virtual precisa tomar várias decisões sobre as páginas dos processos. A
+terminologia usada nos slides, que vem do livro de Stallings, separa essas decisões em políticas:
+
+
+
+
+                                    Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 5
+PUCRS | Escola Politécnica                                                                    SISTEMAS OPERACIONAIS • 2026/II
+
+
+Política                     Pergunta que ela responde                        Exemplos
+                             Quando trazer uma página para a
+Fetch (busca)                                                                 paginação por demanda; pré-paginação
+                             memória?
+                                                                        qualquer quadro livre; em NUMA, um
+Placement
+                             Onde, na memória física, colocar a página? quadro no nó mais próximo da CPU que
+(posicionamento)
+                                                                        usa a página
+Replacement
+                             Qual página remover quando falta espaço?         FIFO, LRU, OPT, Clock
+(substituição)
+Resident set
+                             Quantos quadros cada processo recebe?            alocação fixa ou variável
+(conjunto residente)
+                                                                              local (só do próprio processo) ou global
+Scope (escopo)               De quais processos pode sair a vítima?
+                                                                              (de qualquer processo)
+                             Quando gravar no disco as páginas                na hora da substituição ou
+Cleaning (limpeza)
+                             modificadas?                                     antecipadamente, em lote
+                             Como manter listas de quadros livres e
+Buffering                                                                     page buffering
+                             modificados para reaproveitar páginas?
+Load control                 Quantos processos manter ativos ao               suspender processos para conter o
+(controle de carga)          mesmo tempo?                                     thrashing
+
+      •    Página modificada (dirty): página alterada desde que foi carregada. Antes que o quadro dela
+           seja reutilizado, o conteúdo precisa ser gravado no disco, ou a alteração se perde. O bit M da
+           tabela de páginas indica essa situação.
+      •    Thrashing: situação em que os processos não têm quadros suficientes para as páginas que
+           usam com frequência e passam a expulsar páginas que logo voltarão a usar. O sistema
+           trabalha muito com paginação e conclui pouco trabalho útil. O remédio é diminuir o número
+           de processos ativos.
+      •    NUMA (Non-Uniform Memory Access): arquitetura com vários processadores em que cada
+           um tem uma memória local, mais rápida, e acessa a memória dos outros nós com latência
+           maior.
+      •    Grau de multiprogramação: quantidade de processos ativos na memória ao mesmo tempo.
+
+Resolução
+      •    I. Decidir quantos processos manter ativos é controle do grau de multiprogramação: load
+           control.
+      •    II. Decidir quando gravar páginas modificadas é cleaning.
+      •    III. Escolher o nó NUMA, ou seja, onde a página vai morar na memória física, é placement.
+      •    IV. Definir se a vítima pode ser de outro processo é o escopo da substituição (scope).
+      •    V. Definir quantos quadros cada processo recebe é a gestão do conjunto residente (resident
+           set).
+A única alternativa com as cinco associações corretas é a D.
+
+Por que as outras alternativas estão erradas
+A) I-Load control; II-Replacement; III-Fetch; IV-Scope; V-Resident set.
+   Erra II e III. A substituição (replacement) escolhe qual página sai, não quando gravar páginas
+   modificadas. A busca (fetch) decide quando trazer uma página, não onde colocá-la.
+B)   I-Resident set; II-Cleaning; III-Placement; IV-Load control; V-Scope.
+     Erra I, IV e V. O conjunto residente trata de quadros por processo, não do número de processos
+     ativos. Load control não define de onde sai a vítima. E scope não define quantos quadros cada
+     processo recebe.
+
+                                    Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 6
+PUCRS | Escola Politécnica                                                                     SISTEMAS OPERACIONAIS • 2026/II
+
+
+C)   I-Load control; II-Cleaning; III-Fetch; IV-Replacement; V-Resident set.
+     Erra III e IV. Escolher o nó NUMA é posicionamento, não busca. E a restrição “de qual processo
+     pode sair a vítima” é o escopo; a substituição escolhe a página dentro do conjunto permitido pelo
+     escopo.
+E)   I-Scope; II-Buffering; III-Placement; IV-Replacement; V-Load control.
+     Erra I, II, IV e V. Escopo não controla o número de processos; buffering mantém listas de
+     quadros, mas não decide quando gravar; e load control não define quadros por processo.
+
+  Para saber mais
+  Stallings, Operating Systems: Internals and Design Principles, capítulo 8, seção 8.2. Silberschatz, 9ª ed.,
+  seções 9.5 (alocação de quadros, incluindo 9.5.3, substituição global × local, e 9.5.4, NUMA) e 9.6
+  (thrashing). Slides de Gerência de Memória, slides 47 a 50 e 64 a 68.
+
+
+
+Questão 05 Hierarquia de memória
+Resposta correta:            C) 1. Registradores · 2. Caches L1/L2/L3 · 3. RAM · 4. SSD · 5. HDD
+
+O que a questão pede
+Ordenar os níveis da hierarquia de memória do topo (mais rápido) para a base (maior capacidade).
+
+Conceitos necessários
+A hierarquia de memória organiza os dispositivos de armazenamento em níveis. Quanto mais perto
+da CPU, mais rápido, menor e mais caro por byte é o nível. Quanto mais longe, maior, mais lento e
+mais barato. A tabela resume ordens de grandeza típicas, com base nos slides da disciplina.
+
+Nível                          Capacidade típica               Tempo de acesso                  Observação
+1. Registradores               poucos bytes                    cerca de 1 ciclo                 dentro do núcleo da CPU
+                                                                                                cópias de dados usados há
+2. Caches L1, L2 e L3          KB a dezenas de MB              poucos ciclos
+                                                                                                pouco
+3. RAM                         GB                              dezenas a centenas de ns         memória principal; volátil
+                                                                                                memória flash, sem partes
+4. SSD                         centenas de GB a TB             dezenas a centenas de µs
+                                                                                                móveis
+                                                                                                discos magnéticos, com
+5. HDD                         TB ou mais                      milissegundos
+                                                                                                partes mecânicas
+
+      •   Volátil: perde o conteúdo quando a energia é desligada, como registradores, caches e RAM.
+          SSD e HDD são não voláteis.
+      •   Cache: memória pequena e rápida que guarda cópias de dados de um nível mais lento.
+          Funciona por causa da localidade: os programas tendem a reutilizar dados recentes e
+          próximos.
+
+Resolução
+Do topo para a base: 1. registradores, 2. caches L1/L2/L3, 3. RAM, 4. SSD e 5. HDD. A hierarquia
+funciona porque a maior parte dos acessos é atendida pelos níveis de cima, e só uma fração pequena
+precisa descer até os níveis lentos. Resposta: C.
+
+Por que as outras alternativas estão erradas
+A) 1. Caches L1/L2/L3 · 2. Registradores · 3. RAM · 4. HDD · 5. SSD
+   Põe as caches acima dos registradores e o HDD acima do SSD. Os registradores ficam dentro do
+   núcleo e são mais rápidos que qualquer cache; o HDD, com partes mecânicas, leva
+   milissegundos, enquanto o SSD leva microssegundos.
+
+
+                                     Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 7
+PUCRS | Escola Politécnica                                                                      SISTEMAS OPERACIONAIS • 2026/II
+
+
+B)   1. RAM · 2. Registradores · 3. Caches · 4. SSD · 5. HDD
+     Põe a RAM no topo, acima de registradores e caches. A RAM é muito mais lenta que ambos; as
+     caches existem justamente para esconder essa lentidão.
+D) 1. Registradores · 2. RAM · 3. Caches · 4. HDD · 5. SSD
+   Põe a RAM acima das caches e o HDD acima do SSD. As duas trocas invertem a relação de
+   velocidade.
+E)   1. SSD · 2. RAM · 3. Caches · 4. Registradores · 5. HDD
+     Põe o SSD no topo e os registradores no quarto nível, invertendo quase toda a hierarquia.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 1.2.2 (estrutura de armazenamento, com a figura da hierarquia) e 1.8.3
+  (caching). Slides de Gerência de Memória, slide 3.
+
+
+
+Questão 06 CPU e controladoras
+Resposta correta:   E) Na E/S mapeada em memória, os registradores da controladora ocupam
+                endereços do espaço de memória; por isso, um ponteiro errado pode alterá-los.
+
+O que a questão pede
+Identificar a afirmação correta sobre como a CPU se comunica com as controladoras de dispositivos.
+
+Conceitos necessários
+      •   Porta: ponto de conexão de um dispositivo com o computador, como uma porta USB.
+      •   Barramento: conjunto de fios compartilhados por vários dispositivos, com um protocolo
+          rígido que define as mensagens que podem trafegar. Exemplo atual: PCI Express (PCIe).
+      •   Controladora: circuito que opera uma porta, um barramento ou um dispositivo. Pode ser
+          simples ou ter processador e memória próprios. A CPU conversa com ela lendo e escrevendo
+          nos registradores dela.
+      •   Registradores da controladora: normalmente quatro: status (estado), control (comandos),
+          data-in (dados de entrada) e data-out (dados de saída). A questão 14 detalha cada um.
+Há duas formas de a CPU chegar a esses registradores:
+
+                                                                               E/S mapeada em memória (memory-
+                             E/S por portas (port-mapped)
+                                                                               mapped)
+Onde ficam os                num espaço de endereços próprio,                  em endereços do próprio espaço de
+registradores                separado da memória                               memória
+Como a CPU os                instruções especiais de E/S (IN e OUT, no         as mesmas instruções de load e store
+acessa                       x86)                                              usadas para a RAM
+                                                                               rápida para grandes volumes; um ponteiro
+                                                                               errado pode escrever num registrador de
+Vantagens e riscos           isolamento natural da memória
+                                                                               dispositivo, por isso o SO protege essas
+                                                                               regiões
+                                                                               em todas as arquiteturas; nos
+Onde existe                  só em processadores x86                           processadores ARM, como o Apple M1, é a
+                                                                               única forma
+
+Resolução
+Na E/S mapeada em memória, os registradores da controladora aparecem como endereços de
+memória e são acessados por instruções comuns. Como qualquer escrita na memória pode atingi-los,
+
+
+
+
+                                      Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 8
+PUCRS | Escola Politécnica                                                                SISTEMAS OPERACIONAIS • 2026/II
+
+
+um ponteiro com valor errado pode alterar o estado de um dispositivo. A alternativa E descreve
+exatamente isso.
+
+Por que as outras alternativas estão erradas
+A) Na E/S por portas, os registradores da controladora ficam no mesmo espaço de endereços da RAM e são
+   acessados por instruções comuns de load e store.
+   Descreve a E/S mapeada em memória, mas a atribui à E/S por portas. Na E/S por portas, os
+   registradores ficam num espaço separado e exigem instruções especiais.
+B)   Barramento é o ponto de conexão de um único dispositivo; porta é o conjunto de fios compartilhados com um
+     protocolo de mensagens.
+     Troca as definições: porta é o ponto de conexão de um dispositivo; barramento é o conjunto de
+     fios compartilhados com um protocolo de mensagens.
+C)   Um Mac com Apple M1 Pro usa instruções IN e OUT para acessar suas controladoras.
+     O M1 é um processador ARM e não tem instruções IN e OUT: usa apenas E/S mapeada em
+     memória. A Prática 1 da aula de E/S mostrou isso, pois no Mac não há portas de E/S para listar.
+D) Na E/S mapeada em memória, a CPU precisa de instruções especiais, diferentes das que acessam a RAM.
+   É o contrário: na E/S mapeada em memória, a CPU usa as mesmas instruções que acessam a RAM.
+   Instruções especiais são característica da E/S por portas.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seção 13.2 (hardware de E/S, figuras 13.1 e 13.2). Slides de Gestão de Entrada e
+  Saída, slides 5 a 7. Prática 1 da aula (01_hardware.py, pasta Gestao_IO do repositório Aulas_SisOp).
+
+
+
+Questão 07 Política de busca
+Resposta correta:   A) A pré-paginação tende a beneficiar X, pois as próximas páginas são
+                previsíveis e podem ser carregadas em lote. Em Y, ela tende a gastar RAM e E/S com
+                páginas que não serão usadas.
+
+O que a questão pede
+Avaliar, a partir do padrão de acesso de cada programa mostrado nos gráficos, quando a pré-
+paginação ajuda e quando atrapalha.
+
+Conceitos necessários
+      •   Política de busca (fetch): decide quando uma página é trazida para a memória.
+      •   Paginação por demanda: a página só é carregada quando é referenciada pela primeira vez,
+          depois de uma falta. Nunca traz páginas inúteis, mas causa muitas faltas no início da
+          execução e a cada mudança de fase do programa.
+      •   Pré-paginação: ao tratar uma falta, o SO traz também outras páginas, normalmente as
+          seguintes, na mesma operação. É uma aposta: se essas páginas forem usadas logo, evita faltas
+          futuras; se não forem, desperdiça quadros e tempo de E/S, e ainda pode expulsar páginas
+          úteis.
+      •   Padrão de acesso: a forma como as páginas são referenciadas ao longo do tempo. Os gráficos
+          mostram, em cada referência, o número da página acessada.
+      •   Localidade espacial: tendência de, após acessar um endereço, o programa acessar endereços
+          próximos. Quanto mais forte, mais previsíveis são as próximas páginas.
+      •   Leitura em lote: trazer várias páginas contíguas numa única operação custa menos que fazer
+          várias operações separadas, porque o custo fixo de cada requisição ao dispositivo é pago uma
+          vez só.
+
+
+                                Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 9
+PUCRS | Escola Politécnica                                                                  SISTEMAS OPERACIONAIS • 2026/II
+
+
+Resolução
+      •   Programa X. No gráfico, os pontos formam uma linha crescente: cada página é usada
+          algumas vezes e, em seguida, o programa passa para a página seguinte. A próxima página é
+          sempre previsível. A pré-paginação acerta a aposta: as páginas trazidas antes serão usadas, as
+          faltas diminuem e a E/S é feita em lote.
+      •   Programa Y. Os pontos estão espalhados: a próxima página é sorteada. As páginas vizinhas
+          de uma página acessada raramente serão usadas em seguida. A pré-paginação gasta quadros e
+          E/S à toa e pode expulsar páginas que seriam úteis.
+Resposta: A.
+
+Por que as outras alternativas estão erradas
+B)   A pré-paginação sempre reduz o número de faltas, qualquer que seja o padrão de acesso.
+     “Sempre” é falso. No programa Y, a pré-paginação pode até aumentar o número de faltas, porque
+     as páginas trazidas sem necessidade ocupam quadros e empurram para fora páginas que seriam
+     usadas.
+C)   A paginação por demanda traz para a memória páginas que nunca serão referenciadas, o que a torna pior que
+     a pré-paginação nos dois programas.
+     Está invertida. A paginação por demanda nunca traz páginas que não foram referenciadas. Quem
+     pode trazer páginas inúteis é a pré-paginação.
+D) A pré-paginação favorece Y, porque acessos aleatórios distribuem melhor as faltas entre as páginas.
+   Acessos aleatórios são exatamente o caso em que a previsão falha. Não há como adivinhar a
+   próxima página de Y.
+E)   Nos dois programas, a escolha é indiferente: a política de busca (fetch) só decide qual página remover da
+     memória.
+     Confunde busca com substituição. Escolher qual página remover é a política de substituição
+     (replacement). A política de busca decide quando trazer páginas, e a escolha entre demanda e
+     pré-paginação muda bastante o resultado nos dois programas.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 9.2 (paginação por demanda) e 9.9.1 (pré-paginação). Slides de Gerência de
+  Memória, slides 42 (localidade) e 48 (política de busca). Lista de Exercícios de Memória Virtual,
+  questões Q16 e Q27 (item g).
+
+
+
+Questão 08 Integridade de arquivos
+Resposta correta:   E) Só o hash acusa II; III é acusado apenas pela mudança do identificador; IV
+                não é acusado por nenhum dos dados registrados.
+
+O que a questão pede
+Descobrir quais dos dados registrados pela ferramenta (nome, identificador, tamanho, mtime e hash)
+mudam em cada um dos quatro eventos.
+
+Conceitos necessários
+Para o sistema de arquivos, um arquivo não é uma coisa só. Suas informações ficam em três lugares
+diferentes:
+      •   Entrada de diretório: associa um nome a um identificador. O nome do arquivo mora no
+          diretório, não no arquivo.
+
+
+
+
+                                 Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 10
+PUCRS | Escola Politécnica                                                                 SISTEMAS OPERACIONAIS • 2026/II
+
+
+      •    Inode: no Unix e no Linux, a estrutura que guarda os atributos do arquivo: identificador (o
+           próprio número do inode), tamanho, dono, permissões, datas e os ponteiros para os blocos de
+           dados. O nome genérico dessa estrutura é bloco de controle de arquivo (FCB).
+      •    Blocos de dados: guardam o conteúdo do arquivo.
+      •    mtime e ctime: o mtime registra a última modificação do conteúdo. O ctime registra a última
+           mudança de atributos, como permissões. Programas podem alterar o mtime diretamente: o
+           os.utime() do Python e o comando touch fazem isso. Por isso, datas não provam que um
+           arquivo está íntegro.
+      •    Hash criptográfico (SHA-256): função que calcula um resumo de tamanho fixo a partir dos
+           bytes do conteúdo. Conteúdos iguais geram o mesmo hash; trocar um único byte muda o
+           hash completamente. O hash não considera o nome nem os atributos.
+Três operações do enunciado afetam essas estruturas de forma diferente:
+      •    Renomear altera só a entrada de diretório. O inode, o identificador, as datas e o conteúdo
+           continuam os mesmos.
+      •    Copiar cria um arquivo novo, com outro inode e outros blocos, mesmo que o conteúdo seja
+           idêntico. “Preservar as datas” copia o mtime, mas não o identificador.
+      •    chmod altera as permissões, que ficam no inode. O conteúdo e o mtime não mudam; só o
+           ctime muda.
+
+Resolução
+Evento       Nome              Identificador           Tamanho            mtime                    SHA-256
+      I             muda               igual                 igual                igual                      igual
+     II             igual              igual                 igual           igual (forjado)               muda
+     III            igual             muda                   igual         igual (preservado)                igual
+     IV             igual              igual                 igual                igual                      igual
+
+      •    I. O nome app.cfg some e aparece app.conf, com o mesmo identificador e o mesmo hash. A
+           ferramenta reconhece uma renomeação.
+      •    II. Trocar 16 bytes por outros 16 mantém o tamanho, e o mtime foi restaurado com os.utime().
+           Só o hash denuncia a alteração do conteúdo.
+      •    III. O nome final é o mesmo, o conteúdo é o mesmo (hash igual), o tamanho é o mesmo e as
+           datas foram preservadas. Mas a cópia é outro arquivo, com outro inode: só o identificador
+           muda.
+      •    IV. As permissões ficam no inode, mas não constavam do registro. O chmod não muda o
+           conteúdo nem o mtime. Nenhum dado registrado acusa a mudança.
+Resposta: E. A lição é que o hash do conteúdo é a prova mais forte de integridade, mas não basta
+sozinho: ferramentas reais, como Tripwire e AIDE, registram também identificador, dono e
+permissões.
+
+Por que as outras alternativas estão erradas
+A) Em II, a comparação de tamanho e mtime acusa a alteração, porque mudar o conteúdo sempre atualiza a data
+   de modificação.
+   Mudar o conteúdo atualiza o mtime automaticamente, mas no evento II a data foi restaurada de
+   propósito com os.utime(). Como o tamanho também não mudou, tamanho e mtime não acusam
+   nada. Datas são metadados que podem ser forjados.
+B)   Em I, o hash muda, pois o nome do arquivo é armazenado nos blocos de dados junto com o conteúdo.
+     O nome mora na entrada de diretório, não nos blocos de dados, e o hash é calculado só sobre o
+     conteúdo. Renomear não muda o hash.
+
+                                Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 11
+PUCRS | Escola Politécnica                                                                    SISTEMAS OPERACIONAIS • 2026/II
+
+
+C)   Em III, a cópia preserva o identificador do original; por isso, nenhum dado registrado acusa a troca.
+     Uma cópia é sempre um arquivo novo, com novo inode. Preservar as datas não preserva o
+     identificador. Por isso o identificador acusa a troca.
+D) Em IV, o hash muda, pois as permissões ficam gravadas nos blocos de dados do arquivo.
+   As permissões são atributos e ficam no inode, não nos blocos de dados. O hash do conteúdo não
+   muda com chmod.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 11.1.1 (atributos), 11.1.2 (operações), 11.6 (proteção) e 12.2 (bloco de controle
+  de arquivo). Slides de Interface do Sistema de Arquivos, slides 4, 5, 14 e 15. Prática “Arquivos e E/S na
+  prática”, estações 1 (identidade e links) e 5 (proteção). Prática “O antivírus por dentro”, etapa 4.
+
+
+
+Questão 09 Escolha de um espaço livre
+Resposta correta:   B) First-Fit: 450 KB (sobra 220); Next-Fit: 350 KB (sobra 120); Best-Fit: 250 KB
+                (sobra 20).
+
+O que a questão pede
+Aplicar First-Fit, Next-Fit e Best-Fit a um único pedido de 230 KB e indicar o espaço escolhido e a
+sobra em cada caso.
+
+Conceitos necessários
+As três políticas são as mesmas da questão 02: o First-Fit usa o primeiro buraco suficiente a partir do
+início; o Next-Fit usa o primeiro suficiente a partir do ponto de partida indicado; o Best-Fit usa o
+menor buraco suficiente. A sobra é o tamanho do buraco menos o tamanho do pedido.
+
+Resolução
+Política              Busca                                                        Escolhido              Sobra
+First-Fit             150 não serve; 450 serve                                               450 KB             220 KB
+                      começa logo após o 250; o primeiro examinado é o
+Next-Fit                                                                                     350 KB             120 KB
+                      350, que serve
+Best-Fit              candidatos ≥ 230: 450, 250, 350 e 600; o menor é 250                   250 KB               20 KB
+
+Resposta: B.
+
+Por que as outras alternativas estão erradas
+A) First-Fit: 250 KB (sobra 20); Next-Fit: 350 KB (sobra 120); Best-Fit: 250 KB (sobra 20).
+   O First-Fit percorre os buracos desde o início e para no primeiro suficiente. O de 450 KB vem
+   antes do de 250 KB, então o First-Fit nunca chega ao de 250.
+C)   First-Fit: 450 KB (sobra 220); Next-Fit: 600 KB (sobra 370); Best-Fit: 250 KB (sobra 20).
+     O Next-Fit começa logo após o buraco de 250 KB, e o primeiro examinado, o de 350 KB, já
+     comporta o pedido. O de 600 KB só seria escolhido se a busca começasse depois do de 350.
+D) First-Fit: 450 KB (sobra 220); Next-Fit: 350 KB (sobra 120); Best-Fit: 350 KB (sobra 120).
+   O Best-Fit escolhe o menor buraco suficiente, que é o de 250 KB (sobra de 20 KB), e não o de 350
+   KB.
+E)   First-Fit: 600 KB (sobra 370); Next-Fit: 450 KB (sobra 220); Best-Fit: 250 KB (sobra 20).
+     O First-Fit para no de 450 KB, antes de chegar ao de 600. E o Next-Fit, partindo de depois do 250,
+     usa o de 350, e não o de 450.
+
+
+
+
+                                  Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 12
+PUCRS | Escola Politécnica                                                                     SISTEMAS OPERACIONAIS • 2026/II
+
+
+
+  Para saber mais
+  Silberschatz, 9ª ed., seção 8.3.2. Stallings, capítulo 7, seção 7.2 (inclui o Next-Fit). Slides de Gerência de
+  Memória, slides 18 e 19 (exercício guiado 3, do qual esta questão é uma variação).
+
+
+
+Questão 10 Relocação e proteção
+Resposta correta:            A) 0 → 21.000; 3.150 → 24.150; 4.799 → 25.799; 4.800 e 6.000 geram trap para o SO.
+
+O que a questão pede
+Converter cinco endereços relativos em endereços físicos e identificar quais deles o hardware deve
+barrar.
+
+Conceitos necessários
+      •   Endereço relativo (ou lógico): a posição que o programa enxerga, contada a partir do início
+          da sua própria área. Para o programa, a memória sempre começa no endereço 0.
+      •   Endereço físico: a posição real do byte na RAM.
+      •   Registrador BASE: fica na CPU e guarda o endereço físico onde começa a área do processo em
+          execução.
+      •   Registrador LIMITE: também fica na CPU e guarda o tamanho dessa área.
+      •   Quem altera BASE e LIMITE: só o sistema operacional, em modo núcleo. Ele carrega os
+          valores do processo que vai executar a cada troca de contexto.
+      •   MMU (unidade de gerência de memória): o hardware que, a cada acesso à memória, faz duas
+          operações. Primeiro, testa se 0 ≤ relativo < LIMITE. Se o teste passa, calcula físico = BASE +
+          relativo. Se não passa, gera um trap: uma exceção que interrompe o programa e entrega o
+          controle ao SO.
+      •   Por que “<” e não “≤”: com LIMITE = 4.800 bytes, as posições válidas vão de 0 a 4.799. São
+          4.800 posições, contando o zero. O último endereço válido é sempre LIMITE − 1.
+
+Resolução
+Endereço relativo                 É menor que 4.800?                    Resultado
+               0                                  sim                   21.000 + 0 = 21.000
+             3.150                                sim                   21.000 + 3.150 = 24.150
+             4.799                                sim                   21.000 + 4.799 = 25.799
+             4.800                                não                   trap para o SO
+             6.000                                não                   trap para o SO
+
+Resposta: A.
+
+Por que as outras alternativas estão erradas
+B)   0 → 21.000; 3.150 → 24.150; 4.799 → 25.799; 4.800 → 25.800; somente 6.000 gera trap.
+     Aceita 4.800 como válido. É o erro clássico de “fora por um”: confunde o tamanho da área com o
+     último endereço dela.
+C)   0 → 4.800; 3.150 → 7.950; 4.799 → 9.599; 4.800 e 6.000 geram trap.
+     Soma LIMITE em vez de BASE. LIMITE é um tamanho, não uma posição na memória.
+D) 0 → 21.000; 3.150 → 24.150; todos os endereços são válidos, porque 6.000 < 21.000.
+   Compara o endereço relativo com BASE. A proteção compara o deslocamento com o tamanho da
+   área (LIMITE), e não com o endereço físico onde ela começa.
+
+
+
+
+                                    Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 13
+PUCRS | Escola Politécnica                                                                    SISTEMAS OPERACIONAIS • 2026/II
+
+
+E)   0 → 25.800; 3.150 → 28.950; 4.799 → 30.599; 4.800 e 6.000 geram trap.
+     Soma BASE + LIMITE + relativo. Todos os resultados cairiam depois do fim da área do processo.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 8.1.1 (hardware básico) e 8.3.1 (proteção de memória). Slides de Gerência de
+  Memória, slides 8 a 11 (exercício guiado 1) e questão 4 dos exercícios finais.
+
+
+
+Questão 11 Conjunto residente
+Resposta correta:   A) O conjunto residente inicial é {P0, P2, P4}. Ocorrem 2 faltas, em P5 e em P1, e
+                o conjunto termina como {P0, P1, P2, P4, P5}.
+
+O que a questão pede
+Identificar o conjunto residente inicial, contar as faltas de página de uma sequência de referências e
+dizer como o conjunto termina.
+
+Conceitos necessários
+      •   Página residente: página que está carregada num quadro da RAM.
+      •   Página não residente: página que está fora da RAM, no armazenamento de apoio (backing
+          store). Pode estar na área de swap ou, no caso de páginas de código ainda não usadas, no
+          próprio arquivo executável.
+      •   Swap: área do disco onde o SO guarda páginas que precisaram sair da RAM. Faz parte do
+          armazenamento de apoio, não da memória principal.
+      •   Conjunto residente: o conjunto das páginas de um processo que estão na RAM num dado
+          momento.
+      •   Bit de presença (válido–inválido): campo da tabela de páginas que indica se a página está na
+          RAM. Se o bit for 0 quando a página é referenciada, a MMU gera uma falta de página.
+      •   Tratamento da falta: o SO localiza a página no armazenamento, obtém um quadro livre (ou
+          escolhe uma vítima), lê a página, atualiza a tabela (agora com presença 1) e faz o processo
+          repetir a instrução. A partir daí, a página é residente.
+
+Resolução
+Referência           Resultado                     Conjunto residente depois
+
+     (início)                                      {P0, P2, P4}
+          P2                  acerto               {P0, P2, P4}
+          P5                     falta             {P0, P2, P4, P5}
+          P0                  acerto               {P0, P2, P4, P5}
+          P1                     falta             {P0, P1, P2, P4, P5}
+          P5                  acerto               {P0, P1, P2, P4, P5}
+
+São 2 faltas, em P5 e em P1, e P3 continua não residente, porque não foi referenciada. Resposta: A.
+
+Por que as outras alternativas estão erradas
+B)   O conjunto residente inicial é {P1, P3, P5}. Ocorrem 3 faltas, em P2, P0 e P5.
+     Inverte o conceito: o conjunto residente é formado pelas páginas que estão na RAM (P0, P2 e P4),
+     e não pelas que estão fora dela.
+C)   O conjunto residente inicial é {P0, P2, P4}. Ocorrem 3 faltas, pois P5 falta nas duas referências.
+     Depois da primeira falta, P5 passa a ser residente, e o enunciado garante que nenhuma página é
+     removida. A segunda referência a P5 é, portanto, um acerto.
+
+
+
+                                   Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 14
+PUCRS | Escola Politécnica                                                                     SISTEMAS OPERACIONAIS • 2026/II
+
+
+D) O conjunto residente inicial é {P0, P2, P4}. Não ocorrem faltas, pois P1 e P5 estão no swap, que faz parte da
+   memória virtual.
+   O swap não é memória principal. Uma página no swap não é residente, e acessá-la gera falta de
+   página.
+E)   O conjunto residente inicial é {P0, P2, P3, P4}. Ocorrem 2 faltas, em P5 e em P1.
+     P3 está no arquivo executável, ou seja, fora da RAM. Ela não faz parte do conjunto residente.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 9.1 (conceitos de memória virtual) e 9.2.1 (paginação por demanda e bit
+  válido–inválido). Slides de Gerência de Memória, slides 38 a 41. Lista de Exercícios de Memória Virtual,
+  questão Q01.
+
+
+
+Questão 12 Atributos de arquivo
+Resposta correta:            D) Identificador (ID).
+
+O que a questão pede
+Reconhecer o atributo de arquivo que corresponde a um identificador numérico interno.
+
+Conceitos necessários
+Atributos são as informações que o sistema de arquivos guarda sobre cada arquivo, além do
+conteúdo:
+
+      •   Nome: identificador legível por humanos, como notas.txt. Pode mudar sem que o arquivo
+          deixe de ser o mesmo.
+      •   Identificador (ID): número único que o sistema usa internamente para identificar o arquivo,
+          como o número do inode no Unix. Não é pensado para ser lido por pessoas.
+      •   Tipo: indica a natureza do conteúdo, geralmente sugerida pela extensão do nome.
+      •   Local: ponteiro para o dispositivo e para a posição dos dados nesse dispositivo.
+      •   Tamanho: tamanho atual e, em alguns sistemas, o tamanho máximo permitido.
+      •   Proteção: quem pode ler, escrever ou executar o arquivo.
+      •   Datas e dono: momentos de criação, último acesso e última modificação; usuário dono do
+          arquivo.
+
+Resolução
+O atributo descrito é o identificador (ID). Resposta: D.
+
+Por que as outras alternativas estão erradas
+A) Nome.
+   O nome é justamente o identificador legível por humanos, e pode ser trocado sem mudar a
+   identidade do arquivo.
+B)   Tipo.
+     O tipo indica a natureza do conteúdo, geralmente pela extensão; não serve para identificar o
+     arquivo de forma única.
+C)   Local.
+     O local indica onde os dados estão no dispositivo; não identifica o arquivo.
+E)   Proteção.
+     A proteção define quem pode ler, escrever ou executar o arquivo.
+
+
+
+
+                                    Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 15
+PUCRS | Escola Politécnica                                                                     SISTEMAS OPERACIONAIS • 2026/II
+
+
+
+  Para saber mais
+  Silberschatz, 9ª ed., seção 11.1.1 (atributos de arquivo). Slides de Interface do Sistema de Arquivos, slide
+  4, e a atividade em grupo do slide 16 (pergunta 2). Prática “Arquivos e E/S na prática”, estação 1.
+
+
+
+Questão 13 Demanda × pré-paginação
+Resposta correta:            E) 11 e 7; 1 página.
+
+O que a questão pede
+Simular, com substituição FIFO e 3 quadros, a paginação por demanda e a pré-paginação, contando as
+faltas de cada uma e as páginas trazidas antecipadamente que foram expulsas sem uso.
+
+Conceitos necessários
+        •   Paginação por demanda e pré-paginação: veja a questão 07. A regra de pré-paginação desta
+            questão é precisa: na falta da página p, o SO carrega p e, se p + 1 existir e não estiver residente,
+            também p + 1, contando uma única falta.
+        •   Fila FIFO: a ordem em que as páginas entraram na memória. Com a memória cheia, cada
+            página carregada expulsa a mais antiga. Na pré-paginação, p entra na fila antes de p + 1.
+        •   Página trazida antecipadamente: página que entrou na memória sem ter sido referenciada,
+            só por ser a seguinte da página que faltou. Se ela for expulsa antes de qualquer uso, a pré-
+            paginação desperdiçou E/S e um quadro com ela.
+
+Resolução
+Na tabela, a coluna da demanda mostra os quadros (Q0 · Q1 · Q2); a da pré-paginação mostra a fila
+FIFO, da página mais antiga para a mais recente.
+
+                                             Pré-paginação: fila
+Ref.        Demanda: quadros        Falta                                Falta      O que acontece na pré-paginação
+                                             (antiga → recente)
+    0              0·–·–               F                0·1                  F      traz 0 e 1
+    1              0·1·–               F                0·1                  ·      acerto
+    2              0·1·2               F               1·2·3                 F      traz 2 e 3; expulsa 0
+    5              5·1·2               F               3·5·6                 F      traz 5 e 6; expulsa 1 e 2
+    6              5·6·2               F               3·5·6                 ·      acerto
+                                                                                    traz 0 e 1; expulsa 3 (antecipada e
+    0              5·6·0               F               6·0·1                 F
+                                                                                    nunca usada) e 5
+    1              1·6·0               F               6·0·1                 ·      acerto
+                                                                                    traz 7 (a página 8 não existe); expulsa
+    7              1·7·0               F               0·1·7                 F
+                                                                                    6
+    3              1·7·3               F               7·3·4                 F      traz 3 e 4; expulsa 0 e 1
+    4              4·7·3               F               7·3·4                 ·      acerto
+    5              4·5·3               F               4·5·6                 F      traz 5 e 6; expulsa 7 e 3
+
+        •   Demanda: 11 faltas. Com só 3 quadros, cada página é expulsa antes de ser referenciada de
+            novo. As páginas 0 e 1, por exemplo, voltam nas referências 6 e 7, mas já tinham saído nas
+            faltas das páginas 5 e 6.
+        •   Pré-paginação: 7 faltas. As faltas ocorrem nas referências às páginas 0, 2, 5, 0, 7, 3 e 5. As
+            páginas 1, 6, 1 e 4, trazidas junto com a anterior, viram acertos.
+        •   Páginas expulsas sem uso: 1. A página 3 entrou junto com a 2 (terceira referência) e saiu na
+            falta da página 0 (sexta referência), sem ter sido usada. Quando a página 3 foi referenciada, na
+
+
+                                    Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 16
+PUCRS | Escola Politécnica                                                                     SISTEMAS OPERACIONAIS • 2026/II
+
+
+          nona referência, já não estava na memória. A página 6 trazida na última falta continua
+          residente: não foi expulsa e não entra na contagem.
+Resposta: E.
+
+Por que as outras alternativas estão erradas
+A) 11 e 7; nenhuma página.
+   Esquece a página 3, trazida junto com a 2 e expulsa antes de qualquer uso.
+B)   11 e 6; 1 página.
+     Conta 6 faltas na pré-paginação: provavelmente trata como acerto a referência à página 3 (nona
+     referência), sem notar que ela foi expulsa na falta da página 0.
+C)   9 e 7; 2 páginas.
+     Conta 9 faltas na demanda, tratando como acertos as referências repetidas às páginas 0 e 1, que já
+     tinham sido expulsas pelo FIFO. E conta 2 páginas desperdiçadas ao incluir a página 6 do fim, que
+     continua residente.
+D) 11 e 8; 1 página.
+   Conta uma falta a mais na pré-paginação, por exemplo tratando como falta a referência à página
+   4, que tinha sido trazida junto com a 3.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 9.2 (paginação por demanda), 9.4.2 (FIFO) e 9.9.1 (pré-paginação). Slides de
+  Gerência de Memória, slides 48, 52 e 53. Lista de Exercícios de Memória Virtual, questões Q16 e Q27.
+
+
+
+Questão 14 Registradores da controladora
+Resposta correta:            B) Status.
+
+O que a questão pede
+Identificar qual registrador da controladora informa se ela ainda está ocupada.
+
+Conceitos necessários
+      •   Driver: código do sistema operacional que conversa com uma controladora específica,
+          escondendo do resto do SO as particularidades do hardware.
+      •   Polling (espera ocupada): técnica em que a CPU lê repetidamente o registrador de status até
+          o dispositivo ficar pronto. É simples, mas gasta CPU enquanto espera.
+Registrador              Quem lê ou escreve                        Para quê
+                                                                   conhecer o estado da controladora: ocupada (bit
+status                   a CPU lê
+                                                                   busy), pronta, com erro, com dado disponível
+                                                                   iniciar um comando ou mudar o modo de operação
+control                  a CPU escreve
+                                                                   do dispositivo
+data-in                  a CPU lê                                  obter os dados que chegaram do dispositivo
+data-out                 a CPU escreve                             enviar dados ao dispositivo
+
+Resolução
+Para saber se a controladora ainda está ocupada, o driver lê o registrador de status e testa o bit busy.
+É o primeiro passo do handshake por polling visto em aula. Resposta: B.
+
+Por que as outras alternativas estão erradas
+A) Data-out.
+   Data-out é onde a CPU escreve os dados a enviar ao dispositivo.
+
+
+                                    Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 17
+PUCRS | Escola Politécnica                                                                 SISTEMAS OPERACIONAIS • 2026/II
+
+
+C)   Data-in.
+     Data-in é onde a CPU lê os dados que vieram do dispositivo.
+D) Control.
+   Control é onde a CPU escreve comandos, por exemplo para iniciar uma operação.
+E)   Vetor de interrupções.
+     O vetor de interrupções nem é um registrador da controladora: é uma tabela na memória com os
+     endereços das rotinas que tratam cada interrupção, consultada pela CPU quando uma
+     interrupção chega.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 13.2 (hardware de E/S) e 13.2.1 (polling). Slides de Gestão de Entrada e Saída,
+  slides 6 e 8. Prática 2 da aula (02_polling_vs_interrupcao.py).
+
+
+
+Questão 15 Acesso fora da área
+Resposta correta:   D) A MMU detecta, na tradução, que o acesso viola a área permitida e gera uma
+                exceção. O SO trata a violação, em geral encerrando P1, e P2 não é afetado.
+
+O que a questão pede
+Explicar o que acontece quando um processo tenta gravar fora da área que lhe pertence, num sistema
+com MMU e proteção ativa.
+
+Conceitos necessários
+      •   Espaço de endereçamento: conjunto de endereços que um processo pode usar. Cada
+          processo tem o seu, e o mesmo endereço lógico em dois processos não leva ao mesmo byte
+          físico.
+      •   Isolamento (proteção de memória): garantia de que um processo não lê nem altera a
+          memória de outro processo ou do núcleo sem autorização. É um dos motivos para o SO
+          gerenciar a memória.
+      •   MMU: hardware que traduz e valida cada endereço gerado pela CPU. Com base e limite,
+          compara o endereço com LIMITE; com paginação, consulta a tabela de páginas (bit de
+          presença e permissões).
+      •   Trap (exceção): desvio automático para o SO quando o hardware detecta algo anormal, como
+          um acesso proibido.
+      •   Violação de acesso (segmentation fault): nome do erro quando um processo acessa memória
+          que não lhe pertence. No Linux e no macOS, o SO envia o sinal SIGSEGV, que normalmente
+          encerra o processo.
+      •   Por que no hardware: a validação acontece em todo acesso à memória. Se fosse feita por
+          software, cada acesso exigiria várias instruções extras, e o sistema ficaria lentíssimo. O SO só
+          entra em cena nos casos excepcionais.
+
+Resolução
+Ao traduzir o endereço de P1, a MMU detecta que ele está fora da área permitida e gera uma exceção
+antes de a gravação acontecer. O SO trata a violação, em geral encerrando P1, e a memória de P2 não é
+tocada. Resposta: D.
+
+
+
+
+                                Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 18
+PUCRS | Escola Politécnica                                                                  SISTEMAS OPERACIONAIS • 2026/II
+
+
+Por que as outras alternativas estão erradas
+A) A gravação ocorre e corrompe P2, porque todos os processos compartilham o mesmo espaço de endereçamento
+   lógico.
+   Cada processo tem o próprio espaço de endereçamento lógico. Além disso, a MMU barra o acesso,
+   então P2 não é corrompido.
+B)   O SO examina cada instrução de P1 antes de executá-la e descarta a gravação inválida, sem envolver o
+     hardware.
+     O SO não examina as instruções uma a uma: o processo executa diretamente na CPU, e quem
+     valida cada acesso é o hardware. Fazer essa verificação por software seria lentíssimo.
+C)   A MMU traduz o endereço normalmente, e o SO desfaz a gravação na próxima troca de contexto.
+     A MMU não deixa a gravação acontecer, e não existe um mecanismo de “desfazer” na troca de
+     contexto.
+E)   O compilador já impediu esse acesso ao gerar o código; por isso, a MMU não precisa validar referências durante
+     a execução.
+     O compilador não sabe onde o processo estará na memória física nem conhece os outros
+     processos, e muitos endereços só são calculados durante a execução. A proteção precisa ser feita
+     pelo hardware, a cada acesso.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 8.1.1 (hardware básico), 8.1.3 (endereços lógicos e físicos, MMU) e 8.5.3
+  (proteção na paginação). Slides de Gerência de Memória, slides 4, 7, 9 e 10. Lista de Exercícios de
+  Memória Virtual, questão Q01 (item c).
+
+
+
+Questão 16 Clock com quadro bloqueado
+Resposta correta:    A) A vítima é a página 9. Os bits R de F0 e F2 são zerados, F1 permanece
+                inalterado e, após a substituição, o ponteiro passa a apontar para F0.
+
+O que a questão pede
+Simular uma substituição pelo algoritmo Clock quando um dos quadros está bloqueado por uma
+transferência DMA.
+
+Conceitos necessários
+      •   Bit de referência (R): bit associado a cada página, posto em 1 pelo hardware sempre que a
+          página é acessada. O SO pode zerá-lo.
+      •   Clock (segunda chance): os quadros são organizados como um círculo, com um ponteiro. Na
+          falta, o algoritmo examina o quadro apontado: se R = 1, zera o bit e avança (a página ganha
+          uma segunda chance); se R = 0, aquela página é a vítima. É uma aproximação barata do LRU.
+      •   DMA (acesso direto à memória): a controladora transfere os dados diretamente entre o
+          dispositivo e a memória, sem a CPU copiar byte a byte. A CPU só programa a transferência e é
+          avisada por uma interrupção no fim.
+      •   Quadro bloqueado (locked): quadro que não pode ser escolhido como vítima. Um buffer de
+          DMA em andamento precisa ficar bloqueado: se a página saísse e o quadro recebesse outra
+          página, a controladora gravaria os dados por cima dela.
+
+Resolução
+      •   Ponteiro em F0: R = 1. O bit passa a 0, e o ponteiro avança.
+      •   F1 está bloqueado: o ponteiro o pula, sem alterar o bit (regra do enunciado).
+      •   F2: R = 1. O bit passa a 0, e o ponteiro avança.
+
+
+                                 Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 19
+PUCRS | Escola Politécnica                                                                    SISTEMAS OPERACIONAIS • 2026/II
+
+
+      •    F3: R = 0. A página 9 é a vítima. A página 15 entra em F3 com R = 1, e o ponteiro avança para
+           F0.
+Quadro             Página                         R                   Observação
+                                                                      recebeu segunda chance; o ponteiro aponta para
+          F0                  12                          0
+                                                                      cá
+          F1                   7                          0           bloqueado; inalterado
+          F2                   3                          0           recebeu segunda chance
+          F3                  15                          1           acabou de entrar no lugar da página 9
+
+Resposta: A.
+
+Por que as outras alternativas estão erradas
+B)   A vítima é a página 7, pois é a primeira com R = 0 encontrada pelo ponteiro.
+     Ignora o bloqueio. A página 7 tem R = 0, mas está num quadro bloqueado e não pode ser vítima
+     enquanto a transferência por DMA não terminar.
+C)   A vítima é a página 12, pois o ponteiro está em F0 e o Clock remove a página apontada.
+     O Clock não remove simplesmente a página apontada: F0 tem R = 1 e, por isso, recebe uma
+     segunda chance.
+D) A vítima é a página 3. O bit R de F0 é zerado, e o ponteiro avança até F2.
+   A página 3 também tem R = 1 e recebe segunda chance. O ponteiro só para em F3, onde R = 0.
+E)   Nenhuma página pode ser escolhida enquanto a transferência por DMA não terminar, e o processo fica
+     bloqueado até lá.
+     Só um quadro está bloqueado. Os demais continuam candidatos, e a falta é atendida
+     normalmente.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 9.4.5.2 (algoritmo da segunda chance) e 9.9.6 (bloqueio de páginas para E/S).
+  Slides de Gerência de Memória, slides 50, 58 e 59. Slides de Gestão de Entrada e Saída, slide 11 (DMA).
+  Lista de Exercícios de Memória Virtual, questão Q23.
+
+
+
+Questão 17 Tipo de arquivo
+Resposta correta:    C) O conteúdo, nos blocos de dados, indica um executável do Windows. A
+                extensão .pdf, que faz parte do nome registrado no diretório, não corresponde a ele,
+                e o arquivo deve ser tratado como suspeito.
+
+O que a questão pede
+Interpretar os primeiros bytes de um arquivo para descobrir seu tipo real e relacionar o resultado
+com onde o nome e o conteúdo ficam guardados.
+
+Conceitos necessários
+      •    Tipo de arquivo: o SO e os programas precisam saber o que um arquivo contém. Há três
+           formas comuns de indicar isso: a extensão do nome (Windows), uma assinatura no início do
+           conteúdo (Unix, comando file) e atributos especiais de tipo e criador (Mac clássico).
+      •    Magic number (assinatura): sequência fixa de bytes no início do conteúdo que identifica o
+           formato.
+      •    Hexadecimal: forma de escrever cada byte com dois dígitos de 0 a F. O byte 4D vale 77, que na
+           tabela ASCII é a letra M; o byte 5A vale 90, a letra Z.
+
+
+
+
+                                   Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 20
+PUCRS | Escola Politécnica                                                                      SISTEMAS OPERACIONAIS • 2026/II
+
+
+       •   Onde mora cada informação: o nome (com a extensão) fica na entrada de diretório; o
+           conteúdo, inclusive o magic number, fica nos blocos de dados; atributos como tamanho e
+           datas ficam no inode.
+       •   Disfarce: programas maliciosos costumam usar uma extensão enganosa, como .pdf, para
+           parecer inofensivos.
+Tipo                                     Primeiros bytes (hex)                       Como texto
+PDF                                      25 50 44 46                                 %PDF
+PNG                                      89 50 4E 47                                 .PNG
+Executável do Windows                    4D 5A                                       MZ
+
+Resolução
+O conteúdo de boleto.pdf começa com 4D 5A, as letras “MZ”: a assinatura de um executável do
+Windows. O nome, guardado no diretório, termina em .pdf. Como o nome diz uma coisa e o conteúdo
+diz outra, o arquivo deve ser tratado como suspeito. É exatamente o que a prática do antivírus fez nas
+etapas 1 e 3. Resposta: C.
+
+Por que as outras alternativas estão erradas
+A) O arquivo é um PDF, pois o tipo de um arquivo é determinado pelo nome registrado no diretório.
+   A extensão é só parte do nome e pode ser trocada livremente, sem mexer no conteúdo. Ela não
+   garante o tipo real do arquivo.
+B)   O magic number fica guardado no diretório, junto com o nome; por isso, basta ler o diretório para descobrir o
+     tipo real.
+     O magic number está no conteúdo, ou seja, nos blocos de dados. O diretório guarda o nome e o
+     identificador, não os primeiros bytes do conteúdo.
+D) Como o tamanho e as datas registrados no inode estão coerentes, o conteúdo pode ser considerado íntegro e do
+   tipo PDF.
+   Tamanho e datas não dizem nada sobre o tipo, e as datas podem ser forjadas. Para saber o tipo, é
+   preciso examinar o conteúdo.
+E)   O arquivo é um PNG corrompido, pois 4D 5A difere dos primeiros bytes de um PDF.
+     A assinatura do PNG é 89 50 4E 47. O arquivo começa com 4D 5A, que é a de um executável do
+     Windows: não há nada que indique um PNG.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 11.1.3 (tipos de arquivo, incluindo o magic number do Unix) e 12.2 (bloco de
+  controle de arquivo). Slides de Interface do Sistema de Arquivos, slide 4. Prática “O antivírus por
+  dentro”, etapas 1 e 3 (pasta Pratica_Deteccao_Virus do repositório Aulas_SisOp).
+
+
+
+Questão 18 Substituição de páginas II
+Resposta correta:            C) 8, 9, 6 e 7.
+
+O que a questão pede
+Simular FIFO, LRU, OPT e Clock sobre a mesma sequência de 14 referências, com 3 quadros, e contar
+as faltas de cada algoritmo.
+
+Conceitos necessários
+       •   FIFO e LRU: veja a questão 01: o FIFO remove a página que entrou há mais tempo; o LRU, a
+           usada há mais tempo.
+
+
+
+
+                                     Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 21
+PUCRS | Escola Politécnica                                                                   SISTEMAS OPERACIONAIS • 2026/II
+
+
+      •   OPT (ótimo, ou MIN): remove a página cujo próximo uso está mais distante no futuro, ou que
+          nunca mais será usada. Produz o menor número possível de faltas, mas não pode ser
+          implementado, porque o SO não conhece as referências futuras. Serve de referência para
+          avaliar os outros algoritmos.
+      •   Clock: veja a questão 16. Nesta questão, as regras são: os quadros são preenchidos em ordem;
+          toda página carregada ou acessada recebe R = 1; quando a memória enche, o ponteiro está em
+          F0; após cada substituição, ele avança para o quadro seguinte.
+
+Resolução
+Nas grades, cada coluna é uma referência; a célula sombreada é a página carregada naquela
+referência. Na grade do Clock, o número pequeno ao lado de cada página é o bit R depois da
+referência.
+
+          FIFO         5     4      6      4       3      4      5       3      4       2       4     5      3     2
+           Q0          5     5      5      5       3      3      3       3      3       2       2     2      2     2
+           Q1                4      4      4       4      4      5       5      5       5       5     5      3     3
+
+           Q2                       6      6       6      6      6       6      4       4       4     4      4     4
+          falta        F     F      F      ·      F       ·      F       ·      F       F       ·      ·     F      ·
+
+
+
+          LRU          5     4      6      4       3      4      5       3      4       2       4     5      3     2
+           Q0          5     5      5      5       3      3      3       3      3       3       3     5      5     5
+           Q1                4      4      4       4      4      4       4      4       4       4     4      4     2
+
+           Q2                       6      6       6      6      5       5      5       2       2     2      3     3
+          falta        F     F      F      ·      F       ·      F       ·       ·      F       ·     F      F     F
+
+
+
+          OPT          5     4      6      4       3      4      5       3      4       2       4     5      3     2
+           Q0          5     5      5      5       5      5      5       5      5       5       5     5      3     3
+           Q1                4      4      4       4      4      4       4      4       4       4     4      4     4
+
+           Q2                       6      6       3      3      3       3      3       2       2     2      2     2
+          falta        F     F      F      ·      F       ·       ·      ·       ·      F       ·      ·     F      ·
+
+
+
+          Clock        5     4      6      4       3      4      5       3      4       2       4     5      3     2
+           Q0          51    51    51      51     31      31     31     31      31     21       21    21     20    21
+           Q1                41    41      41     40      41     40     40      41     40       41    41    31     31
+
+           Q2                      61      61     60      60     51     51      51     50       50    51     50    50
+          falta        F     F      F      ·      F       ·      F       ·       ·      F       ·      ·     F      ·
+
+
+
+      •   FIFO: 8 faltas. LRU: 9 faltas. Nesta sequência, o FIFO se sai melhor. Na décima referência
+          (página 2), o LRU expulsa a página 5, que é a usada há mais tempo, mas ela volta duas
+          referências depois. O FIFO, por acaso, expulsa a 3 e mantém a 5. O LRU costuma ser melhor
+          que o FIFO em média, mas não em toda sequência.
+      •   OPT: 6 faltas. É o mínimo possível: em cada falta, o OPT olha o futuro e expulsa a página que
+          demorará mais para voltar.
+      •   Clock: 7 faltas. Os bits R protegem as páginas usadas recentemente, e o resultado fica entre o
+          OPT e os demais.
+
+
+                                  Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 22
+PUCRS | Escola Politécnica                                                                 SISTEMAS OPERACIONAIS • 2026/II
+
+
+Resposta: 8, 9, 6 e 7, alternativa C.
+
+Por que as outras alternativas estão erradas
+A) 9, 8, 6 e 7.
+   Troca FIFO e LRU, como se o LRU sempre fizesse menos faltas. Nesta sequência, o FIFO faz 8 e o
+   LRU faz 9.
+B)   8, 9, 7 e 9.
+     O OPT faz 6 faltas, não 7, e o Clock faz 7. O valor 9 é o do LRU.
+D) 8, 8, 6 e 8.
+   Atribui 8 faltas ao LRU e ao Clock, que é o resultado do FIFO. É o que acontece quando o LRU é
+   simulado sem renovar as páginas nos acertos e o Clock sem considerar os bits R (com todos os
+   bits iguais, o Clock se comporta como FIFO).
+E)   10, 9, 6 e 9.
+     Superestima o FIFO (10 faltas) e atribui ao Clock a contagem do LRU (9).
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 9.4.2 a 9.4.5 (FIFO, ótimo, LRU e aproximações do LRU). Slides de Gerência
+  de Memória, slides 51 a 61. Lista de Exercícios de Memória Virtual, questões Q04, Q08 e Q21.
+
+
+
+Questão 19 Métodos de acesso II
+Resposta correta:   E) No acesso direto, o registro 41 começa no byte 10.496. Após um reset e 6
+                operações read next, o ponteiro de posição fica no byte 1.536, e a próxima leitura
+                retorna o registro 6.
+
+O que a questão pede
+Calcular onde começa um registro no acesso direto e onde fica o ponteiro de posição depois de
+leituras sequenciais.
+
+Conceitos necessários
+      •   Registro de tamanho fixo: todos os registros ocupam o mesmo número de bytes. Assim, a
+          posição de cada um pode ser calculada por uma multiplicação.
+      •   Numeração a partir de 0: o primeiro registro é o 0, que começa no byte 0; o registro 1 começa
+          no byte 256; o registro n começa no byte n × 256.
+      •   Deslocamento (offset): distância, em bytes, do início do arquivo até uma posição.
+      •   Ponteiro de posição, reset e read next: o reset leva o ponteiro ao início do arquivo (byte 0).
+          Cada read next lê o registro que está na posição atual e avança o ponteiro um registro (256
+          bytes).
+
+Resolução
+Situação                                Cálculo                                    Resultado
+Início do registro 41 (acesso
+                                        41 × 256                                   byte 10.496
+direto)
+Ponteiro após reset e 6 read next       6 × 256 (lidos os registros 0 a 5)         byte 1.536
+Próxima leitura                         posição 1.536 ÷ 256                        registro 6
+
+Resposta: E.
+
+
+
+
+                                Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 23
+PUCRS | Escola Politécnica                                                                    SISTEMAS OPERACIONAIS • 2026/II
+
+
+Por que as outras alternativas estão erradas
+A) No acesso direto, o registro 41 começa no byte 10.240. Após um reset e 6 operações read next, a próxima leitura
+   retorna o registro 7.
+   10.240 é 40 × 256: a conta trata o registro 41 como se a numeração começasse em 1. E, depois de ler
+   os registros 0 a 5, o próximo é o 6, não o 7.
+B)   No acesso direto, o registro 41 começa no byte 10.752. Após um reset e 6 operações read next, o ponteiro de
+     posição fica no byte 1.280.
+     10.752 é 42 × 256, um registro além do certo. E 1.280 é 5 × 256, como se só 5 registros tivessem sido
+     lidos.
+C)   No acesso direto, é preciso ler os registros 0 a 40 antes do 41. Após um reset e 6 operações read next, o ponteiro
+     de posição fica no byte 1.536.
+     No acesso direto não é preciso ler os registros anteriores: essa é justamente a diferença em
+     relação ao acesso sequencial.
+D) No acesso direto, o registro 41 começa no byte 10.496. Após um reset e 6 operações read next, a próxima leitura
+   retorna o registro 5.
+   O deslocamento do registro 41 está correto, mas, depois de 6 leituras (registros 0 a 5), a próxima
+   retorna o registro 6, não o 5.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seções 11.2.1 e 11.2.2. Slides de Interface do Sistema de Arquivos, slides 5 a 7.
+  Trabalho SimES: operações read e seek e a posição na tabela de arquivos abertos (núcleo N3).
+
+
+
+Questão 20 Memória real e virtual
+Resposta correta:   B) O espaço virtual de um processo pode ser maior que a RAM instalada, pois só
+                as páginas em uso precisam estar residentes; as demais ficam no armazenamento de
+                apoio.
+
+O que a questão pede
+Distinguir memória real de memória virtual e reconhecer o que a memória virtual permite.
+
+Conceitos necessários
+      •   Memória real: a RAM física instalada no computador.
+      •   Memória virtual: abstração em que cada processo recebe um espaço de endereçamento
+          próprio e contínuo, que pode ser maior que a RAM. Só parte das páginas fica na RAM; o
+          restante fica no armazenamento de apoio. A MMU traduz cada endereço virtual, e o SO move
+          as páginas entre a RAM e o armazenamento conforme a necessidade.
+      •   Armazenamento de apoio (backing store): área no armazenamento secundário onde ficam
+          as páginas fora da RAM: a área de swap (no Windows, o pagefile) ou os próprios arquivos dos
+          programas.
+      •   Tabela de páginas por processo: cada processo tem a sua. Por isso, o mesmo endereço
+          virtual em dois processos normalmente leva a quadros diferentes.
+
+
+
+
+                                   Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 24
+PUCRS | Escola Politécnica                                                                 SISTEMAS OPERACIONAIS • 2026/II
+
+
+Aspecto                      Memória real                                   Memória virtual
+                                                                            espaço lógico + RAM + armazenamento
+Onde existe                  RAM física
+                                                                            de apoio
+                                                                            limitada pelo tamanho do espaço de
+Capacidade percebida         limitada pelos módulos instalados              endereçamento e pelos recursos do
+                                                                            sistema
+Latência                     baixa                                          depende de a página estar residente
+
+Resolução
+Como só as páginas em uso precisam estar na RAM, o espaço virtual de um processo pode ser maior
+que a memória física, e as páginas restantes ficam no armazenamento de apoio. Resposta: B.
+
+Por que as outras alternativas estão erradas
+A) A memória virtual torna o acesso ao armazenamento tão rápido quanto o acesso à RAM.
+   O armazenamento continua milhares de vezes mais lento que a RAM. A memória virtual funciona
+   bem porque, graças à localidade, a maior parte dos acessos cai em páginas residentes; ela não
+   transforma o disco em RAM rápida.
+C)   A capacidade percebida pelos processos é limitada à quantidade de módulos de RAM instalados.
+     Com memória virtual, a capacidade percebida não depende só da RAM: é limitada pelo tamanho
+     do espaço de endereçamento e pelo armazenamento de apoio.
+D) Com memória virtual, todas as páginas de um processo precisam estar em quadros para que ele execute.
+   Só as páginas em uso precisam estar residentes. É isso que a paginação por demanda permite.
+E)   Dois processos que usam o mesmo endereço virtual acessam necessariamente o mesmo byte físico.
+     Cada processo tem a própria tabela de páginas, então o mesmo endereço virtual em dois
+     processos normalmente leva a quadros diferentes. Só há compartilhamento quando o SO o faz de
+     propósito, como no caso de bibliotecas.
+
+  Para saber mais
+  Silberschatz, 9ª ed., seção 9.1 (conceitos de memória virtual). Stallings, capítulo 8, seção 8.1. Slides de
+  Gerência de Memória, slides 38 a 40.
+
+
+
+Referências
+      •   SILBERSCHATZ, Abraham; GALVIN, Peter B.; GAGNE, Greg. Operating System Concepts. 9. ed.
+          Hoboken: Wiley, 2013. Livro-texto da disciplina: capítulos 1, 8, 9, 11, 12 e 13.
+      •   STALLINGS, William. Operating Systems: Internals and Design Principles. Pearson. Capítulos 7
+          (gerência de memória) e 8 (memória virtual). Fonte da terminologia das políticas de memória
+          virtual usada nos slides.
+      •   ARPACI-DUSSEAU, Remzi H.; ARPACI-DUSSEAU, Andrea C. Operating Systems: Three Easy
+          Pieces (OSTEP). Livro gratuito em pages.cs.wisc.edu/~remzi/OSTEP, capítulos 17 e 22.
+      •   Materiais da disciplina: slides “Gerência de Memória e Memória Virtual”, “Gestão de Entrada
+          e Saída” e “Interface do Sistema de Arquivos”; Lista de Exercícios — Memória Virtual;
+          atividade prática “Comportamentos surpreendentes da gerência de memória”.
+      •   Repositório da disciplina, github.com/ProfessorFilipo/Aulas_SisOp: práticas “Arquivos e E/S na
+          prática” (Pratica_Arquivos_ES) e “O antivírus por dentro” (Pratica_Deteccao_Virus), aula de E/S
+          (Gestao_IO) e trabalho SimES (Trabalho_IO_2026II).
+
+
+
+
+                                Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 25
+

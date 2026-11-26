@@ -1,0 +1,185 @@
+                                        PLANO DE ENSINO
+ESCOLA: Escola Politécnica
+
+DISCIPLINA: Sistemas Operacionais
+
+CÓDIGO: 98700-04 CRÉDITOS: 04                   SEMESTRE: 2026/01
+
+CARGA HORÁRIA: Total: 60 hs                    ( X )Presencial   ( ) On-line   ( ) Extensionista
+
+CARGA HORÁRIA DE TRABALHO DISCENTE EFETIVO: Total: 06 h
+
+PROFESSOR (ES)
+NOME                                                E-MAIL
+Filipo Novo Mór                                     Filipo.mor@pucrs.br
+
+EMENTA:
+
+Apresentação da organização básica de sistemas operacionais. Estudo da evolução da estrutura e
+funcionamento dos sistemas operacionais. Apresentação do conceito de processos e de mecanismos
+de sincronização entre processos que compartilham memória e sua implementação em um sistema
+operacional. Exemplos práticos de criação e sincronização de processos. Introdução e exploração do
+conceito de algoritmos de escalonamento. Estudo da comunicação inter-processos. Análise e discussão
+de problemas relacionados a “deadlock” e a comunicação entre processos. Estudo sobre gerenciamento
+de memória, gerenciamento de entrada e saída e gerenciamento de arquivos. Análise e discussão de
+problemas relacionados ao gerenciamento de memória, gerenciamento de entrada e saída e
+gerenciamento de arquivos.
+
+
+OBJETIVOS DE APRENDIZAGEM/COMPETÊNCIAS:
+
+O cumprimento da disciplina busca dar ao aluno, ao final do semestre, condições de:
+1.Compreender as funcionalidades e abstrações providas por um sistema operacional;
+2.Compreender a estrutura de um sistema operacional para, a partir do gerenciamento de diversos tipos de
+recursos, prover as abstrações e funcionalidades definidas;
+3.Conhecer os principais componentes de um sistema operacional, bem como algoritmos e técnicas que podem
+ser empregados na sua construção;
+Compreender os principais mecanismos do sistema operacional para suporte a concorrência, envolvendo
+comunicação e sincronização de processos;
+4.Refletir sobre o desempenho observado do sistema a partir das técnicas e algoritmos empregados.
+
+CONTEÚDOS:
+
+UNIDADE: 01
+CONTEÚDO: Introdução ao estudo de sistemas operacionais
+1.1 Definição de Sistema Operacional, Características e Funcionalidades
+1.2 Evolução histórica
+1.3 Estrutura básica de sistemas operacionais
+1.3.1 Serviços do Sistema Operacional
+1.3.2 Chamadas de Sistema
+1.3.3 Tratamento de Interrupções
+1.4 Introdução aos conceitos de proteção e segurança
+1.5 Exemplos reais de sistemas operacionais
+UNIDADE: 02
+CONTEÚDO: Gerência de Processos
+2.1 Processo: conceito de processo, estados de um processo, estrutura de controle
+2.2 Escalonamento de processos
+2.2.1 Conceito
+2.2.2 Escalonadores de curto, médio e longo prazo
+2.2.3 Troca de contexto
+2.2.4 Algoritmos de escalonamento: monoprocessado / mutiprocessado, melhor esforço /
+tempo real
+2.3 Criação e finalização de processos, processos órfãos e processos zombies
+2.3.1 Ciclo de vida
+2.3.2 Chamadas de sistema
+2.4 Exemplos práticos envolvendo os conceitos de processos
+
+UNIDADE: 03
+CONTEÚDO: Suporte a Concorrência
+3.1 Conceito de threads
+3.1.1 Processos com uma única thread e processos com múltiplas threads
+3.1.2 Programação em sistemas concorrência e paralelismo monoprocessados e
+multiprocessados, diferenças entre concorrência e paralelismo
+3.1.3 Modelos Multithreads: um para um, muitos para um e muitos para muitos
+3.1.4 Posix Standard (Pthreads, IEEE 1003.1c)
+3.1.5 Exemplos práticos demostrando a implementação de threads
+3.2 Comunicação e Sincronização de processos
+3.2.1 Sincronização
+3.2.1.1. Retomar conceitos de concorrência, condição de corrida, região crítica e exclusão
+mútua
+3.2.1.2 Soluções por hardware: inibição de interrupções e TSL
+3.2.1.3 Soluções por software: busy waiting e semáforos
+3.2.1.4 Exemplos práticos demonstrando os conceitos apresentados
+3.2.2 Comunicação Interprocessos (IPC)
+3.2.2.1 Memória compartilhada e troca de mensagens (direta/indireta, bloqueante/não
+bloqueante)
+3.2.2.2 Outras estratégias de comunicação (sockets, pipes)
+3.2.2.3 Exemplos práticos demostrando os conceitos apresentados
+
+UNIDADE: 04
+CONTEÚDO: Suporte a Gerência de Memória
+4.1 Memória principal
+4.1.1 Fundamentação e swapping
+4.1.2 Alocação contígua
+4.1.3 Segmentação
+4.1.4 Paginação
+4.1.5 Paginação multinível, invertida e segmentação paginada
+4.2 Memória virtual
+4.2.1 Paginação sob demanda, copy-on-write
+4.2.2 Políticas para substituição de páginas
+
+UNIDADE: 05
+CONTEÚDO: Gerência de arquivos
+5.1. Arquivos
+5.2. Diretórios
+5.3. Implementação de sistemas de arquivos
+5.4. Proteção
+5.5. Segurança
+UNIDADE: 06
+CONTEÚDO: Gerência de entrada e saída
+6.1. Dispositivos de entrada e saída
+6.2. Controladores dos dispositivos
+6.3. Drivers dos dispositivos
+
+PROCEDIMENTOS METODOLÓGICOS:
+
+Unidade 01: Nesta unidade deve-se explicar o que são sistemas operacionais, o que eles fazem e como são
+projetados e construídos. Discutir as características e funcionalidades em comum dos diferentes tipos de
+sistemas operacionais. Abordar a evolução histórica dos sistemas operacionais, desde sistemas
+monoprogramados até sistemas operacionais para máquinas multiprocessadas. Deve-se também abordar
+sistemas operacionais para equipamentos móveis. Ao mencionar os diferentes tipos de sistemas operacionais,
+importante relacionar com exemplos reais de sistemas operacionais para cada um dos tipos. Fazer relação com
+a disciplina de FPPD.
+Unidade 02: Nesta unidade será estudado o problema do compartilhamento do processador pelos programas
+em execução em sistema multiprogramados. Deve-se caracterizar com precisão a multiprogramação de forma
+que os alunos compreendam o funcionamento de um sistema operacional multiprogramado. Descrever o que é
+um processo, seja processo leve ou processo pesado. Mostrar os diferentes estados que processos podem ter em
+diferentes sistemas operacionais, fazendo uma ligação com os tipos de sistemas operacionais da Unidade 1.
+Discutir os diferentes algoritmos de escalonamento, principalmente em relação aos pontos positivos e negativos
+para cada algoritmo. Mostrar exemplos reais de algoritmos de escalonamento utilizados em sistemas
+operacionais. Discutir questões de escalonamento em máquinas com diversos processadores, por
+exemplo, questões de balanceamento de carga e migração de tarefas (parcial e total).
+Unidade 03: Nesta unidade serão estudados os mecanismos de suporte à programação concorrente. Importante
+fazer uma ligação com os conceitos de concorrência vistos anteriormente. Serão enfatizados os conceitos de
+processos leves (threads) e pesados, a questão do gerenciamento de processos, a comunicação e a sincronização
+considerando mecanismos internos do sistema operacional.
+Unidade 04: Nesta unidade serão estudados os mecanismos de gerência de memória sob o ponto de vista do
+sistema operacional e de aplicações. Serão apresentados conceitos gerais sobre a gerência e alocação de
+memória principal, swapping, segmentação e paginação. No item que aborda paginação, será apresentado o
+projeto de mecanismos de paginação em nível simples, multinível e tabelas de páginas invertidas. Gerência de
+memória virtual será trabalhado referenciando o conteúdo e o modelo de estados de processos apresentado na
+Unidade 02, enfatizando-se conceitos de paginação sobre demanda e políticas para substituição de páginas.
+Unidade 05: Nesta unidade serão estudados os mecanismos utilizados pelo sistema operacional para a
+implementação de um subsistema de gerenciamento de arquivos. Discutir os diferentes tipos de sistemas de
+arquivos, analisando sob o ponto de vista de velocidade de acesso ou capacidade de armazenamento e
+endereçamento. De forma a melhor fixar os conceitos, deverá se estudar o sistema de arquivos um sistema
+operacional existente, e que seja de domínio público (ex. Linux).
+Unidade 06: Nesta unidade serão estudados os mecanismos de entrada e saída, dando-se especial atenção aos
+tratadores dos dispositivos. De forma a melhor fixar os conceitos, deverá se estudar o subsistema de entrada e
+saída de um sistema operacional existente, e que seja de domínio público (ex. Linux) com base em estudo de
+casos reais. Nesta unidade deve-se analisar os diferentes tipos de dispositivos existentes, como telas sensíveis
+ao toque, dispositivos de entrada por voz ou imagem.
+
+AVALIAÇÃO:
+
+G1 = (P1 + P2 + TP) / 3
+
+Em que:
+
+P1: Prova 1, abrange conteúdos das unidades 01, 02 e 03;
+P2: Prova 2, abrange conteúdos das unidades 04, 05 e 06;
+TP: Média dos trabalhos práticos elaborados durante o semestre.
+BIBLIOGRAFIA:
+
+1. SILBERSCHATZ, Abraham, GALVIN, Peter B, GAGNE, Greg.Operating system concepts. 7 ed., John Wiley & sons
+Inc., 2004 e posteriores.
+2. STALLINGS, WILLIAM. Operating systems internals and design principles. 7 ed., Prentice Hall, 2011 e
+posteriores.
+3. TANENBAUM, A. S., WOODHULL, A. S. Sistemas Operacionais: Projeto e Implementação. 3 ed., Porto Alegre:
+Bookman 2008.
+
+REFERÊNCIAS ADICIONAIS:
+
+1. DEITEL, Harvey M. Sistemas operacionais. 3 ed., São Paulo: Pearson Prentice Hall, 2005.
+2. LEWIS, Bil; Berg, Daniel J. Threads primer: a guide to multithreaded programming. New Jersey:Prentice-Hall,
+1996.
+3. KERRISK, Michael. The Linux programming interface: A Linux and UNIX system programming handbook. 1 ed.,
+No Starch Press, 2010.
+4. SHOTTS, William E. The Linux command line: a complete introduction. Willian Pollock, 2012.
+5. COSTA, Celso Maciel da. Sistemas operacionais: programação concorrente com pthreads. Porto Alegre:
+EDIPUCRS, 2010.
+
+CRONOGRAMA DE AULAS:
+
+Disponível no Moodle
+

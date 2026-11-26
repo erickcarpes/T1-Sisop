@@ -1,0 +1,331 @@
+      Processos
+
+
+
+Conceitos Básicos
+Processo (1)
+   Abstração usada pelo S.O. para designar a
+    execução de um programa.
+       É caracterizado por uma thread de execução, um
+        estado corrente e um conjunto associado de recursos
+        do sistema.
+   Um processo é um programa individual em
+    execução (uma instância de um programa
+    rodando em um computador).
+     É também referenciado como “tarefa” (task) ou mesmo
+      “job”.
+     O processo é uma entidade ativa (i.e., é um conceito
+      dinâmico), ao contrário do programa.
+     Cada processo é representado no SO por estruturas de
+      controle (ex: bloco de controle de processo).
+                               2                     Sistemas Operacionais
+    Processo (2)
+    Uma possível
+     implementação
+     de processos
+
+
+
+
+                     3   Sistemas Operacionais
+    Processo (3)
+    Do ponto de vista da
+     UCP, um processo
+     executa instruções do
+     seu repertório em
+     alguma seqüência
+     ditada pelos valores do
+     registrador PC
+     (program counter).
+
+
+
+
+                               4   Sistemas Operacionais
+Processo (4)
+    O comportamento
+     de um processo
+     pode ser
+     caracterizado pela
+     seqüência de
+     instruções
+     executadas (trace).
+
+
+
+
+                           5   Sistemas Operacionais
+Processo (5)
+  A multiprogramação
+   pressupõe a
+   existência de vários
+   processos
+   disputando o
+   processador.
+  Necessidade de
+   algoritmos de
+   escalonamento de
+   processos.
+
+
+
+
+                          6   Sistemas Operacionais
+Processo (5)                  overhead
+  A multiprogramação         overhead
+   pressupõe a
+   existência de vários
+   processos
+   disputando o
+   processador.
+  Necessidade de
+   algoritmos de
+   escalonamento de
+   processos.
+
+
+
+
+                          7              Sistemas Operacionais
+Overhead
+
+   Execução do escalonamento
+     Tarefa de alternar a CPU entre dois processos
+     O tempo depende muito do hardware
+
+         Velocidade da memória, no. de registradores,
+          instruções especias de carga de registradores.
+         1 a 1000 microseg.
+
+
+   Troca de contexto
+
+
+                               8                     Sistemas Operacionais
+Processos:
+Chamadas de
+Sistema (SVCs)
+- alguns
+exemplos
+
+
+
+
+                 9   Sistemas Operacionais
+Criação de processo
+#include <stdio.h>
+
+void main (int argc, char *argv[]) {
+     int pid;
+
+    pid = fork();
+    if (pid < 0)   {
+    fprintf(stderr, “Fork falhou\n”);
+    exit (-1);
+    } else if (pid == 0) {
+    printf(“processo filho\n”);
+    } else {
+    printf(“processo pai\n”);
+    wait(NULL);
+    printf(“filho concluiu\n”);
+    exit(0);
+    }
+}
+                                10      Sistemas Operacionais
+Estados de um Processo
+ Durante a sua execução, um processo passa por diversos
+  estados, refletindo o seu comportamento dinâmico, isso
+  é, a sua evolução no tempo.
+ Exemplos de estados:
+
+     New: recém criado.
+     Ready: pronto para execução.
+
+     Running: em execução.
+
+     Blocked: esperando por um evento.
+
+     Exit: processo terminado.
+
+
+   Apenas um único processo pode estar no estado
+    “running” num dado processador, num dado instante.
+
+                                11                Sistemas Operacionais
+Modelo de 5 Estados (1)
+
+
+
+
+                      12   Sistemas Operacionais
+Modelo de 5 Estados (2)
+
+
+
+
+                          13   Sistemas Operacionais
+Transições de Estados (1)
+   Null  New:
+       Um novo processo é criado para executar o programa.
+          Novo batch job.
+          Logon interativo (usuário se conecta ao sistema).
+
+          S.O. cria processo para prover um serviço (ex: impressão).
+
+          Processo cria um outro processo (“process spawning”).
+
+
+   New  Ready:
+       No estado New, recursos foram alocados pelo S.O. mas não
+        existe um compromisso de que o processo será executado.
+          Número de processos já existentes;
+          Quantidade de memória virtual requerida, etc.
+
+       Manter um bom desempenho do sistema é o fator limitante da
+        criação de novos processos.
+
+
+                                      14                            Sistemas Operacionais
+Transições de Estados (2)
+   Ready  Running:
+       Definido pela política de escalonamento de processos adotada
+        pelo S.O.
+   Running  Exit:
+       Processo terminou as suas atividades ou foi abortado.
+          Término normal;
+          Término do processo pai (em alguns sistemas)
+
+          Excedeu o limite de tempo;
+
+          Memória não disponível;
+
+          Erro aritmético ou de proteção;
+
+          Execução de instrução inválida ou de instrução privilegiada no modo
+
+           usuário;
+          Intervenção do S.O.(ex: ocorrência de deadlock);
+
+
+
+
+                                      15                            Sistemas Operacionais
+Transições de Estados (3)
+   Running  Ready :
+     Tempo máximo de execução sem interrupção foi atingida;
+     Processo é “preemptado” pelo S.O.
+
+   Running  Blocked:
+       Processo requisitou alguma coisa pela qual deve esperar
+   Blocked  Ready:
+       Evento pelo qual o processo espera aconteceu.
+   Ready  Exit:
+     Processo pai termina um processo filho.
+     Processo pai é terminado, e os processos filhos associados são
+      também finalizados.
+   Blocked  Exit:
+       Idem anterior.
+
+
+                                    16                        Sistemas Operacionais
+Troca de Contexto
+   Contexto de um processo são todas as informações
+  necessárias para que o S.O. possa restaurar a execução
+  do processo a partir do ponto interrompido.
+ A troca de contexto ocorre sempre que um novo
+
+  processo é selecionado para execução (isso é, quando a
+  UCP é chaveada para um outro processo).
+ O tempo de troca de contexto é puro overhead e é
+  dependente de suporte de hardware (ex: salvamento
+  automático do PC).
+
+
+
+                            17                   Sistemas Operacionais
+Quando Chavear um Processo
+   Interrupção do relógio
+       Fatia de tempo de posse da UCP expirou;
+ Interrupção de E/S
+ Falta de memória
+
+       Endereço de memória está na memória virtual (disco); logo deve
+        ser trazido para a memória principal.
+   Trap
+     Ocorrência de erro.
+     Pode fazer com que o processo seja movido para o estado Exit.
+
+
+
+
+                                   18                       Sistemas Operacionais
+Filas do Sistema (1)
+ Um processo sempre faz parte de alguma fila.
+ Eventos realizam a transição de uma fila para outra.
+
+ Fila de prontos e uma ou mais filas de bloqueados.
+
+
+
+
+                             19                    Sistemas Operacionais
+    Filas do Sistema (2)
+
+   Múltiplas filas de bloqueados
+
+
+
+
+                                    20   Sistemas Operacionais
+Processos Suspensos (1)
+ Processador é tão mais rápido que os dispositivos de E/S
+  que todos os processos em memória poderiam ficar em
+  situação de espera.
+    Mesmo com multiprogramação, o processador poderia
+      ficar a maior parte do tempo ocioso!
+ Aumento de memória para acomodar mais processos:
+
+    Aumento do custo;
+
+    Disponibilidade de mais memória geralmente resulta
+      em processos maiores e não em maior número de
+      processos.
+ Swapping: procedimento que consiste em mover todo ou
+  parte de um processo da memória para o disco.
+
+                            21                    Sistemas Operacionais
+Processos Suspensos (2)
+   Quando nenhum dos processos na memória principal está no
+    estado Ready o sistema operacional manda um dos processos
+    bloqueados para o disco, e o coloca numa fila de processos
+    suspensos.
+
+
+
+
+                                 22                      Sistemas Operacionais
+Processos Suspensos (3)
+   O S.O traz então do disco algum outro processo da fila de suspensos
+    ou atende a uma solicitação de criação de um novo processo.
+   O swap é uma operação de E/S e, como tal, existe a possibilidade
+    de tornar o problema ainda pior, caso o sistema de E/S não seja
+    eficiente.
+   Modelo mais elaborado: dois novos estados são então
+        Blocked, suspend: o processo está em memória secundária e
+         aguardando por um evento.
+        Ready, suspend: o processo está em memória secundária mas está
+         disponível para execução, tão logo ele seja carregado na memória
+         principal.
+        OBS: [Blocked: processo está na MP e aguardando por um evento]
+
+
+
+
+                                       23                            Sistemas Operacionais
+Processos Suspensos (4)
+
+
+
+
+                      24   Sistemas Operacionais
+

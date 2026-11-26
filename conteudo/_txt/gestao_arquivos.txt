@@ -1,0 +1,324 @@
+Ciência da Computação | Sistemas Operacionais
+
+
+
+
+                          Interface do
+                           Sistema de
+                            Arquivos
+                                                 Prof. Filipo Novo Mór
+
+
+
+Baseado no Capítulo 11 - Silberschatz (9ª Ed.)
+   SUMÁRIO DA AULA
+
+
+     Conceito e Atributos de Arquivos
+
+     Operações e Métodos de Acesso
+
+     Estrutura de Diretórios e Discos
+
+     Montagem (Mounting) de Sistemas
+
+     Compartilhamento e Proteção
+
+     Atividade Prática em Grupo
+
+
+
+
+Slide 2 | Prof. Filipo Novo Mór         p. 503
+   O CONCEITO DE ARQUIVO
+
+
+
+Um arquivo é um espaço de endereçamento lógico
+contíguo mapeado pelo SO para dispositivos físicos.
+
+     Abstração: O SO oculta as propriedades físicas do
+     armazenamento.
+     Persistência: Dados gravados permanecem após
+     reinicializações.
+     Conteúdo: Pode ser texto, binário, imagem, etc.
+
+
+
+
+Slide 3 | Prof. Filipo Novo Mór                          p. 503
+   ATRIBUTOS DE ARQUIVOS
+
+
+
+        Nome                                 ID                                   Tipo
+     Identiﬁcador legível por humanos.     Identiﬁcador numérico interno (não   Extensão que sugere o uso do arquivo.
+                                           legível).
+
+
+
+
+         Local                               Tamanho                              Proteção
+     Ponteiro para o dispositivo físico.   Tamanho atual e máximo permitido.    Quem pode ler, escrever ou executar.
+
+
+
+
+Slide 4 | Prof. Filipo Novo Mór                                                                                         p. 504
+   OPERAÇÕES BÁSICAS
+
+
+O SO fornece chamadas de sistema para manipular o Tipo Abstrato de Dados
+(ADT) "Arquivo":
+
+     Criar: Encontrar espaço e adicionar entrada no
+     diretório.
+                                                                                       Bloco de Controle (FCB)
+     Escrever/Ler: Usa um ponteiro de posição atual.
+                                                                           O FCB (File-Control Block) armazena os metadados do arquivo
+     Reposicionar: O famoso seek.                                          enquanto ele está aberto.
+
+
+     Deletar: Libera espaço e remove entrada.
+
+     Truncar: Apaga conteúdo mas mantém atributos.
+
+
+
+
+Slide 5 | Prof. Filipo Novo Mór                                                                                                      p. 506
+   ACESSO SEQUENCIAL
+
+
+
+A forma mais simples de acesso, baseada no modelo de ﬁtas magnéticas:
+
+     Informação processada em ordem (um registro após o
+     outro).
+     Operações principais: read next e write next.
+
+     Pode ser reiniciado (reset) para o início.
+
+     Comum em compiladores e editores de texto.
+
+
+
+
+Slide 6 | Prof. Filipo Novo Mór                                         p. 513
+   ACESSO DIRETO (ALEATÓRIO)
+
+
+
+Baseado no modelo de disco, essencial para bases de dados:
+
+     O arquivo é visto como uma sequência numerada de
+     blocos.
+     Acesso rápido a qualquer bloco i: read(i).
+
+     Não há restrição na ordem de leitura/escrita.
+
+     Utiliza números de bloco relativos ao início do arquivo.
+
+
+
+
+Slide 7 | Prof. Filipo Novo Mór                                 p. 513
+   ESTRUTURAS DE DIRETÓRIO
+
+
+O diretório atua como uma tabela de símbolos que traduz nomes em entradas de
+arquivo.
+
+Operações esperadas:
+
+     Busca (Search)
+                                                                               Hierarquia
+     Criação/Deleção (Create/Delete)
+                                                                               Sistemas modernos usam estruturas em árvore ou grafos para
+                                                                               organizar bilhões de arquivos.
+     Listagem (List)
+
+     Renomeação (Rename)
+
+     Travessia (Traverse)
+
+
+
+
+Slide 8 | Prof. Filipo Novo Mór                                                                                                             p. 515
+   DIRETÓRIO ESTRUTURADO EM ÁRVORE
+
+
+A estrutura mais comum nos sistemas atuais (Windows, Linux, macOS):
+
+     Existe um diretório raiz (root).
+
+     Cada arquivo tem um caminho (path) único.
+
+     Permite que usuários organizem seus próprios
+     subdiretórios.
+     Caminho Absoluto: Inicia na raiz (ex: /usr/bin/cat).
+
+     Caminho Relativo: Inicia no diretório atual.
+
+
+
+
+Slide 9 | Prof. Filipo Novo Mór                                       p. 521
+   DIRETÓRIOS DE GRAFO ACÍCLICO
+
+
+Permite o compartilhamento de arquivos e diretórios entre diferentes ramos:
+
+     Um mesmo arquivo pode estar em dois diretórios
+     simultaneamente.
+     Links: Ponteiros para outros arquivos (Simbólicos ou
+     Hard Links).
+     Vantagem: Facilita colaboração entre usuários.
+
+     Desaﬁo: Gerenciar deleções (ponteiros pendentes).
+
+
+
+
+Slide 10 | Prof. Filipo Novo Mór                                              p. 523
+   MONTAGEM DE SISTEMAS (MOUNTING)
+
+
+
+Um sistema de arquivos deve ser montado para estar disponível aos processos.
+
+     O SO recebe o nome do dispositivo e o Ponto de
+     Montagem.
+     Ponto de Montagem: Geralmente um diretório vazio
+     onde a nova estrutura é anexada.
+     Permite uniﬁcar múltiplos discos em uma única árvore
+     lógica.
+
+
+
+
+Slide 11 | Prof. Filipo Novo Mór                                               p. 526
+   SISTEMAS DE ARQUIVOS REMOTOS
+
+
+Com redes, surgiu a necessidade de compartilhar dados entre máquinas
+distintas.
+     NFS (Network File System): Protocolo padrão para
+     sistemas UNIX.
+     CIFS (Common Internet File System): Usado em                      Falhas de Rede
+     ambientes Windows.                                                Sistemas remotos devem lidar com latência e interrupções de
+                                                                       conexão de forma resiliente.
+     Transparência: O usuário acessa o arquivo remoto
+     como se fosse local.
+     Uso de DNS para resolução de nomes de servidores.
+
+
+
+
+Slide 12 | Prof. Filipo Novo Mór                                                                                                     p. 529
+   SEMÂNTICAS DE CONSISTÊNCIA
+
+
+
+     Semântica UNIX
+     Escritas feitas por um usuário são visíveis imediatamente para outros que tenham o arquivo aberto.
+
+
+
+
+     Semântica de Sessão
+     Mudanças só são visíveis após o fechamento do arquivo (sessão encerrada). Usado no Andrew File
+     System.
+
+
+
+
+Slide 13 | Prof. Filipo Novo Mór                                                                          p. 532
+   PROTEÇÃO E TIPOS DE ACESSO
+
+
+Mecanismos para garantir que apenas usuários autorizados acessem os dados:
+
+     Read: Ler o conteúdo.
+
+     Write: Modiﬁcar o conteúdo.
+
+     Execute: Rodar o programa.
+
+     Append: Adicionar ao ﬁnal.
+
+     Delete: Remover o arquivo.
+
+     List: Listar nome e atributos.
+
+
+
+
+Slide 14 | Prof. Filipo Novo Mór                                             p. 533
+   CONTROLE DE ACESSO (ACL)
+
+
+
+Uma ACL (Access-Control List) especiﬁca usuários e seus tipos de acesso.
+
+Categorias de Usuários (Padrão UNIX):
+
+     Dono (Owner): Criador do arquivo.                                      Permissões rwx
+     Grupo (Group): Conjunto de usuários que
+                                                                           rwx|rwx|rwx
+     compartilham o arquivo.                                                Owner | Group | Public
+
+     Universo (Public): Todos os outros usuários do
+     sistema.
+
+
+
+
+Slide 15 | Prof. Filipo Novo Mór                                                                     p. 534
+   ATIVIDADE EM GRUPO
+
+
+Respondam em grupos de 3 a 4 alunos:
+
+   1.          Explique a diferença fundamental entre o acesso sequencial e o acesso direto.
+
+   2.          Quais são os principais metadados armazenados em um Atributo de Arquivo?
+
+   3.          O que é um "Ponto de Montagem" no processo de Mounting?
+
+   4.          Qual o risco de segurança envolvido em diretórios de Grafo Geral comparado a Árvores?
+
+   5.          Como uma ACL condensa a lista de acesso para economizar espaço?
+
+
+
+
+Slide 16 | Prof. Filipo Novo Mór                                                                       Revisão Cap. 11
+   GABARITO DA ATIVIDADE
+
+
+
+     1. Acesso                                                         2. Metadados
+     Sequencial lê um registro após o outro (ﬁta). Direto acessa       Nome, ID, Tipo, Localização, Tamanho e Proteção.
+     qualquer bloco aleatoriamente pelo seu índice (disco).
+
+
+
+
+     3. Montagem                                                       4. Grafo Geral
+     É o diretório vazio onde a nova estrutura de arquivos é anexada   O risco de ciclos (loops inﬁnitos) na busca e diﬁculdade em saber
+     para tornar-se visível.                                           quando deletar um arquivo com referências cíclicas.
+
+
+
+
+Slide 17 | Prof. Filipo Novo Mór                                                                                                           Fim
+Obrigado!   Dúvidas? Entre em
+                contato.
+
+
+
+
+Slide 18                        Sistemas Operacionais
+

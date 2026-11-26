@@ -1,0 +1,1230 @@
+        S ISTEMAS O PE RAC IONAIS — APRO FUND AMENTO
+
+
+
+        Processos e Threads:
+        Por Baixo do Capô
+        Escalonamento, custos reais, armadilhas e concorrência seguro em 5 linguagens
+
+        Linux • macOS • Windows — C • C++ • Java • Python • C#
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026
+    O PA R A D O XO D E HO J E
+
+
+    Se processo é a menor unidade de alocação...
+
+          “Como o SO pode alocar duas threads do MESMO processo em cores diferentes, se o processo é a
+          menor unidade de alocação de recursos?”
+
+
+
+    ▪ A resposta mora na diferença entre quem é DONO dos recursos e quem é DESPACHADO para a CPU.
+
+    ▪ Vamos abrir o kernel: como Linux, macOS e Windows resolvem isso de verdade.
+
+    ▪ Depois: custos reais, armadilhas clássicas, hardware, estudos de caso, e como cada linguagem moderna te protege (ou não)
+      desses problemas.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                     1
+    T Ó PI CO 1 — O PA R A DO XO
+
+
+    Quem é dono dos recursos x quem é escalonado
+
+                                     PROCESSO — dono dos recursos           THREAD — o que o escalonador despacha
+
+
+                                      Espaço de memória (mm_struct)                 Contador de programa (PC)
+
+
+
+                                       Descritores de arquivo abertos                 Registradores da CPU
+
+
+
+                                               Permissões / credenciais                Pilha própria (stack)
+
+
+
+                                                   Identidade (PID)       Estado de execução (pronta/rodando/bloqueada)
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                              2
+    T Ó PI CO 1 — O PA R A DO XO
+
+
+    No Linux não existe “thread” no kernel
+    ▪ Toda thread (e todo processo) é a MESMA estrutura no                      Grupo de threads (TGID = PID = 4000)
+      kernel: task_struct.
+                                                                   task_struct
+                                                                                           task_struct             task_struct
+                                                                     TID 4000
+    ▪ Um processo tradicional é um task_struct sozinho.               (main)
+                                                                                            TID 4001                 TID 4002
+
+
+    ▪ Um processo multithread é um GRUPO de task_structs que
+      compartilham mm_struct (memória) mas cada um tem seu
+      próprio TID.                                                             mm_struct compartilhado (memória)
+
+    ▪ O PID que você vê no `ps` é, na verdade, o TGID (thread
+      group ID) do primeiro task_struct do grupo.
+                                                                `ps` mostra 1 processo (PID 4000). `ps -eLf` ou `top -H` mostram as 3
+                                                                threads/TIDs por baixo.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                            3
+    T Ó PI CO 1 — O PA R A DO XO
+
+
+    O escalonador nunca despacha “processos”
+    Cada core tem sua própria fila de execução (run queue) e escolhe livremente qualquer thread pronta — inclusive duas do mesmo processo, ao
+    mesmo tempo.
+
+
+                                   Core 0                              Core 1                                          Core 2
+                                  run queue                            run queue                                       run queue
+
+
+                       Thread A2 (proc. X)                       Thread A1 (proc. X)                            Thread B2 (proc. Y)
+
+
+
+                       Thread B1 (proc. Y)                       Thread C1 (proc. Z)
+
+
+
+
+          Threads A1 e A2 são do MESMO processo X — mas estão em filas de cores diferentes e podem rodar literalmente ao mesmo tempo.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                    4
+    T Ó PI CO 1 — O PA R A DO XO
+
+
+    A mesma ideia, três kernels diferentes
+
+                                                     Linux                          macOS                              Windows
+
+
+    Estrutura no kernel                            task_struct                Mach task + thread                 EPROCESS + ETHREAD
+
+
+    Agrupamento                                thread group (TGID)             1 task, N threads                1 EPROCESS, N ETHREAD
+
+
+    Memória
+                                                   mm_struct                   vm_map da task                 endereço virtual do processo
+    compartilhada
+
+
+    Criar thread                               clone(CLONE_VM|...)   pthread_create() (POSIX sobre Mach)             CreateThread()
+
+
+    Ver threads                                  ps -eLf / top -H      Activity Monitor / `top` (threads)   Gerenciador de Tarefas (detalhes)
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                    5
+    T Ó PI CO 2 — I MP LE ME N TA ÇÃ O R EA L
+
+
+    pthread_create() é clone() com flags
+    ▪ No Linux, criar uma “thread” é chamar a mesma syscall usada                                               C
+                                                                    #define _GNU_SOURCE
+      para criar processos: clone().                                #include <sched.h>
+    ▪ A diferença é só QUAIS partes da memória/recursos são
+                                                                    int child_func(void *arg) {
+      compartilhadas, via flags.                                        printf("Filho: PID=%d, memoria"
+                                                                               " compartilhada\n", getpid());
+    ▪ CLONE_VM: compartilha espaço de endereçamento
+                                                                        return 0;
+                                                                    }
+    ▪ CLONE_FILES: compartilha tabela de arquivos abertos
+    ▪ CLONE_FS: compartilha informação de filesystem (cwd, etc.)    char *stack = malloc(1024*1024);
+                                                                    char *top = stack + 1024*1024;
+    ▪ CLONE_SIGHAND: compartilha handlers de sinais
+                                                                    // CLONE_VM = e assim que
+                                                                    // pthread_create() funciona por baixo
+                                                                    pid_t tid = clone(child_func, top,
+                                                                        CLONE_VM | CLONE_FS | CLONE_FILES
+                                                                        | CLONE_SIGHAND | SIGCHLD, NULL);
+
+                                                                    waitpid(tid, NULL, 0);
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                        6
+    T Ó PI CO 2 — I MP LE ME N TA ÇÃ O R EA L
+
+
+    Nem toda “thread” é implementada igual
+
+                                    1:1                                          N:1                                                    M:N
+
+
+
+                               threads de usuário                            threads de usuário                                      threads de usuário
+
+
+
+
+                            threads de kernel (cores)                     threads de kernel (cores)                               threads de kernel (cores)
+
+
+    Cada thread de usuário = 1 thread de kernel.        Todas as threads de usuário mapeiam para                 N threads de usuário sobre M threads de
+    Linux (NPTL), Windows, macOS.                       1 única thread de kernel. Kernel só vê 1 fluxo           kernel, com runtime escalonando. Go
+                                                        — não paraleliza em multicore. (green threads antigas)   (goroutines), Java (virtual threads).
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                                  7
+    T Ó PI CO 2 — I MP LE ME N TA ÇÃ O R EA L
+
+
+    pthreads: a mesma API, três motores por baixo
+
+                                                           Linux                             macOS                                Windows
+
+
+    Implementação de                                                                                               camada de compatibilidade (ex.: pthreads-
+                                               NPTL (nativa, 1:1 sobre clone())   nativa, 1:1 sobre Mach threads
+    pthreads                                                                                                          win32) sobre threads nativas Win32
+
+    Custo de criação
+                                                           ~18 µs                  tipicamente similar ao Linux           depende da camada usada
+    (medido)
+
+
+    É POSIX nativo?                                          Sim                  Sim (macOS é certificado UNIX)      Não — API nativa é CreateThread()
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                                   8
+    T Ó PI CO 3 — CU ST O S R E AI S
+
+
+    Por que trocar de thread é mais barato
+    Troca entre PROCESSOS
+
+
+            Salvar registradores                    Trocar tabela de páginas        Invalidar TLB          Recarregar cache                Restaurar registradores
+
+
+
+
+    Troca entre THREADS (mesmo processo)
+
+
+                             Salvar registradores                              (memória já é a mesma)                         Restaurar registradores
+
+
+
+
+          Trocar de processo exige trocar o espaço de endereçamento inteiro (tabela de páginas) e invalidar a TLB (translation lookaside buffer, o cache de
+          traduções de endereço) — trabalho que threads do mesmo processo simplesmente não precisam fazer.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                                         9
+    T Ó PI CO 3 — CU ST O S R E AI S
+
+
+    Medindo o custo isolado de criação
+
+         #define N 2000                              C
+
+
+         // custo isolado de fork()                      73,04 µs
+         start = now_seconds();
+         for (int i = 0; i < N; i++) {                   FO R K () PO R C R IA ÇÃ O (ME D I D O)
+             pid_t pid = fork();
+
+
+
+         }
+             if (pid == 0) { _exit(0); }
+             waitpid(pid, NULL, 0);                      17,91 µs
+         printf("fork(): %.2f us/criacao\n",             P T H R E AD _ C R E AT E () P OR C R IA ÇÃ O (M ED I D O)
+                elapsed * 1e6 / N);
+
+         // custo isolado de pthread_create()
+         start = now_seconds();
+                                                         ~4,1×
+         for (int i = 0; i < N; i++) {                   FO R K () É MA IS CA R O Q UE PT H R E A D _ CR E A T E ()
+             pthread_t t;
+             pthread_create(&t, NULL, noop, NULL);       Medido rodando 2.000 criações de cada tipo em sequência, isolando só o
+             pthread_join(t, NULL);                      custo de criação+destruição.
+         }
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                      10
+    T Ó PI CO 3 — CU ST O S R E AI S
+
+
+    Afinidade de CPU: fixando threads em cores
+                                                                                          ▪   Linux: sched_setaffinity() / comando taskset — afinidade rígida,
+         #define _GNU_SOURCE                                                     C
+                                                                                              garantida.
+         #include <sched.h>
+                                                                                          ▪   Windows: SetThreadAffinityMask() — também rígida.
+         cpu_set_t set;
+         CPU_ZERO(&set);                                                                  ▪   macOS: só oferece “dicas” de afinidade (THREAD_AFFINITY_POLICY)
+         CPU_SET(0, &set);                     // pede o core 0                               — o kernel pode ignorar. Não há como fixar uma thread a um core
+                                                                                              específico de forma garantida.
+         sched_setaffinity(0, sizeof(set), &set);
+
+         printf("Rodando no core: %d\n",
+                sched_getcpu());
+
+
+
+
+          Isso é documentado pela própria Apple: THREAD_AFFINITY_POLICY é “experimental” e serve só como dica de cache L2 — não uma promessa de core.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                                     11
+    T Ó PI CO 3 — CU ST O S R E AI S
+
+
+    Afinidade e topologia: comparação entre SOs
+
+                                                        Linux                             macOS                                Windows
+
+
+    Afinidade rígida                           Sim — sched_setaffinity()   Não — só dica (THREAD_AFFINITY_POLICY)    Sim — SetThreadAffinityMask()
+
+
+    Ver topologia                                /proc/cpuinfo, lscpu                    sysctl hw.*                GetLogicalProcessorInformation()
+
+
+    Ler core atual                                  sched_getcpu()                sem API pública garantida          GetCurrentProcessorNumber()
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                           12
+    T Ó PI CO 4 — A R MA DI LH AS
+
+
+    fork() só clona a thread que chamou
+
+                                        Processo PAI (antes do fork)                                 Processo FILHO (depois do fork)
+
+                                                Thread main              fork()                          Thread main (só ela sobrevive)
+
+
+                                     Thread worker (com mutex travado)                                  worker e logger: NÃO EXISTEM MAIS
+
+
+                                                Thread logger                                   Mutex: continua TRAVADO (clonado nesse estado)
+
+
+
+
+    ▪ A memória do mutex é clonada normalmente — mas a thread “worker” que iria liberá-lo simplesmente não existe mais no filho.
+
+    ▪ Resultado: qualquer código do filho que tente pegar esse mutex trava PARA SEMPRE (deadlock silencioso).
+
+    ▪ Isso é um dos motivos pelos quais misturar fork() com threads é perigoso em código de produção.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                     13
+    T Ó PI CO 4 — A R MA DI LH AS
+
+
+    O deadlock silencioso, ao vivo
+
+         pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;        C       SAÍDA REAL (testada)
+                                                                          [FILHO] tentando pegar o lock...
+         void *locker_thread(void *arg) {
+                                                                          [FILHO] TRAVOU: nunca conseguiu
+             pthread_mutex_lock(&lock);                                   o lock (a thread que o liberaria
+             usleep(200000); // segura por 200ms                          não existe mais aqui)
+             pthread_mutex_unlock(&lock);                                 [PAI] terminou normalmente
+             return NULL;
+         }
+
+         int main(void) {
+             pthread_t t;                                             ▪   O pai termina normalmente — só o filho trava.
+             pthread_create(&t, NULL, locker_thread, NULL);
+             usleep(50000); // garante que ja pegou o lock
+                                                                      ▪   Em produção, isso aparece como “worker travou do
+                                                                          nada”, sem stack trace óbvio.
+                pid_t pid = fork();
+                if (pid == 0) {
+                    // FILHO: locker_thread nao existe aqui,
+                    // mas o mutex foi clonado TRAVADO
+                    pthread_mutex_lock(&lock); // <- trava aqui
+                    _exit(0);
+                }
+                ...
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                 14
+    T Ó PI CO 4 — A R MA DI LH AS
+
+
+    Alternativas mais seguras — e uma ausência notável
+    ▪ posix_spawn(): cria um processo novo executando outro programa, sem herdar o estado de threads/mutexes do chamador.
+
+    ▪ vfork(): mais rápido que fork(), mas com ressalvas sérias (o filho compartilha memória com o pai até fazer exec/exit — fácil de usar
+      errado).
+
+    ▪ Regra prática: evitar fork() depois de criar threads, a menos que o filho vá chamar exec() imediatamente.
+
+
+
+
+          E o Windows nessa história?
+
+          Windows não tem fork() — nunca teve. Criar um processo lá sempre foi CreateProcess(), que inicia um programa do zero (mais parecido com
+          fork()+exec() combinados). Essa armadilha específica simplesmente não existe no modelo do Windows — mas o preço é uma API de criação de
+          processos historicamente mais pesada e verbosa que a do POSIX.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                        15
+    TÓPI CO 5 — HARDWARE
+
+
+    Um “core lógico” não é um core físico
+    ▪ SMT (Simultaneous Multithreading), o “Hyper-Threading” da
+      Intel: um core físico se apresenta ao SO como 2 cores lógicos.                                     Core físico
+
+    ▪ Os 2 threads de hardware COMPETEM pelas mesmas unidades de
+      execução, cache e largura de banda de memória — não dobram a                                   Unidades de execução
+                                                                                                    (ALU, FPU, cache L1/L2)
+      capacidade real.
+
+    ▪ Ganho típico: 15-30% em cargas mistas, não 100%.
+
+    ▪ Isso muda a resposta de “quantas threads rodam de verdade em
+      paralelo”: um Mac de 8 cores lógicos pode ter só 4 núcleos físicos          Thread lógica 0                             Thread lógica 1
+      por trás.
+                                                                                         Ambas competem pelas MESMAS unidades acima
+
+
+
+                                                                           O SO vê 2 “cores” disponíveis para escalonar — mas fisicamente é 1
+                                                                           core fazendo malabarismo entre 2 fluxos de instrução.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                    16
+    TÓPI CO 5 — HARDWARE
+
+
+    NUMA: nem toda memória está “perto”
+    Non-Uniform Memory Access: em máquinas multi-socket, cada CPU tem memória “local” rápida e acesso mais lento à memória “remota” (do outro
+    socket).
+
+
+                                                                          interconexão (mais
+                                                                                 lenta)
+                                               CPU Socket 0                                                          CPU Socket 1
+
+
+
+
+                                Memória local do Socket 0 (rápida)                                          Memória local do Socket 1 (rápida)
+
+
+
+
+          Se uma thread do Socket 0 acessa memória alocada perto do Socket 1, cada leitura atravessa a interconexão — bem mais lento que acessar a
+          memória local. Relevante para servidores multi-socket; não costuma aparecer num laptop de 1 socket.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                         17
+    TÓPI CO 5 — HARDWARE
+
+
+    False sharing: o bug que não é um race
+    ▪ Duas threads escrevendo em variáveis DIFERENTES, mas na MESMA linha de cache (tipicamente 64 bytes), geram tráfego de coerênc ia de cache
+      entre os cores.
+    ▪ Não é um race condition lógico — o resultado está sempre correto. É puramente um problema de performance.
+
+
+
+
+                                                                                          2,06 s
+         // RUIM: contadores adjacentes -- cabem                                  C
+         // na MESMA linha de cache de 64 bytes
+         long bad_counters[NTHREADS];
+                                                                                          C OM FA L SE S HAR ING (M E D ID O )
+         // BOM: cada contador isolado em sua
+         // propria linha de cache (padding)
+         struct padded { long v; char pad[56]; };
+         struct padded good_counters[NTHREADS];                                           0,29 s
+                                                                                          S E M FA L S E S HA R IN G, CO M PA D D IN G (ME D I D O)
+
+
+
+                                                                                          ~7×
+                                                                                          M AI S L E NT O P OR C AU SA D E UM P R O B L EM A “INV IS ÍV E L”
+                                                                                          NO C ÓD I GO
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                                   18
+    TÓPI CO 5 — HARDWARE
+
+
+    Enxergando a topologia de CPU em cada SO
+
+                                                            Linux                              macOS                               Windows
+
+
+    Ver topologia                                    /proc/cpuinfo, lscpu            sysctl -a | grep machdep.cpu       GetLogicalProcessorInformation()
+
+
+    Tamanho da linha de
+                                               getconf LEVEL1_DCACHE_LINESIZE          sysctl hw.cachelinesize            campo da mesma API acima
+    cache
+
+    NUMA                                             numactl --hardware         N/A (Macs modernos são single-socket)   GetNumaHighestNodeNumber()
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                               19
+    T Ó PI CO 6 — SE GU R AN Ç A
+
+
+    Por que o Chrome usa um processo por aba
+    ▪ Se cada aba fosse uma THREAD do mesmo processo, um bug/exploit numa aba poderia ler a memória de todas as outras — inclusive
+      senhas digitadas noutra aba.
+
+    ▪ Usando um PROCESSO por aba, o isolamento de memória do SO vira a linha de defesa: uma aba comprometida não enxerga a memória
+      de outra.
+
+    ▪ Preço pago: mais overhead de memória e de criação — exatamente o trade-off que vimos nos Tópicos 3 e 4.
+
+
+
+
+                              Aba 1                                          Aba 2                                               Aba 3
+                        (processo isolado)                             (processo isolado)                                  (processo isolado)
+
+
+
+
+                                               Um exploit na Aba 2 fica contido — não atravessa para a memória da Aba 1 ou 3.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                    20
+    T Ó PI CO 6 — SE GU R AN Ç A
+
+
+    Sandboxing: o mesmo princípio, três implementações
+
+                                                            Linux                                     macOS                                       Windows
+
+
+    Isolamento de processo                     namespaces (PID, rede, mount...)           App Sandbox (sandbox profiles)                        AppContainer
+
+
+    Restrição de syscalls                               seccomp-bpf                            Seatbelt / entitlements                Restricted Tokens / integrity levels
+
+
+    Limite de recursos                                     cgroups                cgroups não existem; usa outros limites de kernel               Job Objects
+
+
+
+
+          Princípio de menor privilégio: cada processo só deve ter acesso ao mínimo necessário para fazer seu trabalho — a ferramenta muda por SO, a ideia é a
+          mesma.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                                                 21
+    T Ó PI CO 7 — E ST UDO S DE C AS O 1 / 6
+
+
+    Apache HTTP Server
+
+        MPM prefork (processos) x MPM worker/event (threads)
+
+
+    ▪ prefork: um processo do SO por conexão — isolamento máximo, uma requisição travando não derruba as outras.
+
+    ▪ worker/event: pool de processos, cada um com várias threads — menos overhead de memória por conexão.
+
+
+
+
+          Mesma tarefa (servidor web), duas filosofias — Apache deixa você escolher o trade-off isolamento x overhead.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                             22
+    T Ó PI CO 7 — E ST UDO S DE C AS O 2 / 6
+
+
+    Nginx
+
+        Poucos processos worker + I/O assíncrono (event loop)
+
+
+    ▪ Um pequeno número fixo de processos worker (tipicamente 1 por core).
+
+    ▪ Cada worker lida com MILHARES de conexões simultâneas via um event loop, sem 1 thread/processo por conexão.
+
+
+
+
+          Explica por que Nginx costuma vencer Apache prefork em uso de memória sob alta concorrência.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                        23
+    T Ó PI CO 7 — E ST UDO S DE C AS O 3 / 6
+
+
+    Redis
+
+        Single-threaded por design (para o processamento de comandos)
+
+
+    ▪ Todos os comandos são executados em UMA única thread — elimina a necessidade de locks para a maioria das operações.
+
+    ▪ Paralelismo de I/O é obtido via multiplexação (epoll/kqueue), não threads.
+
+
+
+
+          Contraponto direto a “mais threads = mais rápido”: simplicidade e ausência de race conditions venceram paralelismo bruto para esse caso de uso.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                                24
+    T Ó PI CO 7 — E ST UDO S DE C AS O 4 / 6
+
+
+    Node.js
+
+        1 thread de JavaScript + thread pool interno (libuv) para I/O
+
+
+    ▪ Seu código JS roda numa única thread — sem race conditions no seu código de aplicação.
+
+    ▪ Operações de I/O pesadas (arquivo, DNS) são delegadas a um pool de threads internas (libuv), invisível para o desenvolvedor.
+
+
+
+
+          Modelo híbrido: simplicidade de single-thread para o dev, paralelismo real escondido por baixo para I/O.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                         25
+    T Ó PI CO 7 — E ST UDO S DE C AS O 5 / 6
+
+
+    Erlang / BEAM
+
+        “Processos” que não são nem processo nem thread do SO
+
+
+    ▪ A BEAM (VM do Erlang) implementa seus próprios processos leves, gerenciados 100% em user-space — nada disso passa pelo kernel.
+
+    ▪ Um sistema Erlang pode ter MILHÕES desses processos simultâneos, cada um isolado (sem memória compartilhada, comunicação só
+      por mensagens).
+
+
+
+
+          Mostra que “processo/thread” é vocabulário do SO — outras camadas de software reinventam o conceito à sua maneira (aqui, M:N extremo).
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                       26
+    T Ó PI CO 7 — E ST UDO S DE C AS O 6 / 6
+
+
+    Go
+
+        Goroutines — M:N gerenciado pelo runtime
+
+
+    ▪ go func() cria uma goroutine: uma unidade de execução leve (KBs de stack, cresce dinamicamente), não uma thread do SO.
+
+    ▪ O runtime do Go multiplexa milhares de goroutines sobre um pool pequeno de threads reais do SO (o “GOMAXPROCS” controla
+      quantas threads de kernel usar).
+
+
+
+
+          M:N que finalmente “deu certo” na prática — décadas depois das green threads N:1 falharem em aproveitar multicore.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                    27
+    T Ó PI C O 8 — LI M IT E S D E ES C AL A BI L ID A D E
+
+
+    Por que 4 workers não deram 4× de ganho
+
+                                                      Speedup(N) = 1 / ( (1 − P) + P/N )
+
+                           P = fração paralelizável do trabalho • N = número de workers • (1−P) = fração serial (overhead de criação, sincronização, agregação)
+
+
+                                               Speedup teórico com P = 95%
+                    9.0                                                                        8.50
+                    8.0
+                    7.0
+                                                                                                                    ~3,8×
+                                                                               5.90                                 M E D ID O NA A UL A AN T ER IO R (MO N T E C A R LO , 4
+                    6.0
+                                                                                                                    WO R K E R S)
+                    5.0
+                                                                                                                    O “faltante” até 4× é exatamente a fração serial:
+                    4.0                                        3.40
+                                                                                                                    criação de processos/threads, e a soma final dos
+                    3.0
+                                               1.90                                                                 resultados parciais.
+                    2.0
+                                   1.00
+                    1.0
+                    0.0
+                                     1           2               4               8              16
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                                                   28
+    T Ó PI C O 8 — LI M IT E S D E ES C AL A BI L ID A D E
+
+
+    A implicação prática: onde investir esforço
+    ▪ Depois de poucos workers, o ganho marginal cai rápido — dobrar workers não dobra mais a velocidade.
+
+    ▪ Reduzir a fração SERIAL (menos sincronização, criação mais barata, agregação mais eficiente) vale mais que simplesmente
+      adicionar mais paralelismo.
+
+    ▪ É por isso que, no Tópico 4, minimizar a seção crítica (lock só uma vez por thread, não a cada incremento) preservou o
+      desempenho da versão com mutex.
+
+    ▪ Lei de Gustafson (contraponto): se o problema CRESCE junto com os recursos disponíveis, o paralelismo escala melhor do que
+      a Lei de Amdahl sugere — vale citar como nuance.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                       29
+    T Ó PI CO 9 — CO N T AI N ER S
+
+
+    Um container não é uma unidade nova do kernel
+    Um container Docker é só um PROCESSO COMUM do Linux, com dois recursos de isolamento aplicados por cima:
+
+
+                                               namespaces                                                                    cgroups
+              Isolamento de VISÃO: PID, rede, mount, hostname (UTS), usuários. O                  Limite de RECURSOS: quanto de CPU, memória e I/O esse processo (e
+                        processo “acha” que está sozinho na máquina.                                                 seus filhos) pode consumir.
+
+
+
+
+                                                            = “container” (um processo Linux comum, isolado + limitado)
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                                          30
+    T Ó PI CO 9 — CO N T AI N ER S
+
+
+    Containers x VMs — e o “truque” fora do Linux
+
+                                                               Linux                                         macOS                                        Windows
+
+                                                                                            Não — Docker Desktop roda uma VM Linux por   Parcial — containers Windows nativos existem,
+    Suporte nativo                         Sim — namespaces/cgroups são do próprio kernel
+                                                                                                   baixo (hypervisor.framework)          mas containers Linux usam VM (WSL2/Hyper-V)
+
+    Overhead vs. processo
+                                                              Mínimo                                  Overhead de VM inteira                     Depende do tipo de container
+    comum
+
+
+
+
+          Ponto-chave para a turma
+          Quando você roda “Docker” no seu Mac, o container Linux dentro dele NÃO está isolado por namespaces do macOS — o macOS nem tem isso. Existe
+          uma VM Linux completa rodando escondida, e o container roda dentro DELA. “Leve como um processo” só é verdade em Linux nativo .
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                                                             31
+    T Ó PI CO 1 0 — T HR E ADI N G M O DER N O
+
+
+    Corrotinas: concorrência sem paralelismo real
+    ▪ async/await (Python, JS, C#) roda tudo numa ÚNICA thread — a “concorrência” vem de alternar entre tarefas enquanto uma espera I/O,
+      não de execução simultânea em cores diferentes.
+
+    ▪ Não existe race condition entre corrotinas na mesma thread (elas nunca executam ao mesmo tempo de verdade) — mas também não
+      existe paralelismo de CPU.
+
+    ▪ Excelente para código I/O-bound (milhares de requisições esperando rede); inútil para código CPU-bound (não usa múltiplos cores).
+
+
+
+
+        1 thread
+
+                        Tarefa A (espera I/O)     Tarefa B roda                   Tarefa A retoma                  Tarefa C roda
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                               32
+    T Ó PI CO 1 0 — T HR E ADI N G M O DER N O
+
+
+    Virtual threads: o M:N finalmente maduro
+    ▪ Java (JDK 21+, estável desde set/2023): milhões de virtual threads gerenciadas pela JVM, multiplexadas sobre um pool pequeno de “carrier
+      threads” reais do SO.
+
+    ▪ Diferente das green threads N:1 antigas: quando uma virtual thread bloqueia em I/O, ela é DESMONTADA da carrier thread, que fica livre
+      para rodar outra — paralelismo real continua disponível.
+
+    ▪ Escreve-se código sequencial “chato” de sempre (sem callbacks, sem async/await) e ainda assim escala para dezenas de milhares de tarefas
+      concorrentes.
+
+
+
+
+    10.000                                                                   0,26 s
+    VI R T UA L T H R EA D S CR I AD A S E CO N CL UÍ D AS (T E ST A D O )   T E M PO T O T AL (C AD A UM A “D O R M IND O ” 10M S )
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                     33
+        TÓPICO 11 — ALÉM DO C
+
+
+
+        Concorrência segura em 5 linguagens
+        C++ • Java • Python • C# — e o que cada uma resolve para você
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                            34
+    T Ó PI CO 1 1 — LI N GU AG EN S
+
+
+    O que “seguro” significa aqui
+    ▪ Tudo que vimos até agora (race conditions, deadlocks, o mutex esquecido) é possível em QUALQUER linguagem — a diferença é o
+      quanto cada uma te protege por padrão.
+
+    ▪ RAII (C++): recursos (locks, memória) são liberados automaticamente pelo compilador ao sair do escopo.
+
+    ▪ Coleta de lixo (Java, Python, C#): elimina uma classe inteira de bugs de memória, mas NÃO elimina race conditions em dados
+      compartilhados.
+
+    ▪ Abstrações de alto nível (ExecutorService, Task, asyncio): você raramente chama a API de thread do SO diretamente.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                        35
+    TÓPI CO 11 — C++
+
+
+    std::thread + RAII: o lock que se liberta sozinho
+                                                             C++
+                                                                   ▪   std::lock_guard nunca “esquece” de dar unlock — o
+         std::mutex mtx;
+                                                                       destrutor do objeto cuida disso.
+         long total = 0;
+
+                                                                   ▪   Comparar com o C puro: lá, esquecer
+         void worker(int id, long iterations) {
+             long local = 0;
+                                                                       pthread_mutex_unlock() é um bug silencioso e comum.
+             for (long i=0;i<iterations;i++) local++;
+                                                                   ▪   Testado: 4 threads, total correto = 4.000.000.
+                std::lock_guard<std::mutex> guard(mtx);
+                // RAII: lock liberado automaticamente
+                // ao sair do escopo -- mesmo se uma
+                // excecao for lancada aqui dentro
+                total += local;
+         }
+
+         int main() {
+             std::vector<std::thread> threads;
+             for (int i = 0; i < 4; i++)
+                 threads.emplace_back(worker, i, 1000000);
+             for (auto &t : threads) t.join();
+             std::cout << "Total: " << total;
+         }
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                 36
+    TÓPI CO 11 — C++
+
+
+    std::jthread (C++20): nem o join() precisa lembrar
+                                                           C++
+                                                                 ▪   Um std::thread comum: se destruído ainda rodando, chama
+         std::jthread worker(
+                                                                     std::terminate() — crash do programa.
+             [](std::stop_token stoken) {
+                 int count = 0;
+                                                                 ▪   std::jthread: destrutor pede parada cooperativa E dá join()
+                 while (!stoken.stop_requested()) {
+                     count++;
+                                                                     automaticamente. RAII aplicado ao ciclo de vida inteiro da
+                     std::this_thread::sleep_for(
+                                                                     thread.
+                         std::chrono::milliseconds(10));
+                 }                                               ▪   Testado: parou sozinha após 5 ciclos, sem crash.
+                 std::cout << "Parou apos "
+                           << count << " ciclos\n";
+             });
+
+         std::this_thread::sleep_for(
+             std::chrono::milliseconds(50));
+         // ao sair do escopo: jthread pede parada
+         // (stop_token) e da join() sozinho
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                       37
+    T Ó PI CO 1 1 — J AV A
+
+
+    Thread + synchronized: exclusão mútua da JVM
+                                                          Java   ▪ synchronized é uma palavra-chave da linguagem, não
+         static long total = 0;
+                                                                   uma função de biblioteca — o compilador e a JVM
+         static final Object lock = new Object();
+                                                                   garantem lock/unlock.
+         static void worker(int id, long iterations) {
+             long local = 0;                                     ▪ Testado: 4 threads, total correto = 4.000.000.
+             for (long i=0; i<iterations; i++) local++;
+
+                synchronized (lock) {
+                    // bloco cuida do unlock sozinho,
+                    // mesmo com excecao dentro
+                    total += local;
+                }
+         }
+
+         Thread[] threads = new Thread[4];
+         for (int i = 0; i < 4; i++) {
+             final int id = i;
+             threads[i] = new Thread(
+                 () -> worker(id, 1_000_000));
+             threads[i].start();
+         }
+         for (Thread t : threads) t.join();
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                            38
+    T Ó PI CO 1 1 — J AV A
+
+
+    ExecutorService: parando de gerenciar threads na mão
+                                                               Java
+                                                                      ▪   Você nunca chama new Thread() diretamente — o pool
+         try (ExecutorService pool =
+                                                                          gerencia quantas threads reais existem, evitando esgotar
+                  Executors.newFixedThreadPool(4)) {
+                                                                          o SO.
+             List<Future<Long>> results = new ArrayList<>();
+             for (int i = 0; i < 4; i++) {
+                 results.add(pool.submit(() -> {
+                                                                      ▪   try-with-resources (Java 19+): o pool é encerrado
+                     long sum = 0;
+                                                                          automaticamente, mesmo com exceção.
+                     for (long j=0;j<1_000_000;j++) sum++;
+                     return sum;                                      ▪   Testado: total correto = 4.000.000.
+                 }));
+             }
+             long total = 0;
+             for (Future<Long> f : results)
+                 total += f.get();
+             System.out.println("Total: " + total);
+         } // try-with-resources fecha o pool sozinho
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                         39
+    T Ó PI CO 1 1 — J AV A
+
+
+    Virtual threads na prática: 10 mil de uma vez
+                                                                  Java
+
+                                                                         10.000
+         int n = 10_000;
+         try (ExecutorService executor =
+             Executors.newVirtualThreadPerTaskExecutor()) {
+             List<Future<Integer>> futures = new ArrayList<>();          VI R T UA L T H R EA D S (T ES T A D O )
+             for (int i = 0; i < n; i++) {
+                 futures.add(executor.submit(() -> {
+                     Thread.sleep(10); // espera I/O
+                     return 1;                                           0,26 s
+                 }));
+             }                                                           T E M PO T O T AL M E DI D O
+             int total = 0;
+             for (Future<Integer> f : futures)                           10.000 threads de plataforma reais provavelmente derrubariam o
+                 total += f.get();                                       SO (cada uma reserva MB de stack). Virtual threads custam KBs
+         }                                                               cada.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                              40
+    TÓPI CO 11 — PYTHON
+
+
+    O GIL: por que threads em Python não paralelizam CPU
+
+         def cpu_bound(n):                                                               Python
+             count = 0                                                                                   1,95 s
+             for _ in range(n):
+                 count += 1                                                                              S E R IA L (2 C H A MA D AS S E GUID A S )
+             return count
+
+         # Serial (2x)                                                                                   1,79 s
+         cpu_bound(N); cpu_bound(N)
+                                                                                                         2 T HR E A D S P YT HO N (M E D ID O )
+         # 2 threads Python "paralelas"
+         t1 = threading.Thread(target=cpu_bound, args=(N,))
+         t2 = threading.Thread(target=cpu_bound, args=(N,))                                              1,09×
+         t1.start(); t2.start()
+         t1.join(); t2.join()                                                                            “S PE E D UP ” — P R AT I CA ME N T E NE NHU M GA NH O
+
+
+
+
+          O Global Interpreter Lock garante que só 1 thread execute bytecode Python por vez — não importa quantos cores existam.
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                                      41
+    TÓPI CO 11 — PYTHON
+
+
+    multiprocessing: contornando o GIL com processos
+
+         import multiprocessing                                                    Python
+
+
+         if __name__ == "__main__":
+             with multiprocessing.Pool(processes=2) as pool:
+                 pool.map(cpu_bound, [N, N])
+             # cada processo tem seu proprio
+             # interpretador -> seu proprio GIL
+             # -> paralelismo real de CPU
+
+
+
+
+    ▪ Cada processo do Pool roda um interpretador Python inteiro, com seu próprio GIL — não competem entre si pelo mesmo lock.
+
+    ▪ Preço: overhead de criação de processo (Tópico 3) e dados precisam ser serializados (pickle) para trafegar entre processos.
+
+    ▪ Em máquina com múltiplos núcleos reais, isso se aproxima de um speedup real de até Nx — diferente das threads.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                        42
+    TÓPI CO 11 — PYTHON
+
+
+    asyncio: concorrência de I/O numa única thread
+                                                               Python
+
+                                                                        1000
+         async def fake_io(id, delay):
+             await asyncio.sleep(delay)
+             # nao bloqueia a thread -- cede
+             # o controle para outras tarefas                           T A R E FAS C ON CO R R E N T ES (T E S T AD O )
+             return id
+
+         async def main():
+             tasks = [fake_io(i, 0.01) for i in range(1000)]
+                                                                        0,018 s
+             results = await asyncio.gather(*tasks)                     T E M PO T O T AL , 1 T H R EA D S Ó
+
+         asyncio.run(main())                                            Nota: em 2024, Python 3.13 introduziu um build experimental “free-
+                                                                        threaded” (sem GIL) — ainda opcional e em amadurecimento, não o
+                                                                        padrão.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                 43
+    TÓPI CO 11 — C#
+
+
+    Task + lock: a thread pool do runtime
+                                                                 C#
+                                                                      ▪   lock é açúcar sintático para Monitor.Enter/Exit, com
+         long total = 0;
+                                                                          try/finally implícito.
+         object lockObj = new object();
+                                                                      ▪   Task.Run() usa a ThreadPool do .NET — não gerencia
+         void Worker(int id, long iterations) {
+             long local = 0;
+                                                                          threads do SO diretamente.
+             for (long i=0;i<iterations;i++) local++;
+                                                                      ▪   Testado: total correto = 4.000.000.
+                lock (lockObj) {
+                    // compilador garante Monitor.Exit()
+                    // mesmo com excecao dentro do bloco
+                    total += local;
+                }
+         }
+
+         var tasks = new Task[4];
+         for (int i = 0; i < 4; i++) {
+             int id = i;
+             // Task: abstracao sobre a thread pool --
+             // raramente se cria Thread diretamente
+             tasks[i] = Task.Run(() => Worker(id, 1_000_000));
+         }
+         Task.WaitAll(tasks);
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                     44
+    TÓPI CO 11 — C#
+
+
+    async/await: a mesma ideia do Python, outra sintaxe
+                                                              C#
+
+                                                                   1000
+         async Task<int> FakeIoAsync(int id, int delayMs) {
+             await Task.Delay(delayMs);
+             // nao bloqueia uma thread do pool
+             // enquanto espera                                    T A R E FAS C ON CO R R E N T ES (T E S T AD O )
+             return id;
+         }
+
+         var tasks = new Task<int>[1000];
+                                                                   0,020 s
+         for (int i = 0; i < 1000; i++)                            T E M PO T O T AL M E DI D O
+             tasks[i] = FakeIoAsync(i, 10);
+         int[] results = await Task.WhenAll(tasks);                Praticamente idêntico ao resultado do asyncio em Python (0,018s)
+                                                                   — mesmo padrão de concorrência, duas linguagens diferentes.
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                          45
+    T Ó PI CO 1 1 — SÍ N TE SE
+
+
+    As 5 linguagens, lado a lado
+
+                                                          C                       C++                       Java                        Python                         C#
+
+
+
+    Criação                                        pthread_create()        std::thread/jthread     Thread/ExecutorService           threading.Thread               Task.Run()
+
+
+
+
+    Exclusão mútua                             pthread_mutex_t (manual)   std::lock_guard (RAII)        synchronized                 threading.Lock                    lock
+
+
+
+                                                                                                                               Não com threads (GIL) — sim
+    Paralelismo real de CPU?                             Sim                       Sim                       Sim                                                       Sim
+                                                                                                                                  com multiprocessing
+
+
+
+    Concorrência leve p/ I/O                       — (manual, epoll)           — (manual)          Virtual threads (JDK 21+)             asyncio                   async/await
+
+
+
+
+    Risco de esquecer unlock                         Alto (manual)             Baixo (RAII)          Baixo (bloco cuida)         Baixo (context manager)     Baixo (compilador cuida)
+
+
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026                                                                                                                                            46
+        O QUE LEVAMOS DE HOJE
+
+                   Processo é dono dos recursos; thread é o que o escalonador despacha — e cada core tem sua própria fila.
+         1
+
+
+                   Threads são mais baratas que processos, mas essa segurança de isolamento tem um preço (Chrome, containers).
+         2
+
+
+                   Hardware não é neutro: SMT, NUMA e false sharing mudam o resultado sem mudar a lógica do código.
+         3
+
+
+                   Toda linguagem moderna te dá andaimes de segurança — mas nenhuma elimina a necessidade de entender o que está por
+         4         baixo.
+
+
+
+
+        Repositório e materiais: github.com/ProfessorFilipo/monte-carlo-pi
+
+
+Prof. Filipo Novo Mor - filipomor.com - 2026
+

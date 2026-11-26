@@ -1,0 +1,470 @@
+PUCRS | Escola Politécnica                                                                               SISTEMAS OPERACIONAIS • 2026/II
+
+
+
+PRÉ-PROVA                 |    GERÊNCIA DE MEMÓRIA, E/S E ARQUIVOS
+Nome: ____________________________________________ Turma: __________ Data: ____/____/________
+20 questões • 5 alternativas • apenas uma correta por questão. Salvo indicação em contrário, 1 KB = 1.024 bytes e os quadros
+começam vazios. Os quadros de rascunho não são avaliados.
+
+
+01 Substituição de páginas I
+Com 3 quadros, um processo gera a sequência de referências 3, 4, 3, 2, 6, 3, 5, 6, 4. Quantas faltas de
+página ocorrem com FIFO e com LRU, respectivamente?
+                         Rascunho (não avaliado) — a primeira linha de cada grade traz a sequência de referências
+
+     FIFO       3   4    3     2     6      3     5      6     4           LRU        3      4      3      2    6    3    5    6    4
+
+      Q0                                                                    Q0
+
+      Q1                                                                    Q1
+
+      Q2                                                                    Q2
+
+     falta?                                                               falta?
+
+A) 6 e 7.
+B)     7 e 7.
+C)     6 e 5.
+D) 7 e 6.
+E)     8 e 6.
+
+02 Sequência de alocações
+Os espaços livres da memória são, em ordem de endereço: 110, 510, 210, 310 e 610 KB. Chegam, nesta
+ordem, pedidos de 222, 427, 115 e 436 KB. Cada pedido ocupa o início do espaço escolhido, e a sobra
+continua livre na mesma posição. No Next-Fit, a primeira busca começa no primeiro espaço. Cada
+busca seguinte começa no espaço da última alocação, incluindo a sobra dele, e percorre a lista de
+forma circular. Qual alternativa está correta?
+
+
+
+
+                                     Figura 1 — Espaços livres em ordem de endereço e fila de pedidos.
+
+A) Os três algoritmos atendem os quatro pedidos, pois os espaços livres somam 1.750 KB e os
+   pedidos somam 1.200 KB.
+B)     Só o Best-Fit atende os quatro pedidos. No First-Fit e no Next-Fit, o pedido de 436 KB não é
+       atendido, embora restem 986 KB livres no total: fragmentação externa.
+C)     Só o First-Fit atende os quatro pedidos. No Best-Fit, as sobras de 83, 88 e 95 KB impedem a
+       alocação de 436 KB.
+D) No Next-Fit, o pedido de 115 KB usa a sobra de 288 KB do espaço de 510 KB, e os quatro pedidos
+   são atendidos.
+E)     No First-Fit, o pedido de 436 KB falha por fragmentação interna, pois as sobras ficam dentro de
+       blocos já atribuídos.
+
+
+
+
+                                      Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 1
+PUCRS | Escola Politécnica                                                                          SISTEMAS OPERACIONAIS • 2026/II
+
+
+03 Métodos de acesso I
+Qual cenário é o exemplo típico de acesso direto (aleatório) a um arquivo?
+A) Um compilador lê o código-fonte do primeiro ao último caractere.
+B)   Um editor de texto carrega um documento inteiro, do início ao fim.
+C)   Um banco de dados lê o registro número 8.421 sem ler os registros anteriores.
+D) Um programa de backup copia um arquivo bloco a bloco, em ordem.
+E)   Um leitor de fita magnética processa um registro após o outro.
+
+04 Políticas da memória virtual
+Relacione cada decisão do gerenciador de memória virtual, listada na tabela, à política
+correspondente:
+                        Decisão do gerenciador de memória virtual
+
+                 I      Quantos processos manter ativos para evitar thrashing.
+                 II     Quando gravar no disco as páginas modificadas (dirty).
+                III     Em qual nó NUMA colocar uma página.
+                IV      Se a vítima de uma substituição pode pertencer a outro processo.
+                 V      Quantos quadros cada processo recebe.
+
+A) I-Load control; II-Replacement; III-Fetch; IV-Scope; V-Resident set.
+B)   I-Resident set; II-Cleaning; III-Placement; IV-Load control; V-Scope.
+C)   I-Load control; II-Cleaning; III-Fetch; IV-Replacement; V-Resident set.
+D) I-Load control; II-Cleaning; III-Placement; IV-Scope; V-Resident set.
+E)   I-Scope; II-Buffering; III-Placement; IV-Replacement; V-Load control.
+
+05 Hierarquia de memória
+A figura mostra a hierarquia de memória com os níveis numerados do topo (1) para a base (5). Os
+níveis do topo são os mais rápidos e mais caros por byte; os da base têm maior capacidade e maior
+latência. Qual alternativa preenche corretamente os níveis de 1 a 5?
+
+
+
+
+                        Figura 2 — A hierarquia de memória, com os níveis numerados do topo (1) para a base (5).
+
+A) 1. Caches L1/L2/L3 · 2. Registradores · 3. RAM · 4. HDD · 5. SSD
+B)   1. RAM · 2. Registradores · 3. Caches · 4. SSD · 5. HDD
+C)   1. Registradores · 2. Caches L1/L2/L3 · 3. RAM · 4. SSD · 5. HDD
+D) 1. Registradores · 2. RAM · 3. Caches · 4. HDD · 5. SSD
+E)   1. SSD · 2. RAM · 3. Caches · 4. Registradores · 5. HDD
+
+
+
+
+                                     Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 2
+PUCRS | Escola Politécnica                                                                                 SISTEMAS OPERACIONAIS • 2026/II
+
+
+06 CPU e controladoras
+Sobre a comunicação da CPU com as controladoras de dispositivos, qual afirmação está correta?
+
+
+
+
+                               Figura 3 — Organização típica de barramentos e controladoras em um PC.
+                         Adaptado de Silberschatz, Galvin e Gagne, Operating System Concepts, 9ª ed., 2013, Fig. 13.1.
+
+A) Na E/S por portas, os registradores da controladora ficam no mesmo espaço de endereços da RAM
+   e são acessados por instruções comuns de load e store.
+B)   Barramento é o ponto de conexão de um único dispositivo; porta é o conjunto de fios
+     compartilhados com um protocolo de mensagens.
+C)   Um Mac com Apple M1 Pro usa instruções IN e OUT para acessar suas controladoras.
+D) Na E/S mapeada em memória, a CPU precisa de instruções especiais, diferentes das que acessam
+   a RAM.
+E)   Na E/S mapeada em memória, os registradores da controladora ocupam endereços do espaço de
+     memória; por isso, um ponteiro errado pode alterá-los.
+
+07 Política de busca
+Os gráficos mostram, para dois programas, o número da página acessada em cada referência ao longo
+do tempo. O programa X lê um arquivo grande do início ao fim, uma única vez. O programa Y
+consulta posições sorteadas de uma tabela muito grande. Na paginação por demanda, uma página só
+é carregada quando é referenciada pela primeira vez. Na pré-paginação, ao tratar uma falta, o SO
+também carrega as páginas seguintes, apostando que elas serão usadas em breve. Considerando o
+padrão de acesso de cada programa, qual afirmação está correta?
+
+
+
+
+                             Figura 4 — Número da página acessada em cada referência (trecho ilustrativo).
+
+A) A pré-paginação tende a beneficiar X, pois as próximas páginas são previsíveis e podem ser
+   carregadas em lote. Em Y, ela tende a gastar RAM e E/S com páginas que não serão usadas.
+B)   A pré-paginação sempre reduz o número de faltas, qualquer que seja o padrão de acesso.
+C)   A paginação por demanda traz para a memória páginas que nunca serão referenciadas, o que a
+     torna pior que a pré-paginação nos dois programas.
+D) A pré-paginação favorece Y, porque acessos aleatórios distribuem melhor as faltas entre as
+   páginas.
+E)   Nos dois programas, a escolha é indiferente: a política de busca (fetch) só decide qual página
+     remover da memória.
+
+
+
+                                      Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 3
+PUCRS | Escola Politécnica                                                                          SISTEMAS OPERACIONAIS • 2026/II
+
+
+08 Integridade de arquivos
+Uma ferramenta de integridade registrou, para cada arquivo de uma pasta, o nome, o identificador
+(número do inode), o tamanho, a data de modificação (mtime) e o hash SHA-256 do conteúdo, como
+na tabela abaixo.
+     Arquivo         Identificador (inode)       Tamanho             Modificação (mtime)            SHA-256 (início…fim)
+     app.cfg         1.048.233                   2.148 B             10/11/2026 09:14               3f9a07…c21e
+     lib.so          1.048.240                   186.352 B           02/10/2026 17:40               a71c5e…09bd
+     dados.csv       1.048.251                   52.907 B            12/11/2026 08:03               6d2e91…f4a0
+     leia.txt        1.048.257                   1.022 B             28/09/2026 11:26               c0b8d3…7e15
+
+     Lembrete
+           •    O diretório associa cada nome de arquivo a um identificador (o número do inode).
+           •    O inode guarda os atributos do arquivo: identificador, tamanho, datas, dono e permissões.
+           •    Os blocos de dados guardam o conteúdo. O hash SHA-256 é calculado sobre os bytes do
+                conteúdo.
+
+
+
+
+                                     Figura 5 — Diretório, inode e blocos de dados de um arquivo.
+
+Depois, ocorreram quatro eventos:
+     I.    app.cfg foi renomeado para app.conf, sem alteração do conteúdo.
+     II.   Em lib.so, 16 bytes do meio foram trocados por outros 16 bytes, e a data de modificação foi
+           restaurada ao valor original com os.utime().
+     III. dados.csv foi copiado para dados_bkp.csv, preservando as datas; o original foi apagado, e a
+          cópia foi renomeada para dados.csv.
+     IV. leia.txt teve apenas as permissões alteradas com chmod.
+                                    Rascunho (não avaliado) — marque o que muda em cada evento
+
+            Evento           Nome           Identificador            Tamanho                 mtime             SHA-256
+
+                I
+
+               II
+
+               III
+
+               IV
+
+Comparando o estado atual com o registro, qual alternativa está correta?
+A) Em II, a comparação de tamanho e mtime acusa a alteração, porque mudar o conteúdo sempre
+   atualiza a data de modificação.
+B)    Em I, o hash muda, pois o nome do arquivo é armazenado nos blocos de dados junto com o
+      conteúdo.
+C)    Em III, a cópia preserva o identificador do original; por isso, nenhum dado registrado acusa a
+      troca.
+D) Em IV, o hash muda, pois as permissões ficam gravadas nos blocos de dados do arquivo.
+E)    Só o hash acusa II; III é acusado apenas pela mudança do identificador; IV não é acusado por
+      nenhum dos dados registrados.
+
+
+
+
+                                     Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 4
+PUCRS | Escola Politécnica                                                                          SISTEMAS OPERACIONAIS • 2026/II
+
+
+09 Escolha de um espaço livre
+Os espaços livres são, em ordem de endereço: 150, 450, 250, 350 e 600 KB. Um pedido de 230 KB chega.
+O Next-Fit começa a busca logo após o espaço de 250 KB. Qual alternativa está correta?
+
+
+
+
+                                        Figura 6 — Espaços livres e ponto de partida do Next-Fit.
+
+A) First-Fit: 250 KB (sobra 20); Next-Fit: 350 KB (sobra 120); Best-Fit: 250 KB (sobra 20).
+B)   First-Fit: 450 KB (sobra 220); Next-Fit: 350 KB (sobra 120); Best-Fit: 250 KB (sobra 20).
+C)   First-Fit: 450 KB (sobra 220); Next-Fit: 600 KB (sobra 370); Best-Fit: 250 KB (sobra 20).
+D) First-Fit: 450 KB (sobra 220); Next-Fit: 350 KB (sobra 120); Best-Fit: 350 KB (sobra 120).
+E)   First-Fit: 600 KB (sobra 370); Next-Fit: 450 KB (sobra 220); Best-Fit: 250 KB (sobra 20).
+
+10 Relocação e proteção
+Um processo foi carregado com BASE = 21.000 e LIMITE = 4.800 bytes. Ele gera os endereços relativos
+0, 3.150, 4.799, 4.800 e 6.000. Qual alternativa está correta?
+
+
+
+
+                             Figura 7 — Registradores BASE e LIMITE e a área do processo na memória física.
+
+A) 0 → 21.000; 3.150 → 24.150; 4.799 → 25.799; 4.800 e 6.000 geram trap para o SO.
+B)   0 → 21.000; 3.150 → 24.150; 4.799 → 25.799; 4.800 → 25.800; somente 6.000 gera trap.
+C)   0 → 4.800; 3.150 → 7.950; 4.799 → 9.599; 4.800 e 6.000 geram trap.
+D) 0 → 21.000; 3.150 → 24.150; todos os endereços são válidos, porque 6.000 < 21.000.
+E)   0 → 25.800; 3.150 → 28.950; 4.799 → 30.599; 4.800 e 6.000 geram trap.
+
+
+
+
+                                      Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 5
+PUCRS | Escola Politécnica                                                                  SISTEMAS OPERACIONAIS • 2026/II
+
+
+11 Conjunto residente
+A situação das páginas de um processo é esta:
+                         Página         Estado                       Local
+                         P0             residente                    quadro 3
+                         P1             não residente                swap
+                         P2             residente                    quadro 9
+                         P3             não residente                arquivo executável
+                         P4             residente                    quadro 1
+                         P5             não residente                swap
+
+O processo referencia, nesta ordem, P2, P5, P0, P1 e P5. Há quadros livres suficientes, e nenhuma
+página é removida. Qual alternativa está correta?
+A) O conjunto residente inicial é {P0, P2, P4}. Ocorrem 2 faltas, em P5 e em P1, e o conjunto termina
+   como {P0, P1, P2, P4, P5}.
+B)   O conjunto residente inicial é {P1, P3, P5}. Ocorrem 3 faltas, em P2, P0 e P5.
+C)   O conjunto residente inicial é {P0, P2, P4}. Ocorrem 3 faltas, pois P5 falta nas duas referências.
+D) O conjunto residente inicial é {P0, P2, P4}. Não ocorrem faltas, pois P1 e P5 estão no swap, que faz
+   parte da memória virtual.
+E)   O conjunto residente inicial é {P0, P2, P3, P4}. Ocorrem 2 faltas, em P5 e em P1.
+
+12 Atributos de arquivo
+Qual atributo de arquivo é um identificador numérico interno, usado pelo sistema e normalmente
+não legível por humanos?
+A) Nome.
+B)   Tipo.
+C)   Local.
+D) Identificador (ID).
+E)   Proteção.
+
+13 Demanda × pré-paginação
+Um processo tem as páginas 0 a 7 e recebe 3 quadros. A substituição é FIFO, e a sequência de
+referências é 0, 1, 2, 5, 6, 0, 1, 7, 3, 4, 5. Compare duas políticas de busca:
+      •   Paginação por demanda: só a página referenciada é carregada.
+      •   Pré-paginação: na falta da página p, o SO carrega p e, se p + 1 existir e não estiver residente,
+          também p + 1, na mesma operação. Cada operação conta como uma falta. A página p entra na
+
+
+
+
+                                  Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 6
+PUCRS | Escola Politécnica                                                                                 SISTEMAS OPERACIONAIS • 2026/II
+
+
+          fila FIFO antes de p + 1. Com a memória cheia, cada página carregada expulsa a mais antiga
+          da fila.
+
+
+
+
+                                     Figura 8 — A regra da pré-paginação, com um exemplo genérico.
+
+Quantas faltas ocorrem com demanda e com pré-paginação, respectivamente? E quantas páginas
+trazidas antecipadamente foram expulsas sem nunca terem sido referenciadas?
+A) 11 e 7; nenhuma página.
+B)   11 e 6; 1 página.
+C)   9 e 7; 2 páginas.
+D) 11 e 8; 1 página.
+E)   11 e 7; 1 página.
+
+14 Registradores da controladora
+Antes de enviar um novo comando, o driver precisa saber se a controladora ainda está ocupada com a
+operação anterior. Qual registrador da controladora informa isso?
+
+
+
+
+                                     Figura 9 — Os quatro registradores típicos de uma controladora.
+                         Adaptado de Silberschatz, Galvin e Gagne, Operating System Concepts, 9ª ed., 2013, seção 13.2.
+
+A) Data-out.
+B)   Status.
+C)   Data-in.
+D) Control.
+E)   Vetor de interrupções.
+
+
+
+
+                                       Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 7
+PUCRS | Escola Politécnica                                                               SISTEMAS OPERACIONAIS • 2026/II
+
+
+15 Acesso fora da área
+Por um erro de ponteiro, o processo P1 tenta gravar num endereço fora da área que lhe foi atribuída.
+Na memória física, esse endereço pertence ao processo P2. O sistema tem MMU com proteção ativa. O
+que acontece?
+
+
+
+
+                                Figura 10 — O caminho de uma referência gerada por P1.
+
+A) A gravação ocorre e corrompe P2, porque todos os processos compartilham o mesmo espaço de
+   endereçamento lógico.
+B)   O SO examina cada instrução de P1 antes de executá-la e descarta a gravação inválida, sem
+     envolver o hardware.
+C)   A MMU traduz o endereço normalmente, e o SO desfaz a gravação na próxima troca de contexto.
+D) A MMU detecta, na tradução, que o acesso viola a área permitida e gera uma exceção. O SO trata a
+   violação, em geral encerrando P1, e P2 não é afetado.
+E)   O compilador já impediu esse acesso ao gerar o código; por isso, a MMU não precisa validar
+     referências durante a execução.
+
+16 Clock com quadro bloqueado
+Um processo usa o algoritmo Clock com 4 quadros. O ponteiro está em F0, e o estado dos quadros
+aparece na figura. O quadro F1 está bloqueado, pois serve de buffer para uma transferência por DMA
+em andamento na controladora de disco. O ponteiro pula quadros bloqueados, sem alterar seus bits.
+Ocorre uma falta na página 15. Qual alternativa está correta?
+
+
+
+
+                                 Figura 11 — Estado dos quadros no momento da falta.
+
+A) A vítima é a página 9. Os bits R de F0 e F2 são zerados, F1 permanece inalterado e, após a
+   substituição, o ponteiro passa a apontar para F0.
+B)   A vítima é a página 7, pois é a primeira com R = 0 encontrada pelo ponteiro.
+C)   A vítima é a página 12, pois o ponteiro está em F0 e o Clock remove a página apontada.
+D) A vítima é a página 3. O bit R de F0 é zerado, e o ponteiro avança até F2.
+E)   Nenhuma página pode ser escolhida enquanto a transferência por DMA não terminar, e o
+     processo fica bloqueado até lá.
+
+
+
+
+                              Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 8
+PUCRS | Escola Politécnica                                                                     SISTEMAS OPERACIONAIS • 2026/II
+
+
+17 Tipo de arquivo
+Na pasta de amostras, o arquivo boleto.pdf tem 48 KB, e a figura mostra seus primeiros bytes.
+
+
+
+
+                                          Figura 12 — Início do conteúdo de boleto.pdf.
+
+A ferramenta usa a seguinte base de assinaturas:
+                    Tipo                          Primeiros bytes (hex)                   Texto
+                    PDF                           25 50 44 46                             %PDF
+                    PNG                           89 50 4E 47                             .PNG
+                    Executável do Windows         4D 5A                                   MZ
+
+Qual análise está correta?
+A) O arquivo é um PDF, pois o tipo de um arquivo é determinado pelo nome registrado no diretório.
+B)   O magic number fica guardado no diretório, junto com o nome; por isso, basta ler o diretório para
+     descobrir o tipo real.
+C)   O conteúdo, nos blocos de dados, indica um executável do Windows. A extensão .pdf, que faz
+     parte do nome registrado no diretório, não corresponde a ele, e o arquivo deve ser tratado como
+     suspeito.
+D) Como o tamanho e as datas registrados no inode estão coerentes, o conteúdo pode ser
+   considerado íntegro e do tipo PDF.
+E)   O arquivo é um PNG corrompido, pois 4D 5A difere dos primeiros bytes de um PDF.
+
+18 Substituição de páginas II
+Um processo recebe 3 quadros e gera a sequência 5, 4, 6, 4, 3, 4, 5, 3, 4, 2, 4, 5, 3, 2. Regras do Clock: os
+quadros são preenchidos em ordem (F0, F1, F2); toda página carregada ou acessada recebe R = 1;
+quando a memória enche, o ponteiro começa em F0; após cada substituição, ele avança para o quadro
+seguinte. Quantas faltas ocorrem com FIFO, LRU, OPT e Clock, respectivamente?
+                                                   Rascunho (não avaliado)
+
+       referência          5   4    6       4       3       4       5        3       4    2       4     5      3     2
+           Q0
+
+           Q1
+
+           Q2
+
+          falta?
+
+A) 9, 8, 6 e 7.
+B)   8, 9, 7 e 9.
+C)   8, 9, 6 e 7.
+D) 8, 8, 6 e 8.
+E)   10, 9, 6 e 9.
+
+
+
+
+                                   Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 9
+PUCRS | Escola Politécnica                                                               SISTEMAS OPERACIONAIS • 2026/II
+
+
+19 Métodos de acesso II
+Um arquivo tem registros de tamanho fixo de 256 bytes, numerados a partir de 0. Qual alternativa
+está correta?
+
+
+
+
+                                    Figura 13 — Disposição dos registros no arquivo.
+
+A) No acesso direto, o registro 41 começa no byte 10.240. Após um reset e 6 operações read next, a
+   próxima leitura retorna o registro 7.
+B)   No acesso direto, o registro 41 começa no byte 10.752. Após um reset e 6 operações read next, o
+     ponteiro de posição fica no byte 1.280.
+C)   No acesso direto, é preciso ler os registros 0 a 40 antes do 41. Após um reset e 6 operações read
+     next, o ponteiro de posição fica no byte 1.536.
+D) No acesso direto, o registro 41 começa no byte 10.496. Após um reset e 6 operações read next, a
+   próxima leitura retorna o registro 5.
+E)   No acesso direto, o registro 41 começa no byte 10.496. Após um reset e 6 operações read next, o
+     ponteiro de posição fica no byte 1.536, e a próxima leitura retorna o registro 6.
+
+20 Memória real e virtual
+Sobre memória real e memória virtual, qual afirmação está correta?
+A) A memória virtual torna o acesso ao armazenamento tão rápido quanto o acesso à RAM.
+B)   O espaço virtual de um processo pode ser maior que a RAM instalada, pois só as páginas em uso
+     precisam estar residentes; as demais ficam no armazenamento de apoio.
+C)   A capacidade percebida pelos processos é limitada à quantidade de módulos de RAM instalados.
+D) Com memória virtual, todas as páginas de um processo precisam estar em quadros para que ele
+   execute.
+E)   Dois processos que usam o mesmo endereço virtual acessam necessariamente o mesmo byte
+     físico.
+
+
+
+
+                              Prof. Filipo Novo Mór - filipomor.com - 2026 | Página 10
+

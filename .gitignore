@@ -5,3 +5,6 @@ apresentacao
 
 # Matrizes grandes geradas para os experimentos (regeneraveis via bin/gerar).
 grande_*.txt
+
+# Binarios compilados dos exemplos de conteudo
+conteudo/exemplos/*_demo
